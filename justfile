@@ -41,6 +41,7 @@ quick *args:
 # Measure everything at full size while the machine is quiet, and write results/ and RESULTS.md
 bench *args:
     python3 bench.py run -o build/full.json {{ args }}
+    mkdir -p results
     cp build/full.json results/$(date -u +%Y-%m-%d).json
     python3 bench.py report build/full.json > RESULTS.md
     dprint fmt
