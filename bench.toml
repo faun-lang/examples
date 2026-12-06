@@ -1,0 +1,63 @@
+# What is measured. A language's `build` runs in a fresh copy of the problem's
+# folder, `{output}` being the program to write. Every language builds for
+# baseline x86-64, optimised as its users would for a release, and stripped.
+
+[languages.c]
+name = "C"
+source = "main.c"
+comment = "//"
+build = ["cc", "-O3", "-s", "-I.", "main.c", "-o", "{output}", "-lm"]
+version = ["cc", "--version"]
+
+[languages.rust]
+name = "Rust"
+source = "main.rs"
+comment = "//"
+build = [
+  "rustc",
+  "--edition=2024",
+  "-Copt-level=3",
+  "-Cstrip=symbols",
+  "main.rs",
+  "-o",
+  "{output}",
+]
+version = ["rustc", "--version"]
+
+[languages.go]
+name = "Go"
+source = "main.go"
+comment = "//"
+build = ["go", "build", "-ldflags=-s -w", "-o", "{output}", "main.go"]
+version = ["go", "version"]
+
+[languages.faun]
+name = "Faun"
+source = "main.fn"
+comment = "#"
+build = ["faun", "build", "main.fn", "-o", "{output}"]
+version = ["faun", "--version"]
+
+# A problem's `check` size has its output committed as `expected.out`; `quick`
+# is for trying a change to this repo, and `full` is what is published. A size
+# is the program's argument, or, with `input = "fasta"`, that of the DNA file
+# it reads. One with no sizes takes no argument, and shows what a language
+# costs before a program does anything.
+
+[problems.hello]
+
+[problems.binary-trees]
+check = 10
+quick = 16
+full = 21
+
+[problems.n-body]
+check = 1000
+quick = 500_000
+full = 50_000_000
+
+[problems.k-nucleotide]
+input = "fasta"
+check = 1000
+quick = 50_000
+full = 2_500_000

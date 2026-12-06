@@ -1,0 +1,48 @@
+{
+  "nodes": {
+    "faun": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796590912,
+        "narHash": "sha256-roVm1cpfIGXkSEA3O844AcAhtZpnL2NP/MdwKyHhBAE=",
+        "owner": "faun-lang",
+        "repo": "faun",
+        "rev": "a8d519b9c60988580a3c781d351009f05c2fbdcc",
+        "type": "github"
+      },
+      "original": {
+        "owner": "faun-lang",
+        "repo": "faun",
+        "type": "github"
+      }
+    },
+    "nixpkgs": {
+      "locked": {
+        "lastModified": 1796369363,
+        "narHash": "sha256-ZFSdGT2a6iMRkmZY7tVc6Tuxuh2+udijk/COzwU+9Uo=",
+        "owner": "nixos",
+        "repo": "nixpkgs",
+        "rev": "64ac961a07ffd23b52f06ae9f6e6fc84dad7906e",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nixos",
+        "ref": "nixos-26.05",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
+    "root": {
+      "inputs": {
+        "faun": "faun",
+        "nixpkgs": "nixpkgs"
+      }
+    }
+  },
+  "root": "root",
+  "version": 7
+}

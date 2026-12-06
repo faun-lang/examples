@@ -1,0 +1,8 @@
+.env
+.direnv/
+.claude/settings.local.json
+
+__pycache__/
+
+# Built programs, generated inputs and Go's cache.
+build/

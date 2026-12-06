@@ -1,0 +1,452 @@
+#!/usr/bin/env python3
+"""Compare languages: what each compiler takes to build a program, and what
+the program built takes to run.
+
+    bench.py check           build every program and check what it prints
+    bench.py run             measure, and write the results as JSON
+    bench.py report RESULTS  the results as Markdown
+
+README.md says what is measured and how."""
+
+import argparse
+import datetime
+import fcntl
+import gzip
+import json
+import math
+import os
+import platform
+import re
+import shutil
+import statistics
+import subprocess
+import sys
+import tempfile
+import time
+import tomllib
+from pathlib import Path
+
+from quiet import Guard
+
+ROOT = Path(__file__).resolve().parent
+BUILD = ROOT / "build"
+PROBLEMS = ROOT / "problems"
+CONFIG = tomllib.loads((ROOT / "bench.toml").read_text())
+LANGUAGES = CONFIG["languages"]
+BASELINE = "c"
+TIMEOUT = 600
+
+# Go's standard library is compiled once into this cache, as Rust's and C's
+# come compiled. `build` keeps the program itself from being found in it.
+ENVIRONMENT = os.environ | {
+    "GOCACHE": str(BUILD / "go-cache"),
+    "GOTOOLCHAIN": "local",
+    "GOTELEMETRY": "off",
+    "CGO_ENABLED": "0",
+}
+
+
+def build_tool(name):
+    output = BUILD / name
+    source = ROOT / "tools" / f"{name}.c"
+    if not output.exists() or output.stat().st_mtime < source.stat().st_mtime:
+        BUILD.mkdir(exist_ok=True)
+        subprocess.run(["cc", "-O2", source, "-o", output], check=True)
+    return output
+
+
+def measured(command, cwd=None, stdin=None, alone=False):
+    """What `command` took, as tools/measure.c says. `alone` runs it in a
+    cgroup of its own, so `cgroup_bytes` is its whole process tree's peak."""
+    with tempfile.TemporaryDirectory() as directory:
+        result = Path(directory) / "result.json"
+        wrapped = [build_tool("measure"), result, *command]
+        if alone and shutil.which("systemd-run"):
+            wrapped = ["systemd-run", "--user", "--scope", "-q", "--", *wrapped]
+        else:
+            alone = False
+        with open(stdin or os.devnull, "rb") as source:
+            done = subprocess.run(
+                wrapped,
+                cwd=cwd,
+                env=ENVIRONMENT,
+                stdin=source,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.PIPE,
+                timeout=TIMEOUT,
+            )
+        if done.returncode:
+            raise SystemExit(f"{command} failed:\n{done.stderr.decode()}")
+        taken = json.loads(result.read_text())
+    if not alone:
+        taken["cgroup_bytes"] = None
+    return taken
+
+
+def build(problem, language, nonce):
+    """Build a program from scratch, returning what that took. The source is
+    copied to a new folder and ends in a comment of its own, so no compiler's
+    cache can answer for it."""
+    spec = LANGUAGES[language]
+    output = program(problem, language)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.unlink(missing_ok=True)
+    with tempfile.TemporaryDirectory(prefix="bench-") as directory:
+        folder = Path(directory) / problem
+        shutil.copytree(PROBLEMS / problem, folder)
+        with open(folder / spec["source"], "a") as source:
+            source.write(f"{spec['comment']} build {os.getpid()} {nonce}\n")
+        command = [part.replace("{output}", str(output)) for part in spec["build"]]
+        return measured(command, cwd=folder, alone=True)
+
+
+def program(problem, language):
+    return BUILD / "bin" / problem / language
+
+
+def invocation(problem, language, which):
+    """The command that runs a program at its `which` size, and its input."""
+    spec = CONFIG["problems"][problem]
+    command = [str(program(problem, language))]
+    if which not in spec:
+        return command, None
+    size = str(spec[which])
+    if spec.get("input") != "fasta":
+        return [*command, size], None
+    path = BUILD / f"fasta-{size}.txt"
+    if not path.exists():
+        partial = path.with_suffix(".partial")
+        with open(partial, "wb") as output:
+            subprocess.run([build_tool("fasta"), size], stdout=output, check=True)
+        partial.rename(path)
+    return command, path
+
+
+def printed(problem, language, which):
+    command, stdin = invocation(problem, language, which)
+    with open(stdin or os.devnull, "rb") as source:
+        done = subprocess.run(
+            command, stdin=source, capture_output=True, timeout=TIMEOUT
+        )
+    if done.returncode:
+        raise SystemExit(
+            f"{problem} in {language} left with {done.returncode}:\n"
+            + done.stderr.decode()
+        )
+    return done.stdout
+
+
+def check(problem, languages):
+    """Build a problem's programs and hold each to the committed output."""
+    expected = (PROBLEMS / problem / "expected.out").read_bytes()
+    for language in languages:
+        build(problem, language, "check")
+        if printed(problem, language, "check") != expected:
+            raise SystemExit(f"{problem} in {language} printed the wrong answer")
+        print(f"ok  {problem:14} {LANGUAGES[language]['name']}", file=sys.stderr)
+
+
+def stripped(source, comment):
+    """`source` without its comments, each run of white space one space."""
+    if comment == "//":
+        # Strings and characters are matched first, so a comment's mark in one
+        # is kept.
+        tokens = r'"(?:\\.|[^"\\])*"|`[^`]*`|\'(?:\\.|[^\'\\])\'|//[^\n]*|/\*.*?\*/'
+        source = re.sub(
+            tokens,
+            lambda match: " " if match[0].startswith("/") else match[0],
+            source,
+            flags=re.S,
+        )
+    else:
+        source = without_faun_comments(source)
+    return re.sub(r"\s+", " ", source).strip()
+
+
+def without_faun_comments(source):
+    # A string's `${...}` holds code, which may hold strings and braces.
+    kept, contexts, at = [], ["code"], 0
+    while at < len(source):
+        char = source[at]
+        step = 1
+        if contexts[-1] in ("'", '"'):
+            if char == "\\":
+                step = 2
+            elif contexts[-1] == '"' and source.startswith("${", at):
+                contexts.append("braces")
+                step = 2
+            elif char == contexts[-1]:
+                contexts.pop()
+        elif char == "#":
+            end = source.find("\n", at)
+            at = len(source) if end < 0 else end
+            continue
+        elif char in ("'", '"'):
+            contexts.append(char)
+        elif char == "{":
+            contexts.append("braces")
+        elif char == "}" and len(contexts) > 1:
+            contexts.pop()
+        kept.append(source[at : at + step])
+        at += step
+    return "".join(kept)
+
+
+def source_bytes(problem, language):
+    spec = LANGUAGES[language]
+    source = (PROBLEMS / problem / spec["source"]).read_text()
+    return len(gzip.compress(stripped(source, spec["comment"]).encode(), 9, mtime=0))
+
+
+def machine():
+    cpu = re.search(r"model name\s*: (.*)", Path("/proc/cpuinfo").read_text())
+    return {
+        "cpu": cpu[1] if cpu else "unknown",
+        "threads": os.cpu_count(),
+        "kernel": platform.release(),
+    }
+
+
+def versions(languages):
+    found = {}
+    for language in languages:
+        done = subprocess.run(
+            LANGUAGES[language]["version"], capture_output=True, text=True, check=True
+        )
+        found[language] = done.stdout.splitlines()[0]
+    if "faun" in found:
+        found["faun"] += f" ({os.environ.get('FAUN_REVISION', 'unknown')})"
+    return found
+
+
+def run(args, problems, languages):
+    which = "quick" if args.quick else "full"
+    results = {
+        "date": datetime.datetime.now(datetime.UTC).isoformat(timespec="seconds"),
+        "machine": machine(),
+        "versions": versions(languages),
+        "sizes": which,
+        "cpu": args.cpu,
+        "guarded": not args.noisy,
+        "programs": [],
+    }
+    guard = Guard(None if args.noisy else args.wait * 3600)
+    everywhere = os.sched_getaffinity(0)
+    for problem in problems:
+        # Its builds also warm the compilers' caches and Go's library.
+        check(problem, languages)
+        compiles = {language: [] for language in languages}
+        runs = {language: [] for language in languages}
+        # At the measured size there is no committed output: the languages
+        # must agree.
+        answers = {printed(problem, language, which) for language in languages}
+        if len(answers) != 1:
+            raise SystemExit(f"{problem}: the languages disagree at the {which} size")
+        guard.wait()
+        for _ in range(args.compiles):
+            for language in languages:
+                compiles[language].append(
+                    guard.sample(lambda: build(problem, language, time.time_ns()))
+                )
+        # Programs run on one CPU; compilers, as in use, on them all.
+        os.sched_setaffinity(0, {args.cpu})
+        guard.wait(args.cpu)
+        for _ in range(args.runs):
+            # The languages take turns, so a busy minute falls on each.
+            for language in languages:
+                command, stdin = invocation(problem, language, which)
+                runs[language].append(
+                    guard.sample(lambda: measured(command, stdin=stdin), args.cpu)
+                )
+        os.sched_setaffinity(0, everywhere)
+        for language in languages:
+            results["programs"].append(
+                {
+                    "problem": problem,
+                    "language": language,
+                    "size": CONFIG["problems"][problem].get(which),
+                    "source_bytes": source_bytes(problem, language),
+                    "binary_bytes": program(problem, language).stat().st_size,
+                    "compile": compiles[language],
+                    "run": runs[language],
+                }
+            )
+        print(
+            f"measured {problem}; disturbed samples taken again: {guard.discarded}",
+            file=sys.stderr,
+            flush=True,
+        )
+    return results
+
+
+def least(samples, metric):
+    values = [sample[metric] for sample in samples if sample[metric] is not None]
+    return min(values) if values else None
+
+
+def seconds(nanoseconds):
+    if nanoseconds is None:
+        return "-"
+    if nanoseconds < 1e9:
+        return f"{nanoseconds / 1e6:.3g} ms"
+    return f"{nanoseconds / 1e9:.2f} s"
+
+
+def scaled(value, units):
+    if value is None:
+        return "-"
+    for limit, unit in units:
+        if value >= limit:
+            break
+    number = value / limit
+    return (f"{number:.0f}" if number >= 100 else f"{number:.3g}") + unit
+
+
+def size(value):
+    return scaled(value, [(1e6, " MB"), (1e3, " kB"), (1, " B")])
+
+
+def count(value):
+    return scaled(value, [(1e9, " G"), (1e6, " M"), (1e3, " k"), (1, "")])
+
+
+def table(header, rows):
+    widths = [max(len(row[i]) for row in [header, *rows]) for i in range(len(header))]
+    lines = [header, ["-" * width for width in widths], *rows]
+    return "\n".join(
+        "| " + " | ".join(cell.ljust(width) for cell, width in zip(line, widths)) + " |"
+        for line in lines
+    )
+
+
+def report(results):
+    by_problem = {}
+    for entry in results["programs"]:
+        by_problem.setdefault(entry["problem"], {})[entry["language"]] = entry
+    machine = results["machine"]
+    out = [
+        "# Results",
+        f"{results['date'][:10]}, {machine['cpu']}, Linux {machine['kernel']}, "
+        f"{results['sizes']} sizes. [README.md](README.md) says what is measured. "
+        "Each figure is the least of its samples.",
+    ]
+    if not results["guarded"]:
+        others = statistics.mean(
+            sample["others"]
+            for entry in results["programs"]
+            for sample in entry["compile"] + entry["run"]
+        )
+        out.append(
+            "**Measured without waiting for a quiet machine:** other work kept "
+            f"{others:.1f} threads busy on average, so the times are rough."
+        )
+    out.append("\n".join(f"- {version}" for version in results["versions"].values()))
+    ratios = {}
+    for problem, entries in by_problem.items():
+        base = entries.get(BASELINE)
+        rows, compiles = [], []
+        for language, entry in entries.items():
+            name = LANGUAGES[language]["name"]
+            ran, compiled = entry["run"], entry["compile"]
+            wall = least(ran, "wall_ns")
+            ratio = wall / least(base["run"], "wall_ns") if base else None
+            if ratio and entry["size"] is not None:
+                ratios.setdefault(name, []).append(ratio)
+            rows.append(
+                [
+                    name,
+                    seconds(wall),
+                    f"{ratio:.2f}" if ratio else "-",
+                    count(least(ran, "instructions")),
+                    size(least(ran, "rss_bytes")),
+                    size(entry["binary_bytes"]),
+                    f"{entry['source_bytes']} B",
+                ]
+            )
+            compiles.append(
+                [
+                    name,
+                    seconds(least(compiled, "wall_ns")),
+                    seconds(least(compiled, "cpu_ns")),
+                    count(least(compiled, "instructions")),
+                    size(least(compiled, "cgroup_bytes")),
+                ]
+            )
+        measured_at = next(iter(entries.values()))["size"]
+        out += [
+            f"## {problem}" + (f", {measured_at:,}" if measured_at else ""),
+            "Running:",
+            table(
+                ["", "Time", "vs C", "Instructions", "Memory", "Binary", "Source"], rows
+            ),
+            "Compiling:",
+            table(["", "Time", "CPU time", "Instructions", "Memory"], compiles),
+        ]
+    if ratios and BASELINE in results["versions"]:
+        means = ", ".join(
+            f"{name} {math.prod(values) ** (1 / len(values)):.2f}"
+            for name, values in ratios.items()
+        )
+        out.append(
+            f"Geometric mean of running time against C, hello aside: {means}. "
+            f"It is over {len(next(iter(ratios.values())))} programs, and says less "
+            "than any one of them."
+        )
+    return "\n\n".join(out) + "\n"
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    commands = parser.add_subparsers(dest="command", required=True)
+    checking = commands.add_parser("check")
+    running = commands.add_parser("run")
+    for command in (checking, running):
+        command.add_argument(
+            "--only", default="", help="problems whose names hold this"
+        )
+        command.add_argument(
+            "--languages", default=",".join(LANGUAGES), help="comma separated"
+        )
+    running.add_argument("--quick", action="store_true", help="the small sizes")
+    running.add_argument("--runs", type=int, default=5)
+    running.add_argument("--compiles", type=int, default=5)
+    running.add_argument("--cpu", type=int, default=2, help="the CPU programs run on")
+    running.add_argument(
+        "--wait", type=float, default=12, help="hours to wait for a quiet machine"
+    )
+    running.add_argument(
+        "--noisy", action="store_true", help="measure however busy the machine is"
+    )
+    running.add_argument("-o", "--output", type=Path, required=True)
+    commands.add_parser("report").add_argument("results", type=Path)
+    args = parser.parse_args()
+
+    if args.command == "report":
+        sys.stdout.write(report(json.loads(args.results.read_text())))
+        return
+    problems = [name for name in CONFIG["problems"] if args.only in name]
+    languages = args.languages.split(",")
+    if not problems or not set(languages) <= set(LANGUAGES):
+        parser.error("no such problem or language")
+    # Two at once would share build/, and disturb each other.
+    BUILD.mkdir(exist_ok=True)
+    lock = open(BUILD / "lock", "w")
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        raise SystemExit("another bench.py is using build/")
+    if args.command == "check":
+        for problem in problems:
+            check(problem, languages)
+        return
+    if args.runs < 1 or args.compiles < 1:
+        parser.error("measure at least once")
+    results = run(args, problems, languages)
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    args.output.write_text(json.dumps(results, indent=1) + "\n")
+
+
+if __name__ == "__main__":
+    main()

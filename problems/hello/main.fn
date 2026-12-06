@@ -1,0 +1,7 @@
+import std.host {Host}
+
+main! : Host -> []
+main!(host) -> (
+  printed = host.print_lines!(["Hello, world!"])
+  host.exit!(0)
+)

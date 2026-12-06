@@ -1,0 +1,50 @@
+set dotenv-load
+set lazy
+
+# Display available recipes
+default:
+    just --list --unsorted
+
+alias fmt := format
+
+# Format the code and docs
+format:
+    just --fmt
+    dprint fmt
+    fd -e nix -X nixfmt
+    fd -e rs -X rustfmt --edition 2024
+    fd -e go -X gofmt -w
+    # The trailing `.` is required: with no path, ripgrep reads stdin when
+    # stdin is not a TTY and blocks forever instead of searching the tree.
+    rg -l '[^\n]\z' --multiline . | xargs -r sed -i -e '$a\\'
+
+# Check formatting without changing files
+check:
+    just --fmt --check
+    dprint check
+    @fd -e md --hidden -E .git -X awk '/^[[:space:]]*[|]/ && length($0) > 80 {print FILENAME ":" FNR ": table row is " length($0) " chars (>80)"; bad=1} END {exit bad}'
+    fd -e nix -X nixfmt --check
+    fd -e rs -X rustfmt --edition 2024 --check
+    test -z "$(fd -e go -X gofmt -l)"
+    ! rg -l '[^\n]\z' --multiline .
+
+# Build every program and check what it prints; `--only NAME` picks problems
+test *args:
+    python3 -B test_bench.py
+    python3 bench.py check {{ args }}
+
+# Measure at small sizes without waiting for quiet and print the report, for trying a change here
+quick *args:
+    python3 bench.py run --quick --noisy --runs 3 --compiles 2 -o build/quick.json {{ args }}
+    python3 bench.py report build/quick.json
+
+# Measure everything at full size while the machine is quiet, and write results/ and RESULTS.md
+bench *args:
+    python3 bench.py run -o build/full.json {{ args }}
+    cp build/full.json results/$(date -u +%Y-%m-%d).json
+    python3 bench.py report build/full.json > RESULTS.md
+    dprint fmt
+
+# Move to the newest Faun
+update-faun:
+    nix flake update faun
