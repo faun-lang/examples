@@ -51,6 +51,12 @@ def core_of(cpu):
     return threads
 
 
+def last_core():
+    """The first thread of the last core. Desktops and interrupts settle on
+    the first few cores, so the last is the likeliest to be idle."""
+    return max(min(core_of(cpu)) for cpu in os.sched_getaffinity(0))
+
+
 def disturbed(elapsed, machine, core):
     """Whether others' seconds of work, on the machine and on the core, were
     too many for a sample of `elapsed` seconds."""
@@ -70,7 +76,8 @@ class Activity:
 
     def others(self, own_seconds=0.0):
         """The threads' worth of work that was not the sample's own, which
-        took `own_seconds`, and whether it was enough to disturb it."""
+        took `own_seconds`, on the machine and on the core, and whether it was
+        enough to disturb it."""
         elapsed = time.monotonic() - self.start
         after = Path("/proc/stat").read_text()
 
@@ -78,8 +85,8 @@ class Activity:
             spent = busy_seconds(after, cpus) - busy_seconds(self.before, cpus)
             return max(0.0, spent - own_seconds)
 
-        machine = used()
-        return machine / elapsed, disturbed(elapsed, machine, used(self.core))
+        machine, core = used(), used(self.core)
+        return machine / elapsed, core / elapsed, disturbed(elapsed, machine, core)
 
 
 class Guard:
@@ -106,13 +113,14 @@ class Guard:
                 )
             activity = Activity(cpu)
             time.sleep(WINDOW_SECONDS)
-            others, noisy = activity.others()
+            others, core, noisy = activity.others()
             self.waited += WINDOW_SECONDS
             quiet = 0 if noisy else quiet + 1
             if noisy and time.monotonic() - self.said > 60:
                 self.said = time.monotonic()
                 print(
-                    f"waiting for quiet: {others:.1f} threads busy",
+                    f"waiting for quiet: {others:.1f} threads busy, "
+                    f"{core:.2f} on the core to use",
                     file=sys.stderr,
                     flush=True,
                 )
@@ -123,7 +131,7 @@ class Guard:
             activity = Activity(cpu)
             taken = take()
             time.sleep(max(0.0, activity.start + WATCH_SECONDS - time.monotonic()))
-            others, noisy = activity.others(taken["cpu_ns"] / 1e9)
+            others, _, noisy = activity.others(taken["cpu_ns"] / 1e9)
             taken["others"] = round(others, 2)
             if self.patience is None or not noisy:
                 return taken

@@ -28,7 +28,7 @@ import tomllib
 from pathlib import Path
 
 from inputs import GENERATORS
-from quiet import Guard
+from quiet import Guard, last_core
 
 ROOT = Path(__file__).resolve().parent
 BUILD = ROOT / "build"
@@ -506,7 +506,12 @@ def main():
     running.add_argument("--quick", action="store_true", help="the small sizes")
     running.add_argument("--runs", type=int, default=5)
     running.add_argument("--compiles", type=int, default=5)
-    running.add_argument("--cpu", type=int, default=2, help="the CPU programs run on")
+    running.add_argument(
+        "--cpu",
+        type=int,
+        default=last_core(),
+        help="the CPU programs run on, by default the last core's",
+    )
     running.add_argument(
         "--wait", type=float, default=12, help="hours to wait for a quiet machine"
     )
