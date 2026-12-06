@@ -11,6 +11,7 @@
 </div>
 
 <h2>Measurements</h2>
+{% if not example.charts %}<p class="muted">Not measured yet.</p>{% else %}
 <p class="muted">
   {% if example.size %}Size {{ example.size | num_format }}. {% endif -%}
   A bar is the median. The dots are the samples, joined from the lowest to the highest.
@@ -23,5 +24,6 @@
   </div>
   {% endfor %}
 </div>
+{% endif %}
 </main>
 {% endblock %}

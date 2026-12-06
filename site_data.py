@@ -256,7 +256,9 @@ def source(example, language):
 def comparisons(entries):
     """What the featured language's program takes beside each other's, the
     better of the two marked."""
-    ours = entries[FEATURED]
+    ours = entries.get(FEATURED)
+    if not ours:
+        return []
     tables = []
     for language, entry in entries.items():
         if language == FEATURED:
@@ -311,13 +313,14 @@ def hardware(results):
 
 
 def data(results):
-    entries = {}
+    # An example yet to be measured has no entries, and is shown all the same.
+    entries = {example: {} for example in CONFIG["examples"]}
     for entry in results["programs"]:
-        entries.setdefault(entry["example"], {})[entry["language"]] = entry
+        if entry["example"] in entries:
+            entries[entry["example"]][entry["language"]] = entry
     topics = {}
     for example, spec in CONFIG["examples"].items():
-        if example in entries:
-            topics.setdefault(spec["topic"], []).append(example)
+        topics.setdefault(spec["topic"], []).append(example)
     languages = list(results["versions"])
     return {
         "repository": REPOSITORY,
@@ -341,7 +344,7 @@ def data(results):
                     [example, title_of(example), topic, lead(example)]
                     + CONFIG["examples"][example]["tags"]
                 ).lower(),
-                "size": next(iter(entries[example].values()))["size"],
+                "size": CONFIG["examples"][example].get(results["sizes"]),
                 "charts": [
                     found
                     for metric in METRICS
@@ -353,7 +356,7 @@ def data(results):
                     for language in entries[example]
                 ),
                 "costs": comparisons(entries[example]),
-                "sources": [source(example, language) for language in entries[example]],
+                "sources": [source(example, language) for language in languages],
             }
             for topic, examples in topics.items()
             for example in examples

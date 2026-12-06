@@ -85,7 +85,11 @@
           </table>
         </div>
         {% endfor %}
+        {% if example.costs -%}
         <p class="muted"><a href="{{ get_url(path='@/' ~ slug ~ '.md') }}">All four languages, charted</a></p>
+        {%- else -%}
+        <p class="muted unmeasured">Not measured yet.</p>
+        {%- endif %}
       </article>
       {% endfor %}
     </section>
