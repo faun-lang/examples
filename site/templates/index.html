@@ -1,85 +1,50 @@
 {% extends "base.html" %}
+{% import "macros.html" as macros %}
 {% block content %}
-<h1>How Faun compares</h1>
-<p class="lead">
-  The same {{ data.problems | length }} small programs in C, Rust, Go and Faun, each
-  written plainly, on one thread. Every result is shown against C.
-</p>
-
-{% if data.preview %}
-<p class="preview"><strong>Preview.</strong> These numbers come from small sizes or a busy machine. Don't quote them.</p>
-{% endif %}
+<div class="text">
+  <h1>How Faun compares</h1>
+  <p>
+    The same small programs in C, Rust, Go and Faun, each written plainly, on one
+    thread. Shorter bars are better.
+  </p>
+  {% if data.preview -%}
+  <p class="preview"><strong>Preview.</strong> Small sizes or a busy machine. Don't quote these numbers.</p>
+  {%- endif %}
+</div>
 
 <fieldset class="choices">
   <legend>Compare by</legend>
   {% for metric in data.metrics -%}
-  <label><input type="radio" name="metric" id="metric-{{ metric.id }}"{% if loop.first %} checked{% endif %}>{{ metric.label }}</label>
+  <label><input type="radio" name="metric" id="metric-{{ metric.id }}"{% if loop.first %} checked{% endif %}>{{ metric.label | lower }}</label>
   {% endfor %}
 </fieldset>
 
 {% for metric in data.metrics %}
 <section class="metric" data-metric="{{ metric.id }}" aria-label="{{ metric.label }}">
-  <div class="above">
-    <p>{{ metric.meaning }} Further left is better.</p>
-    <ul class="legend">
-      {% for language in data.languages -%}
-      <li class="{{ language.id }}">{{ language.name }}</li>
-      {% endfor %}
-    </ul>
+  <div class="text">
+    <h2>{{ metric.label }} overall</h2>
+    <p class="muted">
+      {{ metric.meaning }} Each language as a multiple of the best one on each
+      problem, as the geometric mean of {{ metric.problems | length }} problems.
+    </p>
+    {{ macros::chart(rows=metric.summary) }}
   </div>
 
-  {# The table below says the same, so the chart is left out of the spoken page. #}
-  <div class="dots" aria-hidden="true">
-    <div class="axis">
-      <div class="track">
-        {% for tick in metric.ticks -%}
-        <span class="{% if tick.at == metric.base %}one{% endif %}" style="left:{{ tick.at }}%">{{ tick.label }}{% if tick.at == metric.base %} C{% endif %}</span>
-        {% endfor %}
-      </div>
-      <strong>Faun</strong>
+  <h2>{{ metric.label }} by problem</h2>
+  <p class="muted">Beside each value is its multiple of the best. Faun's closest are first.</p>
+  <div class="charts">
+    {% for item in metric.problems %}
+    <div>
+      <h3><a href="{{ get_url(path='@/' ~ item.problem ~ '.md') }}">{{ item.problem }}</a></h3>
+      {{ macros::chart(rows=item.rows) }}
     </div>
-    {% for row in metric.chart %}
-    <a class="row" href="{{ get_url(path='@/' ~ row.problem ~ '.md') }}" tabindex="-1">
-      <span class="name">{{ row.problem }}</span>
-      <span class="track">
-        {% for tick in metric.ticks -%}
-        <i class="tick{% if tick.at == metric.base %} one{% endif %}" style="left:{{ tick.at }}%"></i>
-        {% endfor %}
-        {% for dot in row.dots -%}
-        {% if dot.language == "faun" -%}
-        <i class="stem" style="left:{% if dot.at < metric.base %}{{ dot.at }}{% else %}{{ metric.base }}{% endif %}%;width:{% if dot.at < metric.base %}{{ metric.base - dot.at }}{% else %}{{ dot.at - metric.base }}{% endif %}%"></i>
-        {%- endif %}
-        <i class="dot {{ dot.language }}" style="left:{{ dot.at }}%" title="{{ dot.name }}, {{ dot.ratio }} C"></i>
-        {% endfor %}
-      </span>
-      <span class="ratio">{{ row.featured }}</span>
-    </a>
     {% endfor %}
-  </div>
-
-  <div class="scroll">
-    <table class="numbers">
-      <caption>{{ metric.label }}, median. The lowest in each row is bold.</caption>
-      <thead>
-        <tr>
-          <th scope="col">Problem</th>
-          {% for language in data.languages -%}
-          <th scope="col" class="text-end">{{ language.name }}</th>
-          {% endfor %}
-        </tr>
-      </thead>
-      <tbody>
-        {% for row in metric.table -%}
-        <tr>
-          <th scope="row"><a href="{{ get_url(path='@/' ~ row.problem ~ '.md') }}">{{ row.problem }}</a></th>
-          {% for cell in row.cells -%}
-          <td class="text-end">{% if cell.best %}<strong>{{ cell.value }}</strong>{% else %}{{ cell.value }}{% endif %}</td>
-          {% endfor %}
-        </tr>
-        {% endfor %}
-      </tbody>
-    </table>
   </div>
 </section>
 {% endfor %}
+
+<p class="muted">
+  <a href="{{ get_url(path='@/hello.md') }}">hello</a>, which prints one line, has a page of its
+  own and is left out here.
+</p>
 {% endblock %}

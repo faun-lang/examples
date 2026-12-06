@@ -34,7 +34,7 @@ Every build starts from a fresh copy of the source that no cache has seen. Stand
 
 Every compiler builds for baseline x86-64 at its usual release setting. Nixpkgs' hardening flags are turned off, since C alone would pay for them.
 
-Each figure reported is the median of its samples. The line across a bar runs from the lowest sample to the highest. It is the range of what was seen, not a confidence interval, so where two lines overlap, don't read much into the difference. The files in [`results`](results) keep every sample, and describe the machine.
+Each figure reported is the median of its samples. Beside it is how many times the best language's it is, the best being whichever did best on that problem. On a problem's page the dots on a bar are its samples, joined from the lowest to the highest. That is the range of what was seen, not a confidence interval, so where two lines overlap, don't read much into the difference. The files in [`results`](results) keep every sample, and describe the machine.
 
 ## Quiet
 

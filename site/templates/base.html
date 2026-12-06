@@ -1,3 +1,4 @@
+{% import "macros.html" as macros -%}
 {% set data = load_data(path="data.json") -%}
 <!doctype html>
 <html lang="en">
@@ -7,29 +8,25 @@
     <title>{% block title %}{{ config.title }}{% endblock %}</title>
     <meta name="description" content="{{ config.description }}">
     <link rel="icon" href="{{ get_url(path='favicon.svg') }}" type="image/svg+xml">
-    <link rel="stylesheet" href="{{ get_url(path='things.css') }}">
+    <link rel="preload" href="{{ get_url(path='fonts/iAWriterMonoS-Regular.woff2') }}" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="{{ get_url(path='fonts/iAWriterMonoS-Bold.woff2') }}" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="{{ get_url(path='paper.css') }}">
     <link rel="stylesheet" href="{{ get_url(path='site.css') }}">
   </head>
   <body>
-    <header>
-      <nav aria-label="Main">
-        <ul>
-          <li><a href="{{ get_url(path='@/_index.md') }}"><strong>Faun benchmarks</strong></a></li>
-        </ul>
-        <ul>
-          <li><a href="{{ get_url(path='@/methodology.md') }}">Methodology</a></li>
-          <li><a href="{{ data.repository }}">GitHub</a></li>
-        </ul>
+    <header class="masthead">
+      <a href="{{ get_url(path='@/_index.md') }}">faun benchmarks</a>
+      <nav>
+        <a href="{{ get_url(path='@/methodology.md') }}">methodology</a>
+        <a href="{{ data.repository }}">github</a>
       </nav>
     </header>
     <main>
       {% block content %}{% endblock %}
     </main>
     <footer>
-      <p>
-        Measured {{ data.date }} on {{ data.hardware[0].fact }}.
-        <a href="{{ get_url(path='@/methodology.md') }}#machine">Machine and compilers</a>.
-      </p>
+      Measured {{ data.date }} on an {{ data.hardware[0].fact }}.
+      <a href="{{ get_url(path='@/methodology.md') }}#machine">Machine and compilers</a>
     </footer>
   </body>
 </html>

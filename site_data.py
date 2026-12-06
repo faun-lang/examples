@@ -15,7 +15,7 @@ import statistics
 import sys
 from pathlib import Path
 
-from bench import BASELINE, LANGUAGES, PROBLEMS, ROOT, count, seconds, size
+from bench import LANGUAGES, PROBLEMS, ROOT, count, seconds, size
 from highlight import highlighted
 
 SITE = ROOT / "site"
@@ -24,8 +24,8 @@ REPOSITORY = "https://github.com/faun-lang/benchmarks"
 # The language set against each of the others.
 FEATURED = "faun"
 
-# The problem that does nothing. Its ratios are so far from the rest that
-# they would squeeze the overview's chart, so only the table has it.
+# The problem that does nothing. It says nothing of how a language runs a
+# program, so the overview leaves it out.
 EMPTY = "hello"
 
 # What the site can show: its name, what it means, how to write a value, and
@@ -82,125 +82,87 @@ def samples_of(entry, where):
     return [sample[metric] for sample in entry[kind] if sample[metric] is not None]
 
 
-def medians_of(entries, where):
-    found = {name: samples_of(entry, where) for name, entry in entries.items()}
-    return {name: statistics.median(values) for name, values in found.items() if values}
-
-
 def times(ratio):
-    """A ratio to read: two figures, and no more."""
-    return f"{ratio:.2g}×" if ratio < 10 else f"{ratio:,.0f}×"
+    """A multiple to read: two figures, or a third to tell it from one."""
+    if ratio < 1.095:
+        return f"{ratio:.2f}×"
+    return f"{ratio:.1f}×" if ratio < 10 else f"{ratio:,.0f}×"
 
 
-class Scale:
-    """A logarithmic axis that holds every ratio given, and 1."""
-
-    def __init__(self, ratios):
-        low, high = min([1, *ratios]), max([1, *ratios])
-        # Doublings where the ratios are close together, and tenfolds where not.
-        self.base = 2 if high / low < 100 else 10
-        # A little room past the outermost dots, which are wider than a point.
-        room = (high / low) ** 0.05
-        self.first = math.log(low / room, self.base)
-        self.last = math.log(high * room, self.base)
-
-    def at(self, ratio):
-        """How far along the axis a ratio is, in hundredths."""
-        along = math.log(ratio, self.base) - self.first
-        return round(100 * along / (self.last - self.first), 2)
-
-    def ticks(self):
-        powers = range(math.ceil(self.first), math.floor(self.last) + 1)
-        ratios = [self.base**power for power in powers]
-        return [{"at": self.at(ratio), "label": f"{ratio:g}×"} for ratio in ratios]
-
-
-def overview(metric, by_problem):
-    """One metric of every problem: the dots of the chart, and the table."""
-    name, label, meaning, written, where = metric
-    medians = {
-        problem: medians_of(entries, where) for problem, entries in by_problem.items()
-    }
-    ratios = {
-        problem: {
-            language: value / found[BASELINE] for language, value in found.items()
+def rows(found):
+    """Languages from the least value to the most, each as a multiple of the
+    least, and as a share of the most for its bar."""
+    least, most = min(found.values()), max(found.values())
+    return [
+        {
+            "language": language,
+            "name": LANGUAGES[language]["name"],
+            "times": times(value / least) if value > least else "",
+            "width": round(100 * value / most, 2),
         }
-        for problem, found in medians.items()
-        if found.get(BASELINE)
-    }
-    charted = {problem: found for problem, found in ratios.items() if problem != EMPTY}
-    scale = Scale([ratio for found in charted.values() for ratio in found.values()])
-    return {
-        "id": name,
-        "label": label,
-        "meaning": meaning,
-        "ticks": scale.ticks(),
-        "base": scale.at(1),
-        "chart": [
-            {
-                "problem": problem,
-                "featured": FEATURED in found and times(found[FEATURED]),
-                "dots": [
-                    {
-                        "language": language,
-                        "name": LANGUAGES[language]["name"],
-                        "at": scale.at(ratio),
-                        "ratio": times(ratio),
-                    }
-                    for language, ratio in found.items()
-                    if language != BASELINE
-                ],
-            }
-            for problem, found in charted.items()
-        ],
-        "table": [
-            {
-                "problem": problem,
-                "cells": [
-                    {
-                        "language": language,
-                        "value": written(found.get(language)),
-                        "best": language in found
-                        and found[language] == min(found.values()),
-                    }
-                    for language in by_problem[problem]
-                ],
-            }
-            for problem, found in medians.items()
-        ],
-    }
+        for language, value in sorted(found.items(), key=lambda item: item[1])
+    ]
 
 
-def bars(metric, entries):
-    """One metric of one problem, as bars from zero with the range of samples."""
-    name, label, meaning, written, where = metric
+def chart(metric, entries):
+    """One metric of one problem: each language's median, and its samples."""
+    _, label, meaning, written, where = metric
     samples = {
         language: found
         for language, entry in entries.items()
         if (found := samples_of(entry, where))
     }
-    medians = medians_of(entries, where)
-    most = max((max(found) for found in samples.values()), default=1)
-    base = medians.get(BASELINE)
+    if not samples:
+        return None
+    medians = {name: statistics.median(found) for name, found in samples.items()}
+    # A bar ends at its median, so the highest sample sets the scale.
+    most = max(max(found) for found in samples.values())
+    shown = rows(medians)
+    for row in shown:
+        found, median = sorted(samples[row["language"]]), medians[row["language"]]
+        places = [round(100 * sample / most, 2) for sample in found]
+        row["value"] = written(median)
+        row["median"] = round(100 * median / most, 2)
+        # Sizes have one value, and no spread to draw.
+        row["samples"] = places if len(places) > 1 else []
+        row["highest"] = places[-1]
+        row["range"] = f"{written(found[0])} to {written(found[-1])}"
+    return {"label": label, "meaning": meaning, "rows": shown, "medians": medians}
+
+
+def overview(metric, by_problem):
+    """One metric of every problem, and how each language does over them all."""
+    name, label, meaning, _, _ = metric
+    charts = {
+        problem: found
+        for problem, entries in by_problem.items()
+        if problem != EMPTY and (found := chart(metric, entries))
+    }
+    ratios = {}
+    for found in charts.values():
+        least = min(found["medians"].values())
+        for language, median in found["medians"].items():
+            ratios.setdefault(language, []).append(median / least)
+    means = {
+        language: statistics.geometric_mean(found) for language, found in ratios.items()
+    }
+    summary = rows(means) if means else []
+    for row in summary:
+        # Its value is a multiple already.
+        row["value"], row["times"] = times(means[row["language"]]), ""
+
+    def distance(problem):
+        medians = charts[problem]["medians"]
+        return medians.get(FEATURED, math.inf) / min(medians.values())
+
     return {
         "id": name,
         "label": label,
         "meaning": meaning,
-        "bars": [
-            {
-                "language": language,
-                "name": LANGUAGES[language]["name"],
-                "value": written(medians[language]),
-                "ratio": base
-                and language != BASELINE
-                and times(medians[language] / base),
-                "width": round(100 * medians[language] / most, 2),
-                "low": round(100 * min(found) / most, 2),
-                "range": round(100 * (max(found) - min(found)) / most, 2),
-                "lowest": written(min(found)),
-                "highest": written(max(found)),
-            }
-            for language, found in samples.items()
+        "summary": summary,
+        "problems": [
+            {"problem": problem, "rows": charts[problem]["rows"]}
+            for problem in sorted(charts, key=distance)
         ],
     }
 
@@ -268,7 +230,9 @@ def data(results):
             problem: {
                 "size": next(iter(entries.values()))["size"],
                 "samples": len(next(iter(entries.values()))["run"]),
-                "charts": [bars(metric, entries) for metric in METRICS],
+                "charts": [
+                    found for metric in METRICS if (found := chart(metric, entries))
+                ],
                 "sources": [source(problem, *item) for item in entries.items()],
             }
             for problem, entries in by_problem.items()

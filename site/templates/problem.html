@@ -1,38 +1,24 @@
 {% extends "base.html" %}
+{% import "macros.html" as macros %}
 {% block title %}{{ page.title }} · {{ config.title }}{% endblock %}
 {% block content %}
 {% set problem = data.problems[page.title] %}
-<nav class="crumbs" aria-label="Breadcrumb"><a href="{{ get_url(path='@/_index.md') }}">All problems</a></nav>
-<h1>{{ page.title }}</h1>
-<div class="prose lead">{{ page.content | safe }}</div>
-<p class="muted">
-  {% if problem.size %}Measured at size {{ problem.size | num_format }}. {% endif -%}
-  Bars are the median of {{ problem.samples }} samples, and the line across each runs from the
-  lowest to the highest. Shorter is better.
-</p>
+<div class="text">
+  <h1>{{ page.title }}</h1>
+  {{ page.content | safe }}
+</div>
 
+<h2>Measurements</h2>
+<p class="muted">
+  {% if problem.size %}Size {{ problem.size | num_format }}. {% endif -%}
+  A bar is the median. The dots are the samples, joined from the lowest to the highest.
+</p>
 <div class="charts">
   {% for chart in problem.charts %}
-  <figure>
-    <figcaption title="{{ chart.meaning }}">{{ chart.label }}</figcaption>
-    <table class="bars">
-      <tbody>
-        {% for bar in chart.bars -%}
-        <tr class="{{ bar.language }}">
-          <th scope="row">{{ bar.name }}</th>
-          <td class="plot" title="{{ bar.lowest }} to {{ bar.highest }}">
-            <div>
-              <i class="bar" style="width:{{ bar.width }}%"></i>
-              {% if bar.range > 0 %}<i class="range" style="left:{{ bar.low }}%;width:{{ bar.range }}%"></i>{% endif %}
-            </div>
-          </td>
-          <td class="value">{{ bar.value }}</td>
-          <td class="ratio">{% if bar.ratio %}{{ bar.ratio }}{% endif %}</td>
-        </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  </figure>
+  <div>
+    <h3 title="{{ chart.meaning }}">{{ chart.label }}</h3>
+    {{ macros::chart(rows=chart.rows, samples=true) }}
+  </div>
   {% endfor %}
 </div>
 

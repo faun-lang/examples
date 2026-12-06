@@ -59,9 +59,10 @@ serve port=free_port *results:
     python3 site_data.py {{ results }}
     zola --root site serve --port {{ port }} --base-url / --no-port-append
 
-# Copy in the stylesheet from a checkout of things.css
-vendor thingscss="/vault/repos/thingscss":
-    cp {{ thingscss }}/dist/things.min.css site/static/things.css
+# Copy in paper.css and its fonts from the weblog, its font paths made relative for GitHub Pages
+vendor weblog="/vault/repos/weblog":
+    cp {{ weblog }}/static/fonts/* site/static/fonts/
+    sed 's|url("/fonts/|url("fonts/|' {{ weblog }}/static/paper.css > site/static/paper.css
 
 # Move to the newest Faun
 update-faun:

@@ -1,0 +1,28 @@
+{# A chart as a table: a row a language, fastest first, its bar from zero and
+   its value at the bar's end. `samples` draws each sample on the bar too. #}
+{% macro chart(rows, samples=false) %}
+<table class="chart">
+  <tbody>
+    {% for row in rows -%}
+    <tr class="{{ row.language }}">
+      <th scope="row">{{ row.name }}</th>
+      <td>
+        <div class="plot"{% if samples %} title="{{ row.range }}"{% endif %}>
+          {% if samples -%}
+          <i class="bar" style="width:{{ row.median }}%"></i>
+          {% if row.samples -%}
+          <i class="range" style="left:{{ row.samples | first }}%;right:calc(100% - {{ row.samples | last }}%)"></i>
+          {% for at in row.samples %}<i class="sample" style="left:{{ at }}%"></i>{% endfor %}
+          {%- endif %}
+          <span style="left:{{ row.highest }}%">{{ row.value }}{% if row.times %} <small>{{ row.times }}</small>{% endif %}</span>
+          {%- else -%}
+          <i class="bar" style="width:{{ row.width }}%"></i>
+          <span style="left:{{ row.width }}%">{{ row.value }}{% if row.times %} <small>{{ row.times }}</small>{% endif %}</span>
+          {%- endif %}
+        </div>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endmacro %}

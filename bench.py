@@ -35,7 +35,6 @@ BUILD = ROOT / "build"
 PROBLEMS = ROOT / "problems"
 CONFIG = tomllib.loads((ROOT / "bench.toml").read_text())
 LANGUAGES = CONFIG["languages"]
-BASELINE = "c"
 TIMEOUT = 600
 
 # Go's standard library is compiled once into this cache, as Rust's and C's
@@ -382,6 +381,8 @@ def middle(samples, metric):
 def seconds(nanoseconds):
     if nanoseconds is None:
         return "-"
+    if nanoseconds < 1e6:
+        return f"{nanoseconds / 1e3:.3g} µs"
     if nanoseconds < 1e9:
         return f"{nanoseconds / 1e6:.3g} ms"
     return f"{nanoseconds / 1e9:.2f} s"
@@ -423,7 +424,8 @@ def report(results):
         "# Results",
         f"{results['date'][:10]}, {machine['cpu']}, Linux {machine['kernel']}, "
         f"{results['sizes']} sizes. [README.md](README.md) says what is measured. "
-        "Each figure is the median of its samples.",
+        "Each figure is the median of its samples, and `Times` is the time as a "
+        "multiple of the fastest.",
     ]
     if not results["guarded"]:
         others = statistics.mean(
@@ -438,20 +440,20 @@ def report(results):
     out.append("\n".join(f"- {version}" for version in results["versions"].values()))
     ratios = {}
     for problem, entries in by_problem.items():
-        base = entries.get(BASELINE)
+        fastest = min(middle(entry["run"], "wall_ns") for entry in entries.values())
         rows, compiles = [], []
         for language, entry in entries.items():
             name = LANGUAGES[language]["name"]
             ran, compiled = entry["run"], entry["compile"]
             wall = middle(ran, "wall_ns")
-            ratio = wall / middle(base["run"], "wall_ns") if base else None
-            if ratio and entry["size"] is not None:
+            ratio = wall / fastest
+            if entry["size"] is not None:
                 ratios.setdefault(name, []).append(ratio)
             rows.append(
                 [
                     name,
                     seconds(wall),
-                    f"{ratio:.2f}" if ratio else "-",
+                    f"{ratio:.2f}",
                     count(middle(ran, "instructions")),
                     size(middle(ran, "rss_bytes")),
                     size(entry["binary_bytes"]),
@@ -472,18 +474,19 @@ def report(results):
             f"## {problem}" + (f", {measured_at:,}" if measured_at else ""),
             "Running:",
             table(
-                ["", "Time", "vs C", "Instructions", "Memory", "Binary", "Source"], rows
+                ["", "Time", "Times", "Instructions", "Memory", "Binary", "Source"],
+                rows,
             ),
             "Compiling:",
             table(["", "Time", "CPU time", "Instructions", "Memory"], compiles),
         ]
-    if ratios and BASELINE in results["versions"]:
+    if ratios:
         means = ", ".join(
             f"{name} {math.prod(values) ** (1 / len(values)):.2f}"
             for name, values in ratios.items()
         )
         out.append(
-            f"Geometric mean of running time against C, hello aside: {means}. "
+            f"Geometric mean of running time as a multiple of the fastest, hello aside: {means}. "
             f"It is over {len(next(iter(ratios.values())))} programs, and says less "
             "than any one of them."
         )

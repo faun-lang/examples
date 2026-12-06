@@ -48,6 +48,7 @@
             ripgrep
             nixfmt
             python
+            zola
             # The languages compared. C is the shell's own gcc.
             faunCompiler
             rustc
