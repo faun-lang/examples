@@ -45,9 +45,23 @@ bench *args:
     python3 bench.py report build/full.json > RESULTS.md
     dprint fmt
 
-# Build the page of the latest published results, or of the file given, as build/site/index.html
+# The first port in 3000-3050 that nothing answers on at 127.0.0.1, whoever
+# runs it: a listener there or on every address stops a server binding it.
+free_port := `bash -c 'for p in {3000..3050}; do (exec 3<>/dev/tcp/127.0.0.1/$p) 2>/dev/null || { echo $p; exit; }; done'`
+
+# Build the site of the latest published results, or of the file given, in build/site
 site *results:
-    python3 page.py {{ results }}
+    python3 site_data.py {{ results }}
+    zola --root site build --force --output-dir build/site
+
+# Serve the site until interrupted, on a free port or the one given, redrawing when it changes
+serve port=free_port *results:
+    python3 site_data.py {{ results }}
+    zola --root site serve --port {{ port }} --base-url / --no-port-append
+
+# Copy in the stylesheet from a checkout of things.css
+vendor thingscss="/vault/repos/thingscss":
+    cp {{ thingscss }}/dist/things.min.css site/static/things.css
 
 # Move to the newest Faun
 update-faun:

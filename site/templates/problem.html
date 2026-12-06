@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}{{ page.title }} · {{ config.title }}{% endblock %}
+{% block content %}
+{% set problem = data.problems[page.title] %}
+<nav class="crumbs" aria-label="Breadcrumb"><a href="{{ get_url(path='@/_index.md') }}">All problems</a></nav>
+<h1>{{ page.title }}</h1>
+<div class="prose lead">{{ page.content | safe }}</div>
+<p class="muted">
+  {% if problem.size %}Measured at size {{ problem.size | num_format }}. {% endif -%}
+  Bars are the median of {{ problem.samples }} samples, and the line across each runs from the
+  lowest to the highest. Shorter is better.
+</p>
+
+<div class="charts">
+  {% for chart in problem.charts %}
+  <figure>
+    <figcaption title="{{ chart.meaning }}">{{ chart.label }}</figcaption>
+    <table class="bars">
+      <tbody>
+        {% for bar in chart.bars -%}
+        <tr class="{{ bar.language }}">
+          <th scope="row">{{ bar.name }}</th>
+          <td class="plot" title="{{ bar.lowest }} to {{ bar.highest }}">
+            <div>
+              <i class="bar" style="width:{{ bar.width }}%"></i>
+              {% if bar.range > 0 %}<i class="range" style="left:{{ bar.low }}%;width:{{ bar.range }}%"></i>{% endif %}
+            </div>
+          </td>
+          <td class="value">{{ bar.value }}</td>
+          <td class="ratio">{% if bar.ratio %}{{ bar.ratio }}{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </figure>
+  {% endfor %}
+</div>
+
+<h2>Source</h2>
+<div class="sources">
+  {% for source in problem.sources | filter(attribute="language", value="faun") %}
+  <div>
+    <div class="choices"><strong>{{ source.name }}</strong></div>
+    {% include "source.html" %}
+  </div>
+  {% endfor %}
+  <div>
+    <fieldset class="choices">
+      <legend>Compare with</legend>
+      <span class="muted">vs.</span>
+      {% for source in problem.sources -%}
+      {% if source.language != "faun" -%}
+      <label><input type="radio" name="vs" id="vs-{{ source.language }}"{% if loop.first %} checked{% endif %}>{{ source.name }}</label>
+      {% endif -%}
+      {% endfor %}
+    </fieldset>
+    {% for source in problem.sources -%}
+    {% if source.language != "faun" -%}
+    <div class="pane" data-language="{{ source.language }}">{% include "source.html" %}</div>
+    {% endif -%}
+    {% endfor %}
+  </div>
+</div>
+
+<nav class="turn" aria-label="Problems">
+  {% if page.lower %}<a href="{{ page.lower.permalink }}">← {{ page.lower.title }}</a>{% else %}<span></span>{% endif %}
+  {% if page.higher and page.higher.title != "Methodology" %}<a href="{{ page.higher.permalink }}">{{ page.higher.title }} →</a>{% endif %}
+</nav>
+{% endblock %}

@@ -32,7 +32,11 @@
       devShells.${system} = {
         # What building the page takes, without the compilers.
         site = pkgs.mkShell {
-          packages = [ python ];
+          packages = [
+            python
+            pkgs.just
+            pkgs.zola
+          ];
           GRAMMARS = grammars;
         };
         default = pkgs.mkShell {

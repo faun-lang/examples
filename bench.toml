@@ -46,62 +46,52 @@ version = ["faun", "--version"]
 # costs before a program does anything.
 
 [problems.hello]
-about = "Print one line. What a language costs before a program does anything."
 
 [problems.binary-trees]
-about = "Make, walk and free millions of small tree nodes."
 check = 10
 quick = 16
 full = 21
 
 [problems.n-body]
-about = "Simulate planets: floating-point arithmetic on small records."
 check = 1000
 quick = 500_000
 full = 50_000_000
 
 [problems.k-nucleotide]
-about = "Count runs of bases in DNA: a hash map under load."
 input = "fasta"
 check = 1000
 quick = 50_000
 full = 2_500_000
 
 [problems.fannkuch-redux]
-about = "Reverse the front of every permutation: short arrays changed in place."
 check = 7
 quick = 9
 full = 11
 
 [problems.spectral-norm]
-about = "Multiply by a large matrix: floating-point arithmetic over long arrays."
 check = 100
 quick = 1000
 full = 5500
 
 [problems.sha256]
-about = "Hash a file: 32-bit arithmetic and bit operations."
 input = "noise"
 check = 1000
 quick = 20_000_000
 full = 500_000_000
 
 [problems.word-frequency]
-about = "Count the words of a text: strings, a hash map and a sort."
 input = "words"
 check = 2000
 quick = 500_000
 full = 10_000_000
 
 [problems.json]
-about = "Parse JSON into a tree, change it and print it: strings and nested values."
 input = "users"
 check = 50
 quick = 20_000
 full = 500_000
 
 [problems.interpreter]
-about = "Parse a small Lisp and run it by walking its trees: branches and calls."
 file = "program.lisp"
 check = 100
 quick = 500

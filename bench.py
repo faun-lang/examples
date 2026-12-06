@@ -263,7 +263,8 @@ def fingerprint(problem, language, which, cpu):
     """What a sample depends on: samples with one fingerprint can be mixed,
     whenever they were taken."""
     spec = LANGUAGES[language]
-    files = sorted((PROBLEMS / problem).iterdir())
+    folder = (PROBLEMS / problem).iterdir()
+    files = sorted(file for file in folder if file.suffix != ".md")
     tools = ["inputs.py", "quiet.py", "tools/measure.c", "tools/fasta.c"]
     files += [ROOT / tool for tool in tools]
     parts = [

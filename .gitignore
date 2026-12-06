@@ -6,3 +6,7 @@ __pycache__/
 
 # Built programs, generated inputs and Go's cache.
 build/
+
+# Made by site_data.py from the files that hold it.
+site/content/
+site/data.json

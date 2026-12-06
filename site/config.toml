@@ -1,0 +1,6 @@
+base_url = "https://faun-lang.github.io/benchmarks"
+title = "Faun benchmarks"
+description = "The same programs in C, Rust, Go and Faun, compared."
+default_language = "en"
+compile_sass = false
+build_search_index = false

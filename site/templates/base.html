@@ -1,0 +1,35 @@
+{% set data = load_data(path="data.json") -%}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}{{ config.title }}{% endblock %}</title>
+    <meta name="description" content="{{ config.description }}">
+    <link rel="icon" href="{{ get_url(path='favicon.svg') }}" type="image/svg+xml">
+    <link rel="stylesheet" href="{{ get_url(path='things.css') }}">
+    <link rel="stylesheet" href="{{ get_url(path='site.css') }}">
+  </head>
+  <body>
+    <header>
+      <nav aria-label="Main">
+        <ul>
+          <li><a href="{{ get_url(path='@/_index.md') }}"><strong>Faun benchmarks</strong></a></li>
+        </ul>
+        <ul>
+          <li><a href="{{ get_url(path='@/methodology.md') }}">Methodology</a></li>
+          <li><a href="{{ data.repository }}">GitHub</a></li>
+        </ul>
+      </nav>
+    </header>
+    <main>
+      {% block content %}{% endblock %}
+    </main>
+    <footer>
+      <p>
+        Measured {{ data.date }} on {{ data.hardware[0].fact }}.
+        <a href="{{ get_url(path='@/methodology.md') }}#machine">Machine and compilers</a>.
+      </p>
+    </footer>
+  </body>
+</html>
