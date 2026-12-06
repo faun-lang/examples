@@ -1,5 +1,5 @@
 /* The benchmarks' own layout. paper.css owns the type, the palette and the
-   line grid: one face, one size, and every gap a whole number of rows. This
+   line grid: one face, and every gap a whole number of rows. This
    file places the charts and the sources on that grid. */
 
 :root {
@@ -14,9 +14,10 @@
 }
 
 body {
-  max-width: 124ch;
+  max-width: 128ch;
   margin: 0 auto;
-  padding: var(--row) 5ch calc(var(--row) * 3);
+  /* Room for the headings' hanging marks, which are twice the size too. */
+  padding: var(--row) 7ch calc(var(--row) * 3);
 }
 
 .masthead {
@@ -34,7 +35,13 @@ body {
 main :is(p, ul, ol, dl, h1, h2, h3) { margin: 0; }
 main :is(p, ul, ol, dl) { margin-bottom: var(--row); }
 main :is(ul, ol) { padding-left: 2ch; }
-main h2 { margin: calc(var(--row) * 2) 0 0; }
+/* A heading is twice the text and two rows tall, so the grid still holds. */
+main :is(h1, h2) {
+  margin-bottom: var(--row);
+  font-size: calc(var(--text) * 2);
+  line-height: calc(var(--row) * 2);
+}
+main h2 { margin-top: calc(var(--row) * 2); }
 /* The Markdown's own marks, hung in the margin, as the weblog hangs them. */
 main :is(h1, h2)::before {
   position: absolute;
@@ -148,6 +155,8 @@ pre .type { color: var(--code-type); }
 footer { margin-top: calc(var(--row) * 2); }
 
 @media (width < 48rem) {
+  /* The longest heading fits a phone at half again the text. */
+  main :is(h1, h2) { font-size: calc(var(--text) * 1.5); }
   body { padding-inline: 2ch; }
   main :is(h1, h2)::before { position: static; display: inline-block; width: auto; margin: 0 1ch 0 0; }
   .sources { grid-template-columns: minmax(0, 1fr); }
