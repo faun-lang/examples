@@ -1,0 +1,167 @@
+# JSON: parse an array of users, keep the active ones, give each the total of
+# its scores, and print them.
+
+import std.host {Host}
+
+Json : [
+  Null,
+  Bool(Bool),
+  Int(Int),
+  String(Str),
+  Array(List(Json)),
+  Object(List((Str, Json)))
+].(
+  to_str : Json -> Str
+  to_str(Null) -> "null"
+  to_str(Bool(True)) -> "true"
+  to_str(Bool(False)) -> "false"
+  to_str(Int(n)) -> n.to_str()
+  to_str(String(text)) -> quoted(text)
+  to_str(Array(values)) -> "[${values.map(.to_str()).join(",")}]"
+  to_str(Object(members)) -> "{${members.map(|(name, value)| "${quoted(name)}:${value}").join(",")}}"
+
+  get : (Json, Str) -> Result(Json, [Missing])
+  get(Object(members), name) -> members
+    .find(|(key, _)| key == name)
+    .map_ok(|(_, value)| value)
+    .err_as(Missing)
+  get(_, _) -> Err(Missing)
+)
+
+quoted : Str -> Str
+quoted(text) -> "\"${Str.from_utf8(text.to_utf8().flat_map(escaped)).ok_or("")}\""
+
+escaped : U8 -> List(U8)
+escaped('"') -> ['\\', '"']
+escaped('\\') -> ['\\', '\\']
+escaped(8) -> ['\\', 'b']
+escaped(12) -> ['\\', 'f']
+escaped('\n') -> ['\\', 'n']
+escaped('\r') -> ['\\', 'r']
+escaped('\t') -> ['\\', 't']
+escaped(byte) -> [byte]
+
+Problem = [UnexpectedEnd, UnexpectedToken, InvalidEscape, InvalidUtf8]
+
+parse : List(U8) -> Result(Json, Problem)
+parse(text) -> (
+  (value, rest) = parse_value(skip_space(text))?
+  if skip_space(rest).is_empty() then Ok(value) else Err(UnexpectedToken)
+)
+
+# The value `text` starts with, and the text after it.
+parse_value : List(U8) -> Result((Json, List(U8)), Problem)
+parse_value([]) -> Err(UnexpectedEnd)
+parse_value(['n', 'u', 'l', 'l', *rest]) -> Ok((Null, rest))
+parse_value(['t', 'r', 'u', 'e', *rest]) -> Ok((Bool(True), rest))
+parse_value(['f', 'a', 'l', 's', 'e', *rest]) -> Ok((Bool(False), rest))
+parse_value(text is ['"', *_]) -> (
+  (string, rest) = parse_string(text)?
+  Ok((String(string), rest))
+)
+parse_value(['[', *rest]) -> skip_space(rest) is (
+  [']', *rest] then Ok((Array([]), rest))
+  rest then parse_array(rest, [])
+)
+parse_value(['{', *rest]) -> skip_space(rest) is (
+  ['}', *rest] then Ok((Object([]), rest))
+  rest then parse_object(rest, [])
+)
+parse_value(['-', *rest]) -> (
+  (n, rest) = parse_digits(rest)?
+  Ok((Int(-Int.of_nat(n)), rest))
+)
+parse_value(text) -> (
+  (n, rest) = parse_digits(text)?
+  Ok((Int(Int.of_nat(n)), rest))
+)
+
+parse_array : (List(U8), List(Json)) -> Result((Json, List(U8)), Problem)
+parse_array(text, values) -> (
+  (value, rest) = parse_value(text)?
+  values = values.append(value)
+  skip_space(rest) is (
+    [',', *rest] then parse_array(skip_space(rest), values)
+    [']', *rest] then Ok((Array(values), rest))
+    _ then Err(UnexpectedToken)
+  )
+)
+
+parse_object : (List(U8), List((Str, Json))) -> Result((Json, List(U8)), Problem)
+parse_object(text, members) -> (
+  (name, rest) = parse_string(text)?
+  skip_space(rest) is [':', *rest] else return Err(UnexpectedToken)
+  (value, rest) = parse_value(skip_space(rest))?
+  members = members.append((name, value))
+  skip_space(rest) is (
+    [',', *rest] then parse_object(skip_space(rest), members)
+    ['}', *rest] then Ok((Object(members), rest))
+    _ then Err(UnexpectedToken)
+  )
+)
+
+parse_string : List(U8) -> Result((Str, List(U8)), Problem)
+parse_string(['"', *rest]) -> (
+  (bytes, rest) = unescaped(rest, [])?
+  string = Str.from_utf8(bytes).err_as(InvalidUtf8)?
+  Ok((string, rest))
+)
+parse_string(_) -> Err(UnexpectedToken)
+
+# The bytes up to a closing quote after those in `before`, a plain stretch
+# at a time, and the text after it.
+unescaped : (List(U8), List(U8)) -> Result((List(U8), List(U8)), Problem)
+unescaped(text, before) -> (
+  plain = text.take_while(|byte| byte != '"' & byte != '\\')
+  before = before.concat(plain)
+  text.drop(plain.len()) is (
+    ['"', *rest] then Ok((before, rest))
+    ['\\', code, *rest] then unescaped(rest, before.append(unescape(code)?))
+    _ then Err(UnexpectedEnd)
+  )
+)
+
+unescape : U8 -> Result(U8, Problem)
+unescape(code) if code == '"' | code == '\\' | code == '/' -> Ok(code)
+unescape('b') -> Ok(8)
+unescape('f') -> Ok(12)
+unescape('n') -> Ok('\n')
+unescape('r') -> Ok('\r')
+unescape('t') -> Ok('\t')
+unescape(_) -> Err(InvalidEscape)
+
+parse_digits : List(U8) -> Result((Nat, List(U8)), Problem)
+parse_digits(text) -> (
+  digits = text.take_while(.is_digit())
+  if digits.is_empty() then Err(UnexpectedToken)
+  else Ok((digits.fold(0, |n, digit| n * 10 + (digit - '0').to_nat()), text.drop(digits.len())))
+)
+
+skip_space : List(U8) -> List(U8)
+skip_space([byte, *rest]) if byte == ' ' | byte == '\n' | byte == '\r' | byte == '\t' -> skip_space(rest)
+skip_space(text) -> text
+
+is_active : Json -> Bool
+is_active(user) -> user.get("active") is (
+  Ok(Bool(active)) then active
+  _ then False
+)
+
+total : Json -> Int
+total(user) -> user.get("scores") is (
+  Ok(Array(scores)) then scores.fold(0, |sum, score| if score is Int(n) then sum + n else sum)
+  _ then 0
+)
+
+totalled : Json -> Json
+totalled(user is Object(members)) -> Object(members.append(("total", Int(total(user)))))
+totalled(user) -> user
+
+main! : Host -> []
+main!(host) -> (
+  input = host.stdin.read_to_end!()
+  input is Ok(text) else return host.exit!(1)
+  parse(text) is Ok(Array(users)) else return host.exit!(1)
+  printed = host.println!(Array(users.filter(is_active).map(totalled)).to_str())
+  host.exit!(if printed.is_ok() then 0 else 1)
+)

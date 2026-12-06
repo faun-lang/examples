@@ -49,12 +49,38 @@ METRICS = [
         ("binary_bytes",),
     ),
     (
-        "Source size",
-        "The source compressed, without comments.",
+        "Source, gzipped",
+        "How long and intricate the program is: its source without comments or extra "
+        "space, compressed by gzip. The benchmarks game scores source this way, since "
+        "long names and repeated lines count for little.",
         size,
         ("source_bytes",),
     ),
 ]
+
+METHODOLOGY = """
+<ul>
+<li><strong>Programs.</strong> Each language has one program per problem, written
+plainly with the same algorithm, on one thread, without intrinsics or unsafe code.
+Only the standard library is used, except for a hash map in C, which has none.</li>
+<li><strong>Correctness.</strong> Every program must print exactly the expected
+output before it is timed, and all the languages must agree at the size measured.</li>
+<li><strong>Running.</strong> Programs run pinned to one CPU core, the languages
+taking turns so that a change in the machine falls on them all.</li>
+<li><strong>Compiling.</strong> Each build starts from source no cache has seen, at
+the compiler's usual release setting for baseline x86-64, on every core. Standard
+libraries are compiled beforehand where the language has them compiled.</li>
+<li><strong>A quiet machine.</strong> A sample is thrown away and taken again when
+other work kept more than one and a half threads busy while it ran, or touched the
+core it ran on. A preview skips this.</li>
+<li><strong>The numbers.</strong> A bar ends at the lowest sample, since other work
+can only slow a program down. The thin line runs on from there to the highest
+sample. It is the range of what was seen, not a confidence interval. Where two
+lines overlap, don't read much into the difference.</li>
+<li><strong>Memory.</strong> C and Rust load the system's C library, about two
+megabytes, which Faun has none of. Small programs' memory is mostly that.</li>
+</ul>
+"""
 
 STYLE = """
 :root {
@@ -90,6 +116,7 @@ a { color: inherit; text-underline-offset: 0.15em; }
 fieldset {
   position: sticky;
   top: 0;
+  z-index: 1;
   display: flex;
   flex-wrap: wrap;
   gap: 0.375rem;
@@ -127,6 +154,9 @@ section {
 .chart .faun th, .chart .faun .value { font-weight: 600; }
 .bar { height: 1rem; min-width: 2px; border-radius: 0 4px 4px 0; background: var(--other); }
 .faun .bar { background: var(--faun); }
+.plot { position: relative; margin-right: 0.5rem; }
+.range { position: absolute; top: 0.25rem; height: 0.5rem; min-width: 1px; border: solid var(--ink); border-width: 0 1px; }
+.range::before { content: ""; position: absolute; top: calc(50% - 0.5px); width: 100%; height: 1px; background: var(--ink); }
 details { border-top: 1px solid var(--line); padding-top: 0.5rem; margin-top: 0.5rem; }
 summary { cursor: pointer; font-size: 0.875rem; }
 .scroll { overflow-x: auto; }
@@ -136,7 +166,8 @@ summary { cursor: pointer; font-size: 0.875rem; }
 .samples th:first-child { text-align: left; }
 .samples thead { color: var(--secondary); }
 .sources { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(24rem, 100%), 1fr)); gap: 1rem; margin-top: 0.75rem; }
-.sources h3 { margin: 0 0 0.25rem; font-size: 0.875rem; }
+.sources h3 { margin: 0; font-size: 0.875rem; }
+.sources p { margin: 0 0 0.375rem; font-size: 0.875rem; }
 pre {
   max-height: 32rem;
   margin: 0;
@@ -148,8 +179,11 @@ pre {
   font: 0.75rem/1.5 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   tab-size: 4;
 }
-footer { margin-top: 2rem; font-size: 0.875rem; }
-footer ul { padding-left: 1.25rem; }
+footer ul { max-width: 42rem; padding-left: 1.25rem; }
+footer li { margin: 0.5rem 0; }
+dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.375rem 1.5rem; }
+dt { color: var(--secondary); }
+dd { margin: 0; }
 @media print { fieldset { position: static; } }
 """
 
@@ -163,24 +197,32 @@ def samples_of(entry, where):
 
 
 def chart(entries, number):
-    """One metric of one problem: a row a language, its bar from zero."""
+    """One metric of one problem: a row a language, its bar from zero to the
+    lowest sample, and a line on to the highest."""
     label, _, written, where = METRICS[number]
-    values = {}
+    ranges = {}
     for language, entry in entries.items():
         samples = samples_of(entry, where)
         if samples:
-            values[language] = min(samples)
-    if not values:
+            ranges[language] = (min(samples), max(samples))
+    if not ranges:
         return f'<p class="metric m{number} secondary">Not measured.</p>'
-    most, base = max(values.values()), values.get(BASELINE)
+    most = max(highest for _, highest in ranges.values())
+    base = ranges.get(BASELINE)
     rows = []
-    for language, value in values.items():
-        ratio = f"{value / base:.2f}× C" if base and language != BASELINE else ""
+    for language, (lowest, highest) in ranges.items():
+        ratio = f"{lowest / base[0]:.2f}× C" if base and language != BASELINE else ""
+        start, width = 100 * lowest / most, 100 * (highest - lowest) / most
+        error = ""
+        if highest > lowest:
+            error = f'<div class="range" style="left:{start:.2f}%;width:{width:.2f}%"></div>'
         rows.append(
-            f'<tr class="{escape(language)}">'
+            f'<tr class="{escape(language)}" '
+            f'title="{escape(written(lowest))} to {escape(written(highest))}">'
             f'<th scope="row">{escape(LANGUAGES[language]["name"])}</th>'
-            f'<td><div class="bar" style="width:{100 * value / most:.2f}%"></div></td>'
-            f'<td class="value">{escape(written(value))}</td>'
+            f'<td><div class="plot"><div class="bar" style="width:{start:.2f}%"></div>'
+            f"{error}</div></td>"
+            f'<td class="value">{escape(written(lowest))}</td>'
             f'<td class="ratio">{ratio}</td></tr>'
         )
     return (
@@ -221,9 +263,49 @@ def sources(problem, entries):
         name = escape(spec["name"])
         blocks.append(
             f"<div><h3>{name}</h3>"
+            f'<p class="secondary">{entries[language]["source_bytes"]:,} bytes '
+            f"gzipped, {len(text.splitlines()):,} lines</p>"
             f'<pre tabindex="0" aria-label="{name} source">{escape(text)}</pre></div>'
         )
     return f'<div class="sources">{"".join(blocks)}</div>'
+
+
+def hardware(results):
+    """The machine and compilers, leaving out what was not recorded."""
+    machine = results["machine"]
+    cores, l2, l3 = (machine.get(key) for key in ("cores", "l2", "l3"))
+    threads = f"{machine['threads']} threads"
+    facts = {
+        "Measured on": results["date"][:10],
+        "CPU": machine["cpu"],
+        "Cores": f"{cores}, with {threads}" if cores else threads,
+        "Cache": l3
+        and f"{cache(l2)} L2 per core, {cache(l3)} L3 shared by the core's group",
+        "Memory": machine.get("memory_gib") and f"{machine['memory_gib']} GiB usable",
+        "System": machine.get("system"),
+        "Kernel": f"Linux {machine['kernel']}",
+        "Clock": machine.get("governor") and clock(machine),
+        "Core used": f"CPU {results['cpu']}",
+    }
+    for language, version in results["versions"].items():
+        facts[LANGUAGES[language]["name"]] = version
+    items = "".join(
+        f"<dt>{escape(name)}</dt><dd>{escape(fact)}</dd>"
+        for name, fact in facts.items()
+        if fact
+    )
+    return f"<dl>{items}</dl>"
+
+
+def cache(written):
+    """The kernel's `1024K` as `1 MiB`."""
+    kibibytes = int((written or "0K").rstrip("K"))
+    return f"{kibibytes // 1024} MiB" if kibibytes >= 1024 else f"{kibibytes} KiB"
+
+
+def clock(machine):
+    boost = {True: ", boost on", False: ", boost off"}.get(machine.get("boost"), "")
+    return f"{machine['governor']} governor{boost}"
 
 
 def section(problem, entries):
@@ -263,10 +345,6 @@ def page(results):
             '<p class="preview"><strong>Preview.</strong> These numbers are from small '
             "sizes or a busy machine, so don't quote them.</p>"
         )
-    machine = results["machine"]
-    versions = "".join(
-        f"<li>{escape(version)}</li>" for version in results["versions"].values()
-    )
     names = [LANGUAGES[language]["name"] for language in results["versions"]]
     listed = escape(", ".join(names[:-1]) + " and " + names[-1])
     sections = "".join(section(*item) for item in by_problem.items())
@@ -283,7 +361,9 @@ def page(results):
 <header>
 <h1>Faun benchmarks</h1>
 <p>The same small programs in {listed}, each written as its language is usually
-written, on one thread.</p>
+written, on one thread. Bars show the lowest of several samples, and the thin
+line on each runs to the highest. <a href="#methodology">How it is measured</a> and
+<a href="#machine">on what machine</a>.</p>
 {preview}
 </header>
 <main>
@@ -292,14 +372,14 @@ written, on one thread.</p>
 {sections}
 </main>
 <footer>
-<h2>How this was measured</h2>
-<p>On {escape(results["date"][:10])}, on an {escape(machine["cpu"])} with Linux
-{escape(machine["kernel"])}. Each program ran pinned to one CPU, the languages
-taking turns. Bars show the lowest sample.
-<a href="{REPOSITORY}#readme">The README</a> has the rules for programs and what
-each number counts, and <a href="{REPOSITORY}/tree/main/results">the repository</a>
-has every sample.</p>
-<ul>{versions}</ul>
+<section id="methodology"><h2>Methodology</h2>
+{METHODOLOGY}
+<p><a href="{REPOSITORY}#readme">The README</a> has the full rules, and
+<a href="{REPOSITORY}/tree/main/results">the repository</a> has every sample.</p>
+</section>
+<section id="machine"><h2>Machine and compilers</h2>
+{hardware(results)}
+</section>
 </footer>
 </body>
 </html>

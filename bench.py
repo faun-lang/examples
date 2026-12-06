@@ -27,6 +27,7 @@ import time
 import tomllib
 from pathlib import Path
 
+from inputs import GENERATORS
 from quiet import Guard
 
 ROOT = Path(__file__).resolve().parent
@@ -112,15 +113,27 @@ def invocation(problem, language, which):
     if which not in spec:
         return command, None
     size = str(spec[which])
-    if spec.get("input") != "fasta":
-        return [*command, size], None
-    path = BUILD / f"fasta-{size}.txt"
-    if not path.exists():
+    if "file" in spec:
+        return [*command, size], PROBLEMS / problem / spec["file"]
+    if "input" in spec:
+        return command, made_input(spec["input"], int(size))
+    return [*command, size], None
+
+
+def made_input(kind, size):
+    """The file programs read, made once and kept."""
+    path = BUILD / f"{kind}-{size}.txt"
+    maker = ROOT / ("tools/fasta.c" if kind == "fasta" else "inputs.py")
+    if not path.exists() or path.stat().st_mtime < maker.stat().st_mtime:
         partial = path.with_suffix(".partial")
         with open(partial, "wb") as output:
-            subprocess.run([build_tool("fasta"), size], stdout=output, check=True)
+            if kind == "fasta":
+                tool = build_tool("fasta")
+                subprocess.run([tool, str(size)], stdout=output, check=True)
+            else:
+                GENERATORS[kind](size, output)
         partial.rename(path)
-    return command, path
+    return path
 
 
 def printed(problem, language, which):
@@ -196,15 +209,41 @@ def without_faun_comments(source):
 def source_bytes(problem, language):
     spec = LANGUAGES[language]
     source = (PROBLEMS / problem / spec["source"]).read_text()
-    return len(gzip.compress(stripped(source, spec["comment"]).encode(), 9, mtime=0))
+    # Level 1, as the benchmarks game compresses them.
+    return len(gzip.compress(stripped(source, spec["comment"]).encode(), 1, mtime=0))
+
+
+def first_line(path):
+    try:
+        return Path(path).read_text().splitlines()[0]
+    except (OSError, IndexError):
+        return None
 
 
 def machine():
-    cpu = re.search(r"model name\s*: (.*)", Path("/proc/cpuinfo").read_text())
+    """The computer, as the results describe it."""
+    cpuinfo = Path("/proc/cpuinfo").read_text()
+    cpu = re.search(r"model name\s*: (.*)", cpuinfo)
+    cores = set(re.findall(r"physical id\s*: (\d+).*?core id\s*: (\d+)", cpuinfo, re.S))
+    memory = re.search(r"MemTotal:\s*(\d+)", Path("/proc/meminfo").read_text())
+    cpus = "/sys/devices/system/cpu"
+    # A core's clock and the cache it shares both bear on the times.
+    boost = first_line(f"{cpus}/cpufreq/boost")
+    try:
+        system = platform.freedesktop_os_release()["PRETTY_NAME"]
+    except OSError:
+        system = "Linux"
     return {
         "cpu": cpu[1] if cpu else "unknown",
+        "cores": len(cores) or None,
         "threads": os.cpu_count(),
+        "l2": first_line(f"{cpus}/cpu0/cache/index2/size"),
+        "l3": first_line(f"{cpus}/cpu0/cache/index3/size"),
+        "memory_gib": round(int(memory[1]) / 2**20) if memory else None,
+        "system": system,
         "kernel": platform.release(),
+        "governor": first_line(f"{cpus}/cpu0/cpufreq/scaling_governor"),
+        "boost": None if boost is None else boost == "1",
     }
 
 
@@ -225,7 +264,8 @@ def fingerprint(problem, language, which, cpu):
     whenever they were taken."""
     spec = LANGUAGES[language]
     files = sorted((PROBLEMS / problem).iterdir())
-    files += [ROOT / "quiet.py", ROOT / "tools/measure.c", ROOT / "tools/fasta.c"]
+    tools = ["inputs.py", "quiet.py", "tools/measure.c", "tools/fasta.c"]
+    files += [ROOT / tool for tool in tools]
     parts = [
         machine(),
         cpu,
