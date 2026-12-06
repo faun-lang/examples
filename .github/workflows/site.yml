@@ -11,6 +11,8 @@ on:
       - bench.toml
       - bench.py
       - page.py
+      - highlight.py
+      - flake.*
       - .github/workflows/site.yml
   workflow_dispatch:
 
@@ -30,11 +32,9 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
-      # The page needs Python alone, so this skips the flake's compilers.
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.13"
-      - run: python3 page.py
+      - uses: cachix/install-nix-action@v31
+      # This shell leaves out the compilers, which the page does not need.
+      - run: nix develop .#site --command python3 page.py
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:

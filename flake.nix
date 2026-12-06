@@ -19,26 +19,42 @@
       pkgs = nixpkgs.legacyPackages.${system};
       # Its tests are its own repo's to run.
       faunCompiler = faun.packages.${system}.default.overrideAttrs { doCheck = false; };
+      # The page is coloured by tree-sitter, Faun by its own grammar.
+      python = pkgs.python3.withPackages (python: [ python.tree-sitter ]);
+      grammars = pkgs.linkFarm "grammars" {
+        c = pkgs.tree-sitter-grammars.tree-sitter-c;
+        rust = pkgs.tree-sitter-grammars.tree-sitter-rust;
+        go = pkgs.tree-sitter-grammars.tree-sitter-go;
+        faun = faun.packages.${system}.tree-sitter-faun;
+      };
     in
     {
-      devShells.${system}.default = pkgs.mkShell {
-        packages = with pkgs; [
-          just
-          dprint
-          fd
-          ripgrep
-          nixfmt
-          python3
-          # The languages compared. C is the shell's own gcc.
-          faunCompiler
-          rustc
-          rustfmt
-          go
-        ];
-        # Nixpkgs' gcc turns on fortified calls, stack protectors and the like,
-        # which a C compiler elsewhere would not, and which C alone would pay for.
-        hardeningDisable = [ "all" ];
-        FAUN_REVISION = faun.shortRev or "unknown";
+      devShells.${system} = {
+        # What building the page takes, without the compilers.
+        site = pkgs.mkShell {
+          packages = [ python ];
+          GRAMMARS = grammars;
+        };
+        default = pkgs.mkShell {
+          GRAMMARS = grammars;
+          packages = with pkgs; [
+            just
+            dprint
+            fd
+            ripgrep
+            nixfmt
+            python
+            # The languages compared. C is the shell's own gcc.
+            faunCompiler
+            rustc
+            rustfmt
+            go
+          ];
+          # Nixpkgs' gcc turns on fortified calls, stack protectors and the like,
+          # which a C compiler elsewhere would not, and which C alone would pay for.
+          hardeningDisable = [ "all" ];
+          FAUN_REVISION = faun.shortRev or "unknown";
+        };
       };
     };
 }

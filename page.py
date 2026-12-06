@@ -14,6 +14,10 @@ from html import escape
 from pathlib import Path
 
 from bench import BASELINE, CONFIG, LANGUAGES, PROBLEMS, ROOT, count, seconds, size
+from highlight import highlighted
+
+# The language set against each of the others.
+FEATURED = "faun"
 
 REPOSITORY = "https://github.com/faun-lang/benchmarks"
 
@@ -92,11 +96,17 @@ STYLE = """
   --line: light-dark(#e1e0d9, #2c2c2a);
   --faun: light-dark(#2a78d6, #3987e5);
   --other: light-dark(#b5b3aa, #5f5e59);
+  --comment: light-dark(#6b6a65, #98968e);
+  --string: light-dark(#0a6640, #7cc99a);
+  --constant: light-dark(#9a3c00, #f0a070);
+  --keyword: light-dark(#8a2386, #d99ae0);
+  --function: light-dark(#1f5fb0, #7db4f0);
+  --type: light-dark(#755000, #d9bd6a);
 }
 * { box-sizing: border-box; }
 body {
   margin: 0 auto;
-  max-width: 60rem;
+  max-width: 72rem;
   padding: 2.5rem 1rem 4rem;
   background: var(--page);
   color: var(--ink);
@@ -126,7 +136,7 @@ fieldset {
   background: var(--page);
 }
 legend, .hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-fieldset label {
+label {
   position: relative;
   padding: 0.25rem 0.75rem;
   border: 1px solid var(--line);
@@ -135,9 +145,9 @@ fieldset label {
   font-size: 0.875rem;
   cursor: pointer;
 }
-fieldset label:has(:checked) { background: var(--ink); color: var(--page); }
-fieldset label:has(:focus-visible) { outline: 2px solid var(--faun); outline-offset: 2px; }
-fieldset input { position: absolute; opacity: 0; }
+label:has(:checked) { background: var(--ink); color: var(--page); }
+label:has(:focus-visible) { outline: 2px solid var(--faun); outline-offset: 2px; }
+input { position: absolute; opacity: 0; }
 .metric { display: none; }
 section {
   margin: 1rem 0;
@@ -165,9 +175,12 @@ summary { cursor: pointer; font-size: 0.875rem; }
 .samples th, .samples td { padding: 0.25rem 1.5rem 0.25rem 0; text-align: right; font-weight: 400; white-space: nowrap; }
 .samples th:first-child { text-align: left; }
 .samples thead { color: var(--secondary); }
-.sources { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(24rem, 100%), 1fr)); gap: 1rem; margin-top: 0.75rem; }
-.sources h3 { margin: 0; font-size: 0.875rem; }
-.sources p { margin: 0 0 0.375rem; font-size: 0.875rem; }
+.sources { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: 0.75rem; }
+.sources h3, .buttons { display: flex; align-items: center; gap: 0.375rem; min-height: 2.25rem; margin: 0; font-size: 1rem; }
+.buttons span { margin-right: 0.25rem; color: var(--secondary); }
+.sources p { margin: 0.25rem 0 0.375rem; font-size: 0.875rem; }
+.pane { display: none; }
+@media (max-width: 48rem) { .sources { grid-template-columns: minmax(0, 1fr); } }
 pre {
   max-height: 32rem;
   margin: 0;
@@ -178,7 +191,15 @@ pre {
   background: var(--page);
   font: 0.75rem/1.5 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   tab-size: 4;
+  font-variant-ligatures: none;
 }
+code { font: inherit; }
+pre .comment { color: var(--comment); }
+pre .string { color: var(--string); }
+pre .constant { color: var(--constant); }
+pre .keyword { color: var(--keyword); }
+pre .function { color: var(--function); }
+pre .type { color: var(--type); }
 footer ul { max-width: 42rem; padding-left: 1.25rem; }
 footer li { margin: 0.5rem 0; }
 dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.375rem 1.5rem; }
@@ -260,18 +281,37 @@ def spread(entries):
 
 
 def sources(problem, entries):
-    blocks = []
-    for language in entries:
-        spec = LANGUAGES[language]
-        text = (PROBLEMS / problem / spec["source"]).read_text()
-        name = escape(spec["name"])
-        blocks.append(
-            f"<div><h3>{name}</h3>"
-            f'<p class="secondary">{entries[language]["source_bytes"]:,} bytes '
-            f"gzipped, {len(text.splitlines()):,} lines</p>"
-            f'<pre tabindex="0" aria-label="{name} source">{escape(text)}</pre></div>'
-        )
-    return f'<div class="sources">{"".join(blocks)}</div>'
+    """Faun's program beside one other, chosen by buttons."""
+    ours = FEATURED if FEATURED in entries else next(iter(entries))
+    others = [language for language in entries if language != ours]
+    buttons = "".join(
+        f'<label><input type="radio" name="vs-{escape(problem)}" '
+        f'class="vs-{escape(language)}"{" checked" if i == 0 else ""}>'
+        f"{escape(LANGUAGES[language]['name'])}</label>"
+        for i, language in enumerate(others)
+    )
+    panes = "".join(
+        f'<div class="pane pane-{escape(language)}">'
+        f"{source(problem, language, entries[language])}</div>"
+        for language in others
+    )
+    return (
+        f'<div class="sources"><div><h3>{escape(LANGUAGES[ours]["name"])}</h3>'
+        f"{source(problem, ours, entries[ours])}</div>"
+        '<div><div class="buttons" role="radiogroup" aria-label="Compare with">'
+        f"<span>vs.</span>{buttons}</div>{panes}</div></div>"
+    )
+
+
+def source(problem, language, entry):
+    spec = LANGUAGES[language]
+    text = (PROBLEMS / problem / spec["source"]).read_text()
+    return (
+        f'<p class="secondary">{entry["source_bytes"]:,} bytes gzipped, '
+        f"{len(text.splitlines()):,} lines</p>"
+        f'<pre tabindex="0" aria-label="{escape(spec["name"])} source"><code>'
+        f"{highlighted(text, language)}</code></pre>"
+    )
 
 
 def hardware(results):
@@ -341,8 +381,12 @@ def page(results):
             f'<p class="metric m{number} secondary">{escape(meaning)} Lower is better.</p>'
         )
         shown.append(f"body:has(#m{number}:checked) .m{number}")
+    chosen = ", ".join(
+        f".sources:has(.vs-{language}:checked) .pane-{language}"
+        for language in results["versions"]
+    )
     tables = ", ".join(f"{rule}:is(table)" for rule in shown)
-    style = f"{STYLE}{', '.join(shown)} {{ display: block; }}\n{tables} {{ display: table; }}\n"
+    style = f"{STYLE}{', '.join(shown)} {{ display: block; }}\n{tables} {{ display: table; }}\n{chosen} {{ display: block; }}\n"
     preview = ""
     if not results["guarded"] or results["sizes"] != "full":
         preview = (

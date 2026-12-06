@@ -1,8 +1,11 @@
+import re
 import tempfile
 import unittest
+from html import unescape
 from pathlib import Path
 
-from bench import Progress, fingerprint, stripped
+from bench import LANGUAGES, PROBLEMS, Progress, fingerprint, stripped
+from highlight import highlighted
 from quiet import busy_seconds, disturbed
 
 
@@ -49,6 +52,19 @@ class Resuming(unittest.TestCase):
         kinds = [("c", "full"), ("c", "quick"), ("faun", "full")]
         prints = {fingerprint("n-body", *kind, cpu=2) for kind in kinds}
         self.assertEqual(len(prints), 3)
+
+
+class Highlighting(unittest.TestCase):
+    def test_only_colours_are_added(self):
+        for language, spec in LANGUAGES.items():
+            for path in PROBLEMS.glob(f"*/{spec['source']}"):
+                with self.subTest(path=path):
+                    source = path.read_text()
+                    html = highlighted(source, language)
+                    self.assertIn('<span class="', html)
+                    self.assertEqual(
+                        unescape(re.sub(r"</?span[^>]*>", "", html)), source
+                    )
 
 
 if __name__ == "__main__":
