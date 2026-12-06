@@ -1,0 +1,324 @@
+#!/usr/bin/env python3
+"""Write the results as one page of HTML, build/site/index.html.
+
+    page.py            the newest results in results/
+    page.py RESULTS    the results given
+
+The page needs no script: its charts are tables with bars in them, and the
+choice of what they show is a set of radio buttons."""
+
+import json
+import statistics
+import sys
+from html import escape
+from pathlib import Path
+
+from bench import BASELINE, CONFIG, LANGUAGES, PROBLEMS, ROOT, count, seconds, size
+
+REPOSITORY = "https://github.com/faun-lang/benchmarks"
+
+# Each chart the page can show: its button, what it means, how to write a
+# value, and where an entry keeps it.
+METRICS = [
+    ("Run time", "Elapsed time.", seconds, ("run", "wall_ns")),
+    ("Run memory", "Peak resident memory.", size, ("run", "rss_bytes")),
+    (
+        "Instructions",
+        "Instructions run in user space. They are not time: use them to follow one "
+        "language, not to rank several.",
+        count,
+        ("run", "instructions"),
+    ),
+    (
+        "Compile time",
+        "Elapsed time to build the program from source, linking included.",
+        seconds,
+        ("compile", "wall_ns"),
+    ),
+    (
+        "Compile memory",
+        "Peak memory of the compiler and every process it starts.",
+        size,
+        ("compile", "cgroup_bytes"),
+    ),
+    (
+        "Binary size",
+        "The stripped program. C and Rust also load the system's C library, which is "
+        "not counted.",
+        size,
+        ("binary_bytes",),
+    ),
+    (
+        "Source size",
+        "The source compressed, without comments.",
+        size,
+        ("source_bytes",),
+    ),
+]
+
+STYLE = """
+:root {
+  color-scheme: light dark;
+  --page: light-dark(#f9f9f7, #0d0d0d);
+  --surface: light-dark(#fcfcfb, #1a1a19);
+  --ink: light-dark(#0b0b0b, #f0efec);
+  --secondary: light-dark(#52514e, #c3c2b7);
+  --line: light-dark(#e1e0d9, #2c2c2a);
+  --faun: light-dark(#2a78d6, #3987e5);
+  --other: light-dark(#b5b3aa, #5f5e59);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0 auto;
+  max-width: 60rem;
+  padding: 2.5rem 1rem 4rem;
+  background: var(--page);
+  color: var(--ink);
+  font: 1rem/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+h1 { margin: 0; font-size: 1.75rem; line-height: 1.2; }
+h2 { margin: 0; font-size: 1.125rem; }
+p { margin: 0.5rem 0; max-width: 42rem; }
+a { color: inherit; text-underline-offset: 0.15em; }
+.secondary, caption { color: var(--secondary); }
+.preview {
+  margin: 1.25rem 0;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--secondary);
+  border-radius: 0.5rem;
+}
+fieldset {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  margin: 1.5rem 0 0;
+  padding: 0.75rem 0;
+  border: 0;
+  background: var(--page);
+}
+legend, .hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+fieldset label {
+  position: relative;
+  padding: 0.25rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: var(--surface);
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+fieldset label:has(:checked) { background: var(--ink); color: var(--page); }
+fieldset label:has(:focus-visible) { outline: 2px solid var(--faun); outline-offset: 2px; }
+fieldset input { position: absolute; opacity: 0; }
+.metric { display: none; }
+section {
+  margin: 1rem 0;
+  padding: 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--surface);
+}
+.chart { width: 100%; margin: 0.75rem 0; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.chart th { width: 3.5rem; font-weight: 400; text-align: left; }
+.chart td { padding: 0.25rem 0; }
+.chart .value { width: 6.5rem; text-align: right; white-space: nowrap; }
+.chart .ratio { width: 5rem; text-align: right; white-space: nowrap; color: var(--secondary); }
+.chart .faun th, .chart .faun .value { font-weight: 600; }
+.bar { height: 1rem; min-width: 2px; border-radius: 0 4px 4px 0; background: var(--other); }
+.faun .bar { background: var(--faun); }
+details { border-top: 1px solid var(--line); padding-top: 0.5rem; margin-top: 0.5rem; }
+summary { cursor: pointer; font-size: 0.875rem; }
+.scroll { overflow-x: auto; }
+.samples { border-collapse: collapse; margin: 0.75rem 0; font-size: 0.875rem; font-variant-numeric: tabular-nums; }
+.samples caption { text-align: left; }
+.samples th, .samples td { padding: 0.25rem 1.5rem 0.25rem 0; text-align: right; font-weight: 400; white-space: nowrap; }
+.samples th:first-child { text-align: left; }
+.samples thead { color: var(--secondary); }
+.sources { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(24rem, 100%), 1fr)); gap: 1rem; margin-top: 0.75rem; }
+.sources h3 { margin: 0 0 0.25rem; font-size: 0.875rem; }
+pre {
+  max-height: 32rem;
+  margin: 0;
+  padding: 0.75rem;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 0.25rem;
+  background: var(--page);
+  font: 0.75rem/1.5 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  tab-size: 4;
+}
+footer { margin-top: 2rem; font-size: 0.875rem; }
+footer ul { padding-left: 1.25rem; }
+@media print { fieldset { position: static; } }
+"""
+
+
+def samples_of(entry, where):
+    """Every sample an entry has of a metric, or its one value."""
+    if len(where) == 1:
+        return [entry[where[0]]]
+    kind, metric = where
+    return [sample[metric] for sample in entry[kind] if sample[metric] is not None]
+
+
+def chart(entries, number):
+    """One metric of one problem: a row a language, its bar from zero."""
+    label, _, written, where = METRICS[number]
+    values = {}
+    for language, entry in entries.items():
+        samples = samples_of(entry, where)
+        if samples:
+            values[language] = min(samples)
+    if not values:
+        return f'<p class="metric m{number} secondary">Not measured.</p>'
+    most, base = max(values.values()), values.get(BASELINE)
+    rows = []
+    for language, value in values.items():
+        ratio = f"{value / base:.2f}× C" if base and language != BASELINE else ""
+        rows.append(
+            f'<tr class="{escape(language)}">'
+            f'<th scope="row">{escape(LANGUAGES[language]["name"])}</th>'
+            f'<td><div class="bar" style="width:{100 * value / most:.2f}%"></div></td>'
+            f'<td class="value">{escape(written(value))}</td>'
+            f'<td class="ratio">{ratio}</td></tr>'
+        )
+    return (
+        f'<table class="chart metric m{number}">'
+        f'<caption class="hidden">{escape(label)}, lower is better</caption>'
+        f"{''.join(rows)}</table>"
+    )
+
+
+def spread(entries):
+    """The least, middle and most of each problem's times, which say how far
+    to trust a small difference."""
+    tables = []
+    for title, kind in (("Run time", "run"), ("Compile time", "compile")):
+        rows = []
+        for language, entry in entries.items():
+            times = samples_of(entry, (kind, "wall_ns"))
+            figures = [min(times), statistics.median(times), max(times)]
+            cells = "".join(f"<td>{seconds(figure)}</td>" for figure in figures)
+            name = escape(LANGUAGES[language]["name"])
+            rows.append(
+                f'<tr><th scope="row">{name}</th>{cells}<td>{len(times)}</td></tr>'
+            )
+        tables.append(
+            f'<table class="samples"><caption>{title}</caption><thead><tr>'
+            '<th scope="col">Language</th><th scope="col">Lowest</th>'
+            '<th scope="col">Median</th><th scope="col">Highest</th>'
+            f'<th scope="col">Samples</th></tr></thead>{"".join(rows)}</table>'
+        )
+    return f'<div class="scroll">{"".join(tables)}</div>'
+
+
+def sources(problem, entries):
+    blocks = []
+    for language in entries:
+        spec = LANGUAGES[language]
+        text = (PROBLEMS / problem / spec["source"]).read_text()
+        name = escape(spec["name"])
+        blocks.append(
+            f"<div><h3>{name}</h3>"
+            f'<pre tabindex="0" aria-label="{name} source">{escape(text)}</pre></div>'
+        )
+    return f'<div class="sources">{"".join(blocks)}</div>'
+
+
+def section(problem, entries):
+    measured_at = next(iter(entries.values()))["size"]
+    at = f" Size {measured_at:,}." if measured_at else ""
+    about = CONFIG["problems"][problem]["about"]
+    charts = "".join(chart(entries, number) for number in range(len(METRICS)))
+    return (
+        f'<section id="{escape(problem)}"><h2>{escape(problem)}</h2>'
+        f'<p class="secondary">{escape(about)}{at}</p>{charts}'
+        f"<details><summary>How much the times varied</summary>{spread(entries)}"
+        "</details><details><summary>Source code</summary>"
+        f"{sources(problem, entries)}</details></section>"
+    )
+
+
+def page(results):
+    by_problem = {}
+    for entry in results["programs"]:
+        by_problem.setdefault(entry["problem"], {})[entry["language"]] = entry
+    buttons, descriptions, shown = [], [], []
+    for number, (label, meaning, _, _) in enumerate(METRICS):
+        checked = " checked" if number == 0 else ""
+        buttons.append(
+            f'<label><input type="radio" name="metric" id="m{number}"{checked}>'
+            f"{escape(label)}</label>"
+        )
+        descriptions.append(
+            f'<p class="metric m{number} secondary">{escape(meaning)} Lower is better.</p>'
+        )
+        shown.append(f"body:has(#m{number}:checked) .m{number}")
+    tables = ", ".join(f"{rule}:is(table)" for rule in shown)
+    style = f"{STYLE}{', '.join(shown)} {{ display: block; }}\n{tables} {{ display: table; }}\n"
+    preview = ""
+    if not results["guarded"] or results["sizes"] != "full":
+        preview = (
+            '<p class="preview"><strong>Preview.</strong> These numbers are from small '
+            "sizes or a busy machine, so don't quote them.</p>"
+        )
+    machine = results["machine"]
+    versions = "".join(
+        f"<li>{escape(version)}</li>" for version in results["versions"].values()
+    )
+    names = [LANGUAGES[language]["name"] for language in results["versions"]]
+    listed = escape(", ".join(names[:-1]) + " and " + names[-1])
+    sections = "".join(section(*item) for item in by_problem.items())
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Faun benchmarks</title>
+<meta name="description" content="The same programs in {listed}, compared.">
+<style>{style}</style>
+</head>
+<body>
+<header>
+<h1>Faun benchmarks</h1>
+<p>The same small programs in {listed}, each written as its language is usually
+written, on one thread.</p>
+{preview}
+</header>
+<main>
+<fieldset><legend>What to compare</legend>{"".join(buttons)}</fieldset>
+{"".join(descriptions)}
+{sections}
+</main>
+<footer>
+<h2>How this was measured</h2>
+<p>On {escape(results["date"][:10])}, on an {escape(machine["cpu"])} with Linux
+{escape(machine["kernel"])}. Each program ran pinned to one CPU, the languages
+taking turns. Bars show the lowest sample.
+<a href="{REPOSITORY}#readme">The README</a> has the rules for programs and what
+each number counts, and <a href="{REPOSITORY}/tree/main/results">the repository</a>
+has every sample.</p>
+<ul>{versions}</ul>
+</footer>
+</body>
+</html>
+"""
+
+
+def main():
+    if len(sys.argv) > 1:
+        source = Path(sys.argv[1])
+    else:
+        published = sorted((ROOT / "results").glob("*.json"))
+        if not published:
+            raise SystemExit("results/ has nothing to show: run just bench first")
+        source = published[-1]
+    output = ROOT / "build/site/index.html"
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(page(json.loads(source.read_text())))
+    print(output)
+
+
+if __name__ == "__main__":
+    main()

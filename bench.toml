@@ -45,18 +45,22 @@ version = ["faun", "--version"]
 # costs before a program does anything.
 
 [problems.hello]
+about = "Print one line. What a language costs before a program does anything."
 
 [problems.binary-trees]
+about = "Make, walk and free millions of small tree nodes."
 check = 10
 quick = 16
 full = 21
 
 [problems.n-body]
+about = "Simulate planets: floating-point arithmetic on small records."
 check = 1000
 quick = 500_000
 full = 50_000_000
 
 [problems.k-nucleotide]
+about = "Count runs of bases in DNA: a hash map under load."
 input = "fasta"
 check = 1000
 quick = 50_000

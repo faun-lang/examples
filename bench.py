@@ -12,6 +12,7 @@ import argparse
 import datetime
 import fcntl
 import gzip
+import hashlib
 import json
 import math
 import os
@@ -219,7 +220,47 @@ def versions(languages):
     return found
 
 
-def run(args, problems, languages):
+def fingerprint(problem, language, which, cpu):
+    """What a sample depends on: samples with one fingerprint can be mixed,
+    whenever they were taken."""
+    spec = LANGUAGES[language]
+    files = sorted((PROBLEMS / problem).iterdir())
+    files += [ROOT / "quiet.py", ROOT / "tools/measure.c", ROOT / "tools/fasta.c"]
+    parts = [
+        machine(),
+        cpu,
+        spec["build"],
+        # A path in the Nix store names the exact compiler.
+        os.path.realpath(shutil.which(spec["build"][0]) or ""),
+        CONFIG["problems"][problem].get(which),
+        [(file.name, file.read_text()) for file in files],
+    ]
+    return hashlib.sha256(json.dumps(parts).encode()).hexdigest()
+
+
+class Progress:
+    """The samples taken so far, kept in a file so that a run which stopped
+    can be taken up again. With no file, nothing is kept."""
+
+    def __init__(self, path):
+        self.path = path
+        self.samples = {}
+        if path and path.exists():
+            self.samples = json.loads(path.read_text())
+
+    def of(self, key, kind):
+        return self.samples.setdefault(key, {}).setdefault(kind, [])
+
+    def add(self, key, kind, sample):
+        self.of(key, kind).append(sample)
+        if self.path:
+            # Renamed into place, so stopping midway leaves the last one whole.
+            partial = self.path.with_suffix(".partial")
+            partial.write_text(json.dumps(self.samples))
+            partial.rename(self.path)
+
+
+def run(args, problems, languages, progress):
     which = "quick" if args.quick else "full"
     results = {
         "date": datetime.datetime.now(datetime.UTC).isoformat(timespec="seconds"),
@@ -235,29 +276,42 @@ def run(args, problems, languages):
     for problem in problems:
         # Its builds also warm the compilers' caches and Go's library.
         check(problem, languages)
-        compiles = {language: [] for language in languages}
-        runs = {language: [] for language in languages}
+        keys = {
+            language: fingerprint(problem, language, which, args.cpu)
+            for language in languages
+        }
+
+        def lacking(kind, wanted):
+            """The languages in turn, until each has the samples wanted."""
+            for trial in range(wanted):
+                for language in languages:
+                    if len(progress.of(keys[language], kind)) <= trial:
+                        yield language
+
         # At the measured size there is no committed output: the languages
         # must agree.
         answers = {printed(problem, language, which) for language in languages}
         if len(answers) != 1:
             raise SystemExit(f"{problem}: the languages disagree at the {which} size")
-        guard.wait()
-        for _ in range(args.compiles):
-            for language in languages:
-                compiles[language].append(
-                    guard.sample(lambda: build(problem, language, time.time_ns()))
-                )
+        for i, language in enumerate(lacking("compile", args.compiles)):
+            if i == 0:
+                guard.wait()
+            progress.add(
+                keys[language],
+                "compile",
+                guard.sample(lambda: build(problem, language, time.time_ns())),
+            )
         # Programs run on one CPU; compilers, as in use, on them all.
         os.sched_setaffinity(0, {args.cpu})
-        guard.wait(args.cpu)
-        for _ in range(args.runs):
-            # The languages take turns, so a busy minute falls on each.
-            for language in languages:
-                command, stdin = invocation(problem, language, which)
-                runs[language].append(
-                    guard.sample(lambda: measured(command, stdin=stdin), args.cpu)
-                )
+        for i, language in enumerate(lacking("run", args.runs)):
+            if i == 0:
+                guard.wait(args.cpu)
+            command, stdin = invocation(problem, language, which)
+            progress.add(
+                keys[language],
+                "run",
+                guard.sample(lambda: measured(command, stdin=stdin), args.cpu),
+            )
         os.sched_setaffinity(0, everywhere)
         for language in languages:
             results["programs"].append(
@@ -267,8 +321,8 @@ def run(args, problems, languages):
                     "size": CONFIG["problems"][problem].get(which),
                     "source_bytes": source_bytes(problem, language),
                     "binary_bytes": program(problem, language).stat().st_size,
-                    "compile": compiles[language],
-                    "run": runs[language],
+                    "compile": progress.of(keys[language], "compile"),
+                    "run": progress.of(keys[language], "run"),
                 }
             )
         print(
@@ -419,6 +473,9 @@ def main():
     running.add_argument(
         "--noisy", action="store_true", help="measure however busy the machine is"
     )
+    running.add_argument(
+        "--restart", action="store_true", help="forget an unfinished run's samples"
+    )
     running.add_argument("-o", "--output", type=Path, required=True)
     commands.add_parser("report").add_argument("results", type=Path)
     args = parser.parse_args()
@@ -443,9 +500,15 @@ def main():
         return
     if args.runs < 1 or args.compiles < 1:
         parser.error("measure at least once")
-    results = run(args, problems, languages)
+    path = None if args.noisy else args.output.with_suffix(".progress")
+    if path and args.restart:
+        path.unlink(missing_ok=True)
+    progress = Progress(path)
+    results = run(args, problems, languages, progress)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(results, indent=1) + "\n")
+    if path:
+        path.unlink(missing_ok=True)
 
 
 if __name__ == "__main__":

@@ -101,7 +101,8 @@ class Guard:
             if self.waited >= self.patience:
                 raise SystemExit(
                     f"gave up after waiting {self.waited / 3600:.1f} hours for a "
-                    "quiet machine; --wait HOURS waits longer"
+                    "quiet machine. The samples taken are kept: run "
+                    "again to go on from there"
                 )
             activity = Activity(cpu)
             time.sleep(WINDOW_SECONDS)

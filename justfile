@@ -45,6 +45,10 @@ bench *args:
     python3 bench.py report build/full.json > RESULTS.md
     dprint fmt
 
+# Build the page of the latest published results, or of the file given, as build/site/index.html
+site *results:
+    python3 page.py {{ results }}
+
 # Move to the newest Faun
 update-faun:
     nix flake update faun

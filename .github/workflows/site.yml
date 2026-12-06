@@ -1,0 +1,43 @@
+# Publishes the page of the newest results in results/ whenever they or the
+# page change on main. The repository's Pages source must be GitHub Actions.
+name: Site
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - results/**
+      - problems/**
+      - bench.toml
+      - bench.py
+      - page.py
+      - .github/workflows/site.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: site
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      # The page needs Python alone, so this skips the flake's compilers.
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: python3 page.py
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: build/site
+      - id: deployment
+        uses: actions/deploy-pages@v5

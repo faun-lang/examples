@@ -2,7 +2,7 @@
 
 The same small programs in C, Rust, Go and [Faun](https://github.com/faun-lang/faun), each written as its language is usually written. For each, this measures what the compiler takes to build the program, and what the program takes to run.
 
-[RESULTS.md](RESULTS.md) has the latest results, and [`results`](results) every published run's samples.
+[The results](https://faun-lang.github.io/benchmarks/) are charted on a page that `just site` builds. [RESULTS.md](RESULTS.md) has them as tables, and [`results`](results) every published run's samples.
 
 Whether a change to the compiler made its programs better is a different question, which `just eval` answers in Faun's own repo.
 
@@ -13,6 +13,7 @@ $ nix develop
 $ just test          # build every program and check what it prints
 $ just quick         # measure at small sizes and print the report
 $ just bench         # measure at full size, and write RESULTS.md
+$ just site          # build the page of the latest results
 $ just update-faun   # move to the newest Faun
 ```
 
@@ -65,7 +66,7 @@ Each figure reported is the least of its samples, as the benchmarks game does, s
 - more than one and a half threads, anywhere on the machine, or
 - more than a twentieth of a thread on the core the program is pinned to, its other thread included.
 
-A run waits up to 12 hours in all, or `--wait HOURS`, then gives up and publishes nothing. `--noisy` measures regardless, and the report says so; `just quick` does this. The limits are in [`quiet.py`](quiet.py).
+A run waits up to 12 hours in all, or `--wait HOURS`, then gives up and publishes nothing. Its samples are kept after each one, so running it again goes on from where it stopped, even after a reboot. A sample is used again only while the program, its compiler, its size and the machine are the same; `--restart` forgets them all. `--noisy` measures regardless, and the report says so; `just quick` does this. The limits are in [`quiet.py`](quiet.py).
 
 CI builds and checks every program but times nothing, since a shared machine's times say little.
 

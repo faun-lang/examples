@@ -1,6 +1,8 @@
+import tempfile
 import unittest
+from pathlib import Path
 
-from bench import stripped
+from bench import Progress, fingerprint, stripped
 from quiet import busy_seconds, disturbed
 
 
@@ -33,6 +35,20 @@ class Quiet(unittest.TestCase):
         self.assertTrue(disturbed(10, machine=10, core=1))
         # A tick or two in a short sample is not a disturbance.
         self.assertFalse(disturbed(0.01, machine=0.02, core=0.02))
+
+
+class Resuming(unittest.TestCase):
+    def test_samples_outlive_the_run(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "full.progress"
+            Progress(path).add("key", "run", {"wall_ns": 1})
+            self.assertEqual(Progress(path).of("key", "run"), [{"wall_ns": 1}])
+            self.assertEqual(Progress(path).of("other", "run"), [])
+
+    def test_fingerprint_tells_sizes_and_languages_apart(self):
+        kinds = [("c", "full"), ("c", "quick"), ("faun", "full")]
+        prints = {fingerprint("n-body", *kind, cpu=2) for kind in kinds}
+        self.assertEqual(len(prints), 3)
 
 
 if __name__ == "__main__":
