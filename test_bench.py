@@ -4,6 +4,7 @@ import unittest
 from html import unescape
 from pathlib import Path
 
+import site_data
 from bench import LANGUAGES, EXAMPLES, Progress, fingerprint, stripped
 from highlight import highlighted
 from quiet import busy_seconds, disturbed
@@ -65,6 +66,22 @@ class Highlighting(unittest.TestCase):
                     self.assertEqual(
                         unescape(re.sub(r"</?span[^>]*>", "", html)), source
                     )
+
+
+class Site(unittest.TestCase):
+    def test_an_example_is_shown_before_it_is_measured(self):
+        results = {
+            "date": "2026-01-01",
+            "machine": {"cpu": "A CPU", "threads": 1, "kernel": "6"},
+            "versions": {language: "1" for language in LANGUAGES},
+            "sizes": "full",
+            "guarded": True,
+            "programs": [],
+        }
+        shown = site_data.data(results)["examples"]
+        self.assertEqual(len(shown["shapes"]["sources"]), len(LANGUAGES))
+        self.assertFalse(shown["shapes"]["short"])
+        self.assertTrue(shown["hello"]["short"])
 
 
 if __name__ == "__main__":

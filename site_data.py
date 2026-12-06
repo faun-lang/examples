@@ -94,7 +94,8 @@ def times(ratio):
 def rows(found):
     """Languages from the least value to the most, each as a multiple of the
     least, and as a share of the most for its bar."""
-    least, most = min(found.values()), max(found.values())
+    least = min(found.values(), default=0)
+    most = max(found.values(), default=0)
     return [
         {
             "language": language,
@@ -352,8 +353,7 @@ def data(results):
                 ],
                 # Every program is shown whole, so there is no more to show.
                 "short": all(
-                    source(example, language)["lines"] <= 30
-                    for language in entries[example]
+                    source(example, language)["lines"] <= 30 for language in languages
                 ),
                 "costs": comparisons(entries[example]),
                 "sources": [source(example, language) for language in languages],
