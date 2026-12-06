@@ -4,7 +4,7 @@ import unittest
 from html import unescape
 from pathlib import Path
 
-from bench import LANGUAGES, PROBLEMS, Progress, fingerprint, stripped
+from bench import LANGUAGES, EXAMPLES, Progress, fingerprint, stripped
 from highlight import highlighted
 from quiet import busy_seconds, disturbed
 
@@ -57,7 +57,7 @@ class Resuming(unittest.TestCase):
 class Highlighting(unittest.TestCase):
     def test_only_colours_are_added(self):
         for language, spec in LANGUAGES.items():
-            for path in PROBLEMS.glob(f"*/{spec['source']}"):
+            for path in EXAMPLES.glob(f"*/{spec['source']}"):
                 with self.subTest(path=path):
                     source = path.read_text()
                     html = highlighted(source, language)

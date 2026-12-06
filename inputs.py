@@ -54,4 +54,60 @@ def noise(size, output):
         size -= 1 << 20
 
 
-GENERATORS = {"words": words, "users": users, "noise": noise}
+def numbers(size, output):
+    """`size` whole numbers below a billion, a line each."""
+    chance = random.Random(4)
+    for _ in range(size):
+        output.write(b"%d\n" % chance.randrange(1_000_000_000))
+
+
+def shapes(size, output):
+    """`size` lines describing shapes, one in a hundred of them badly."""
+    chance = random.Random(5)
+    for _ in range(size):
+        a, b = chance.randint(1, 1000), chance.randint(1, 1000)
+        good = [f"square {a}", f"rectangle {a} {b}", f"triangle {a} {b}"]
+        bad = [f"rectangle {a}", f"circle {a}", "square big", f"square {a} {b}"]
+        lines = bad if chance.random() < 0.01 else good
+        output.write((chance.choice(lines) + "\n").encode())
+
+
+def runs(size, output):
+    """`size` lines of runs of letters, most of them short."""
+    chance = random.Random(6)
+    for _ in range(size):
+        letters = chance.choices("abcd", k=20)
+        line = "".join(letter * int(1 / (chance.random() + 0.02)) for letter in letters)
+        output.write((line + "\n").encode())
+
+
+def sums(size, output):
+    """`size` sums to work out, one in a hundred of them malformed."""
+    chance = random.Random(7)
+
+    def written(depth):
+        if depth == 0 or chance.random() < 0.2:
+            return str(chance.randint(0, 99))
+        left, right = written(depth - 1), written(depth - 1)
+        operator = chance.choice("+-*")
+        # Products are kept to small numbers, so that none overflows.
+        if operator == "*":
+            return f"{chance.randint(2, 9)} * ({right})"
+        return chance.choice(["{} {} {}", "({} {} {})"]).format(left, operator, right)
+
+    for _ in range(size):
+        line = written(4)
+        if chance.random() < 0.01:
+            line += chance.choice([" +", ")", " 7", " * * 2"])
+        output.write((line + "\n").encode())
+
+
+GENERATORS = {
+    "words": words,
+    "users": users,
+    "noise": noise,
+    "numbers": numbers,
+    "shapes": shapes,
+    "runs": runs,
+    "sums": sums,
+}

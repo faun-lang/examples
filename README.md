@@ -1,10 +1,17 @@
-# Faun benchmarks
+# Faun examples
 
-The same small programs in C, Rust, Go and [Faun](https://github.com/faun-lang/faun), each written as its language is usually written. For each, this measures what the compiler takes to build the program, and what the program takes to run.
+Small programs in [Faun](https://github.com/faun-lang/faun), each beside the same program in C, Rust and Go, and each measured: how long it takes to run and to compile, how much memory, and how large it is.
 
-[The results](https://faun-lang.github.io/benchmarks/) are charted on a site. [RESULTS.md](RESULTS.md) has them as tables, and [`results`](results) every published run's samples.
+[The site](https://faun-lang.github.io/examples/) has them all on one page to scroll through, and the benchmarks on another. [RESULTS.md](RESULTS.md) has the numbers as tables, and [`results`](results) every published run's samples.
 
 Whether a change to the compiler made its programs better is a different question, which `just eval` answers in Faun's own repo.
+
+## Adding an example
+
+1. Make a folder in [`examples`](examples) with a `README.md`, whose first paragraph is shown above the code, and a `main.c`, `main.rs`, `main.go` and `main.fn`. [`METHODOLOGY.md`](METHODOLOGY.md#rules-for-programs) has the rules they follow. The shorter the better: thirty lines are shown before a reader has to ask for more.
+2. Add it to [`examples.toml`](examples.toml) with its topic, the words someone might look for it by, and its sizes. If it reads a file, [`inputs.py`](inputs.py) makes it.
+3. Put what it should print at its `check` size in `expected.out`, and run `just test --only NAME`.
+4. Run `just bench`, which measures only what is new or changed.
 
 ## Running
 
@@ -13,7 +20,7 @@ $ nix develop
 $ just test          # build every program and check what it prints
 $ just quick         # measure at small sizes and print the report
 $ just bench         # measure at full size, and write RESULTS.md
-$ just serve         # show the results site
+$ just serve         # show the site
 $ just update-faun   # move to the newest Faun
 ```
 
@@ -21,10 +28,10 @@ $ just update-faun   # move to the newest Faun
 
 ## What is here
 
-- [`problems`](problems) has a folder for each problem: a README saying what it does, one program per language, and the output all must print.
-- [`bench.toml`](bench.toml) holds the sizes and each language's build command.
+- [`examples`](examples) has a folder for each example: a README saying what it does, one program per language, and the output all must print.
+- [`examples.toml`](examples.toml) holds each example's topic and sizes, and each language's build command.
 - [`METHODOLOGY.md`](METHODOLOGY.md) has the rules for programs, what each number counts, and how `just bench` waits for a quiet machine.
-- [`site`](site) is the results site, built by [Zola](https://www.getzola.org/). It keeps no copies: [`site_data.py`](site_data.py) gives it the numbers from `results`, the programs and READMEs from `problems`, and `METHODOLOGY.md`. `just serve` shows it, and GitHub Pages publishes it when any of them changes on main.
+- [`site`](site) is the site, built by [Zola](https://www.getzola.org/). It keeps no copies: [`site_data.py`](site_data.py) gives it the numbers from `results`, the programs and READMEs from `examples`, and `METHODOLOGY.md`. `just serve` shows it, and GitHub Pages publishes it when any of them changes on main.
 
 ## Licenses
 

@@ -1,0 +1,63 @@
+# Calculator: work out a sum a line, such as `2 * (3 + 4)`.
+
+import std.host {Host}
+
+Parsed = Result((Int, List(U8)), [Malformed])
+
+# A sum of products: the value, and the text after it.
+sum : List(U8) -> Parsed
+sum(text) -> (
+  (first, rest) = product(text)?
+  more_sum(first, rest)
+)
+
+more_sum : (Int, List(U8)) -> Parsed
+more_sum(total, ['+', *rest]) -> (
+  (next, rest) = product(rest)?
+  more_sum(total + next, rest)
+)
+more_sum(total, ['-', *rest]) -> (
+  (next, rest) = product(rest)?
+  more_sum(total - next, rest)
+)
+more_sum(total, rest) -> Ok((total, rest))
+
+product : List(U8) -> Parsed
+product(text) -> (
+  (first, rest) = atom(text)?
+  more_product(first, rest)
+)
+
+more_product : (Int, List(U8)) -> Parsed
+more_product(total, ['*', *rest]) -> (
+  (next, rest) = atom(rest)?
+  more_product(total * next, rest)
+)
+more_product(total, [' ', *rest]) -> more_product(total, rest)
+more_product(total, rest) -> Ok((total, rest))
+
+atom : List(U8) -> Parsed
+atom([' ', *rest]) -> atom(rest)
+atom(['(', *rest]) -> sum(rest)? is (
+  (value, [')', *rest]) then Ok((value, rest))
+  _ then Err(Malformed)
+)
+atom(text) -> (
+  digits = text.take_while(.is_digit())
+  if digits.is_empty() then Err(Malformed)
+  else Ok((digits.fold(0, |n, digit| n * 10 + Int.of_nat((digit - '0').to_nat())), text.drop(digits.len())))
+)
+
+calculate : Str -> Str
+calculate(line) -> sum(line.to_utf8()) is (
+  Ok((value, [])) then "${value}"
+  _ then "error"
+)
+
+main! : Host -> []
+main!(host) -> (
+  input = host.stdin.lines!()
+  input is Ok(lines) else return host.exit!(1)
+  printed = host.print_lines!(lines.map(calculate))
+  host.exit!(if printed.is_ok() then 0 else 1)
+)

@@ -5,26 +5,28 @@
     site_data.py RESULTS    the results given
 
 Writes site/data.json, and a page in site/content for the overview, the
-methodology and each problem. None of it is committed."""
+benchmarks, the methodology and each example. None of it is committed."""
 
 import json
-import math
 import re
 import shutil
 import statistics
 import sys
 from pathlib import Path
 
-from bench import LANGUAGES, PROBLEMS, ROOT, count, seconds, size
+from bench import CONFIG, EXAMPLES, LANGUAGES, ROOT, count, seconds, size
 from highlight import highlighted
 
 SITE = ROOT / "site"
-REPOSITORY = "https://github.com/faun-lang/benchmarks"
+REPOSITORY = "https://github.com/faun-lang/examples"
 
 # The language set against each of the others.
 FEATURED = "faun"
 
-# The problem that does nothing. It says nothing of how a language runs a
+# What is set under an example's source, of METRICS.
+COSTS = {"time", "memory", "compile-time", "binary", "source"}
+
+# The example that does nothing. It says nothing of how a language runs a
 # program, so the overview leaves it out.
 EMPTY = "hello"
 
@@ -105,7 +107,7 @@ def rows(found):
 
 
 def chart(metric, entries):
-    """One metric of one problem: each language's median, and its samples."""
+    """One metric of one example: each language's median, and its samples."""
     _, label, meaning, written, where = metric
     samples = {
         language: found
@@ -130,54 +132,150 @@ def chart(metric, entries):
     return {"label": label, "meaning": meaning, "rows": shown, "medians": medians}
 
 
-def overview(metric, by_problem):
-    """One metric of every problem, and how each language does over them all."""
-    name, label, meaning, _, _ = metric
-    charts = {
-        problem: found
-        for problem, entries in by_problem.items()
-        if problem != EMPTY and (found := chart(metric, entries))
-    }
-    ratios = {}
-    for found in charts.values():
-        least = min(found["medians"].values())
-        for language, median in found["medians"].items():
-            ratios.setdefault(language, []).append(median / least)
-    means = {
+def geometric(ratios):
+    """The geometric mean of each language's ratios."""
+    return {
         language: statistics.geometric_mean(found) for language, found in ratios.items()
     }
-    summary = rows(means) if means else []
+
+
+def gathered(tables):
+    """Several examples' or topics' ratios, as a list for each language."""
+    lists = {}
+    for table in tables:
+        for language, ratio in table.items():
+            lists.setdefault(language, []).append(ratio)
+    return lists
+
+
+def cells(ratios, languages):
+    """A row of the benchmarks' table: a cell a language, in a fixed order."""
+    best = min(ratios.values())
+
+    def multiple(ratio):
+        if ratio is None:
+            return "-"
+        # One figure after the point, so that a column can be run down.
+        return (
+            "1×"
+            if ratio == 1
+            else f"{ratio:,.1f}×"
+            if ratio < 100
+            else f"{ratio:,.0f}×"
+        )
+
+    return [
+        {
+            "language": language,
+            "times": multiple(ratios.get(language)),
+            "best": ratios.get(language) == best,
+        }
+        for language in languages
+    ]
+
+
+def overview(metric, entries, topics, languages):
+    """One metric of every example: a row each, in its topic, and how each
+    language does in a topic and over them all."""
+    name, label, meaning, _, _ = metric
+    groups, means = [], []
+    widest = 1
+    for topic, examples in topics.items():
+        rows_shown, tables = [], []
+        for example in examples:
+            found = example != EMPTY and chart(metric, entries[example])
+            if not found:
+                continue
+            least = min(found["medians"].values())
+            ratios = {name: median / least for name, median in found["medians"].items()}
+            tables.append(ratios)
+            widest = max(widest, ratios.get(FEATURED, 1))
+            rows_shown.append(
+                {
+                    "example": example,
+                    "title": title_of(example),
+                    "cells": cells(ratios, languages),
+                    "featured": ratios.get(FEATURED, 0),
+                }
+            )
+        if tables:
+            mean = geometric(gathered(tables))
+            means.append(mean)
+            groups.append(
+                {"topic": topic, "cells": cells(mean, languages), "rows": rows_shown}
+            )
+    for group in groups:
+        for row in group["rows"]:
+            row["width"] = round(100 * row.pop("featured") / widest, 2)
+    # A mean of the topics' means, so that a topic with many examples counts
+    # for no more than one with few.
+    overall = geometric(gathered(means))
+    summary = rows(overall)
     for row in summary:
         # Its value is a multiple already.
-        row["value"], row["times"] = times(means[row["language"]]), ""
-
-    def distance(problem):
-        medians = charts[problem]["medians"]
-        return medians.get(FEATURED, math.inf) / min(medians.values())
-
+        row["value"], row["times"] = times(overall[row["language"]]), ""
     return {
         "id": name,
         "label": label,
         "meaning": meaning,
         "summary": summary,
-        "problems": [
-            {"problem": problem, "rows": charts[problem]["rows"]}
-            for problem in sorted(charts, key=distance)
-        ],
+        "groups": groups,
     }
 
 
-def source(problem, language, entry):
+def title_of(example):
+    heading = (EXAMPLES / example / "README.md").read_text().partition("\n")[0]
+    return heading.removeprefix("# ")
+
+
+def without_heading(text, comment):
+    """`text` without the comment it opens with, which says what the page has
+    already said. One that credits an author stays."""
+    if "Benchmarks Game" in text:
+        return text
+    lines = text.splitlines(keepends=True)
+    start = 0
+    while start < len(lines) and lines[start].startswith(comment):
+        start += 1
+    return "".join(lines[start:]).lstrip("\n")
+
+
+def source(example, language):
     spec = LANGUAGES[language]
-    text = (PROBLEMS / problem / spec["source"]).read_text()
+    text = (EXAMPLES / example / spec["source"]).read_text()
+    text = without_heading(text, spec["comment"])
     return {
         "language": language,
         "name": spec["name"],
         "lines": len(text.splitlines()),
-        "gzipped": size(entry["source_bytes"]),
-        "url": f"{REPOSITORY}/blob/main/problems/{problem}/{spec['source']}",
+        "url": f"{REPOSITORY}/blob/main/examples/{example}/{spec['source']}",
         "html": highlighted(text, language),
     }
+
+
+def comparisons(entries):
+    """What the featured language's program takes beside each other's, the
+    better of the two marked."""
+    ours = entries[FEATURED]
+    tables = []
+    for language, entry in entries.items():
+        if language == FEATURED:
+            continue
+        columns = []
+        for name, label, meaning, written, where in METRICS:
+            mine, theirs = samples_of(ours, where), samples_of(entry, where)
+            if name in COSTS and mine and theirs:
+                a, b = statistics.median(mine), statistics.median(theirs)
+                columns.append(
+                    {
+                        "label": label,
+                        "meaning": meaning,
+                        "values": [written(a), written(b)],
+                        "better": [a < b, b < a],
+                    }
+                )
+        tables.append({"language": language, "columns": columns})
+    return tables
 
 
 def cache(written):
@@ -213,44 +311,75 @@ def hardware(results):
 
 
 def data(results):
-    by_problem = {}
+    entries = {}
     for entry in results["programs"]:
-        by_problem.setdefault(entry["problem"], {})[entry["language"]] = entry
+        entries.setdefault(entry["example"], {})[entry["language"]] = entry
+    topics = {}
+    for example, spec in CONFIG["examples"].items():
+        if example in entries:
+            topics.setdefault(spec["topic"], []).append(example)
+    languages = list(results["versions"])
     return {
         "repository": REPOSITORY,
         "date": results["date"][:10],
         "preview": not results["guarded"] or results["sizes"] != "full",
         "languages": [
             {"id": language, "name": LANGUAGES[language]["name"]}
-            for language in results["versions"]
+            for language in languages
         ],
         "hardware": hardware(results),
-        "metrics": [overview(metric, by_problem) for metric in METRICS],
-        "problems": {
-            problem: {
-                "size": next(iter(entries.values()))["size"],
-                "samples": len(next(iter(entries.values()))["run"]),
+        "topics": [
+            {"name": topic, "id": slug(topic), "examples": examples}
+            for topic, examples in topics.items()
+        ],
+        "metrics": [overview(metric, entries, topics, languages) for metric in METRICS],
+        "examples": {
+            example: {
+                "title": title_of(example),
+                "lead": lead(example),
+                "search": " ".join(
+                    [example, title_of(example), topic, lead(example)]
+                    + CONFIG["examples"][example]["tags"]
+                ).lower(),
+                "size": next(iter(entries[example].values()))["size"],
                 "charts": [
-                    found for metric in METRICS if (found := chart(metric, entries))
+                    found
+                    for metric in METRICS
+                    if (found := chart(metric, entries[example]))
                 ],
-                "sources": [source(problem, *item) for item in entries.items()],
+                # Every program is shown whole, so there is no more to show.
+                "short": all(
+                    source(example, language)["lines"] <= 30
+                    for language in entries[example]
+                ),
+                "costs": comparisons(entries[example]),
+                "sources": [source(example, language) for language in entries[example]],
             }
-            for problem, entries in by_problem.items()
+            for topic, examples in topics.items()
+            for example in examples
         },
     }
 
 
-def page(markdown, folder, template, weight=0):
+def slug(text):
+    return re.sub(r"[^a-z0-9]+", "-", text.lower())
+
+
+def lead(example):
+    """The first paragraph of an example's README."""
+    return (EXAMPLES / example / "README.md").read_text().split("\n\n")[1].strip()
+
+
+def page(markdown, output, template, weight=0):
     """A repository's Markdown file as a page of the site: its heading becomes
     the title, and its links to files lead to the repository."""
     heading, _, body = markdown.read_text().partition("\n")
-    title = heading.removeprefix("# ")
     at = markdown.parent.relative_to(ROOT).as_posix()
     base = f"{REPOSITORY}/blob/main/" + ("" if at == "." else f"{at}/")
     body = re.sub(r"\]\((?!https?:|#)([^)]+)\)", rf"]({base}\1)", body)
-    front = f"title = {json.dumps(title)}\ntemplate = {json.dumps(template)}\n"
-    front += f"weight = {weight}\n"
-    output = folder / f"{title.lower()}.md"
+    front = f"title = {json.dumps(heading.removeprefix('# '))}\n"
+    front += f"template = {json.dumps(template)}\nweight = {weight}\n"
+    front += f"[extra]\nexample = {json.dumps(output.stem)}\n"
     output.write_text(f"+++\n{front}+++\n{body}")
 
 
@@ -269,9 +398,13 @@ def main():
     shutil.rmtree(content, ignore_errors=True)
     content.mkdir()
     (content / "_index.md").write_text('+++\nsort_by = "weight"\n+++\n')
-    page(ROOT / "METHODOLOGY.md", content, "methodology.html", 1000)
-    for weight, problem in enumerate(shown["problems"]):
-        page(PROBLEMS / problem / "README.md", content, "problem.html", weight + 1)
+    (content / "benchmarks.md").write_text(
+        '+++\ntitle = "Benchmarks"\ntemplate = "benchmarks.html"\nweight = 1000\n+++\n'
+    )
+    page(ROOT / "METHODOLOGY.md", content / "methodology.md", "methodology.html", 1001)
+    for weight, example in enumerate(shown["examples"]):
+        markdown = EXAMPLES / example / "README.md"
+        page(markdown, content / f"{example}.md", "example.html", weight + 1)
 
 
 if __name__ == "__main__":

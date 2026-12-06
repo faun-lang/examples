@@ -13,6 +13,7 @@ import datetime
 import fcntl
 import gzip
 import hashlib
+import inspect
 import json
 import math
 import os
@@ -32,8 +33,8 @@ from quiet import Guard, last_core
 
 ROOT = Path(__file__).resolve().parent
 BUILD = ROOT / "build"
-PROBLEMS = ROOT / "problems"
-CONFIG = tomllib.loads((ROOT / "bench.toml").read_text())
+EXAMPLES = ROOT / "examples"
+CONFIG = tomllib.loads((ROOT / "examples.toml").read_text())
 LANGUAGES = CONFIG["languages"]
 TIMEOUT = 600
 
@@ -84,36 +85,36 @@ def measured(command, cwd=None, stdin=None, alone=False):
     return taken
 
 
-def build(problem, language, nonce):
+def build(example, language, nonce):
     """Build a program from scratch, returning what that took. The source is
     copied to a new folder and ends in a comment of its own, so no compiler's
     cache can answer for it."""
     spec = LANGUAGES[language]
-    output = program(problem, language)
+    output = program(example, language)
     output.parent.mkdir(parents=True, exist_ok=True)
     output.unlink(missing_ok=True)
     with tempfile.TemporaryDirectory(prefix="bench-") as directory:
-        folder = Path(directory) / problem
-        shutil.copytree(PROBLEMS / problem, folder)
+        folder = Path(directory) / example
+        shutil.copytree(EXAMPLES / example, folder)
         with open(folder / spec["source"], "a") as source:
             source.write(f"{spec['comment']} build {os.getpid()} {nonce}\n")
         command = [part.replace("{output}", str(output)) for part in spec["build"]]
         return measured(command, cwd=folder, alone=True)
 
 
-def program(problem, language):
-    return BUILD / "bin" / problem / language
+def program(example, language):
+    return BUILD / "bin" / example / language
 
 
-def invocation(problem, language, which):
+def invocation(example, language, which):
     """The command that runs a program at its `which` size, and its input."""
-    spec = CONFIG["problems"][problem]
-    command = [str(program(problem, language))]
+    spec = CONFIG["examples"][example]
+    command = [str(program(example, language))]
     if which not in spec:
         return command, None
     size = str(spec[which])
     if "file" in spec:
-        return [*command, size], PROBLEMS / problem / spec["file"]
+        return [*command, size], EXAMPLES / example / spec["file"]
     if "input" in spec:
         return command, made_input(spec["input"], int(size))
     return [*command, size], None
@@ -135,28 +136,28 @@ def made_input(kind, size):
     return path
 
 
-def printed(problem, language, which):
-    command, stdin = invocation(problem, language, which)
+def printed(example, language, which):
+    command, stdin = invocation(example, language, which)
     with open(stdin or os.devnull, "rb") as source:
         done = subprocess.run(
             command, stdin=source, capture_output=True, timeout=TIMEOUT
         )
     if done.returncode:
         raise SystemExit(
-            f"{problem} in {language} left with {done.returncode}:\n"
+            f"{example} in {language} left with {done.returncode}:\n"
             + done.stderr.decode()
         )
     return done.stdout
 
 
-def check(problem, languages):
-    """Build a problem's programs and hold each to the committed output."""
-    expected = (PROBLEMS / problem / "expected.out").read_bytes()
+def check(example, languages):
+    """Build an example's programs and hold each to the committed output."""
+    expected = (EXAMPLES / example / "expected.out").read_bytes()
     for language in languages:
-        build(problem, language, "check")
-        if printed(problem, language, "check") != expected:
-            raise SystemExit(f"{problem} in {language} printed the wrong answer")
-        print(f"ok  {problem:14} {LANGUAGES[language]['name']}", file=sys.stderr)
+        build(example, language, "check")
+        if printed(example, language, "check") != expected:
+            raise SystemExit(f"{example} in {language} printed the wrong answer")
+        print(f"ok  {example:14} {LANGUAGES[language]['name']}", file=sys.stderr)
 
 
 def stripped(source, comment):
@@ -205,9 +206,9 @@ def without_faun_comments(source):
     return "".join(kept)
 
 
-def source_bytes(problem, language):
+def source_bytes(example, language):
     spec = LANGUAGES[language]
-    source = (PROBLEMS / problem / spec["source"]).read_text()
+    source = (EXAMPLES / example / spec["source"]).read_text()
     # Level 1, as the benchmarks game compresses them.
     return len(gzip.compress(stripped(source, spec["comment"]).encode(), 1, mtime=0))
 
@@ -258,22 +259,32 @@ def versions(languages):
     return found
 
 
-def fingerprint(problem, language, which, cpu):
+def fingerprint(example, language, which, cpu):
     """What a sample depends on: samples with one fingerprint can be mixed,
     whenever they were taken."""
     spec = LANGUAGES[language]
-    folder = (PROBLEMS / problem).iterdir()
-    files = sorted(file for file in folder if file.suffix != ".md")
-    tools = ["inputs.py", "quiet.py", "tools/measure.c", "tools/fasta.c"]
-    files += [ROOT / tool for tool in tools]
+    # Its own source and what that includes, not the other languages'.
+    others = {other["source"] for other in LANGUAGES.values()} - {spec["source"]}
+    folder = sorted((EXAMPLES / example).iterdir())
+    files = [
+        file for file in folder if file.suffix != ".md" and file.name not in others
+    ]
+    files += [ROOT / "quiet.py", ROOT / "tools/measure.c"]
+    kind = CONFIG["examples"][example].get("input")
+    made_by = None
+    if kind == "fasta":
+        files.append(ROOT / "tools/fasta.c")
+    elif kind:
+        made_by = inspect.getsource(GENERATORS[kind])
     parts = [
         machine(),
         cpu,
         spec["build"],
         # A path in the Nix store names the exact compiler.
         os.path.realpath(shutil.which(spec["build"][0]) or ""),
-        CONFIG["problems"][problem].get(which),
+        CONFIG["examples"][example].get(which),
         [(file.name, file.read_text()) for file in files],
+        made_by,
     ]
     return hashlib.sha256(json.dumps(parts).encode()).hexdigest()
 
@@ -288,6 +299,14 @@ class Progress:
         if path and path.exists():
             self.samples = json.loads(path.read_text())
 
+    def take_published(self):
+        """Use the newest published samples too, so that a run measures only
+        what changed since."""
+        for published in sorted((ROOT / "results").glob("*.json"))[-1:]:
+            for entry in json.loads(published.read_text())["programs"]:
+                kinds = {kind: entry[kind] for kind in ("compile", "run")}
+                self.samples.setdefault(entry["fingerprint"], kinds)
+
     def of(self, key, kind):
         return self.samples.setdefault(key, {}).setdefault(kind, [])
 
@@ -300,7 +319,7 @@ class Progress:
             partial.rename(self.path)
 
 
-def run(args, problems, languages, progress):
+def run(args, examples, languages, progress):
     which = "quick" if args.quick else "full"
     results = {
         "date": datetime.datetime.now(datetime.UTC).isoformat(timespec="seconds"),
@@ -313,11 +332,11 @@ def run(args, problems, languages, progress):
     }
     guard = Guard(None if args.noisy else args.wait * 3600)
     everywhere = os.sched_getaffinity(0)
-    for problem in problems:
+    for example in examples:
         # Its builds also warm the compilers' caches and Go's library.
-        check(problem, languages)
+        check(example, languages)
         keys = {
-            language: fingerprint(problem, language, which, args.cpu)
+            language: fingerprint(example, language, which, args.cpu)
             for language in languages
         }
 
@@ -330,23 +349,23 @@ def run(args, problems, languages, progress):
 
         # At the measured size there is no committed output: the languages
         # must agree.
-        answers = {printed(problem, language, which) for language in languages}
+        answers = {printed(example, language, which) for language in languages}
         if len(answers) != 1:
-            raise SystemExit(f"{problem}: the languages disagree at the {which} size")
+            raise SystemExit(f"{example}: the languages disagree at the {which} size")
         for i, language in enumerate(lacking("compile", args.compiles)):
             if i == 0:
                 guard.wait()
             progress.add(
                 keys[language],
                 "compile",
-                guard.sample(lambda: build(problem, language, time.time_ns())),
+                guard.sample(lambda: build(example, language, time.time_ns())),
             )
         # Programs run on one CPU; compilers, as in use, on them all.
         os.sched_setaffinity(0, {args.cpu})
         for i, language in enumerate(lacking("run", args.runs)):
             if i == 0:
                 guard.wait(args.cpu)
-            command, stdin = invocation(problem, language, which)
+            command, stdin = invocation(example, language, which)
             progress.add(
                 keys[language],
                 "run",
@@ -356,17 +375,18 @@ def run(args, problems, languages, progress):
         for language in languages:
             results["programs"].append(
                 {
-                    "problem": problem,
+                    "example": example,
                     "language": language,
-                    "size": CONFIG["problems"][problem].get(which),
-                    "source_bytes": source_bytes(problem, language),
-                    "binary_bytes": program(problem, language).stat().st_size,
+                    "fingerprint": keys[language],
+                    "size": CONFIG["examples"][example].get(which),
+                    "source_bytes": source_bytes(example, language),
+                    "binary_bytes": program(example, language).stat().st_size,
                     "compile": progress.of(keys[language], "compile"),
                     "run": progress.of(keys[language], "run"),
                 }
             )
         print(
-            f"measured {problem}; disturbed samples taken again: {guard.discarded}",
+            f"measured {example}; disturbed samples taken again: {guard.discarded}",
             file=sys.stderr,
             flush=True,
         )
@@ -416,9 +436,9 @@ def table(header, rows):
 
 
 def report(results):
-    by_problem = {}
+    by_example = {}
     for entry in results["programs"]:
-        by_problem.setdefault(entry["problem"], {})[entry["language"]] = entry
+        by_example.setdefault(entry["example"], {})[entry["language"]] = entry
     machine = results["machine"]
     out = [
         "# Results",
@@ -439,7 +459,7 @@ def report(results):
         )
     out.append("\n".join(f"- {version}" for version in results["versions"].values()))
     ratios = {}
-    for problem, entries in by_problem.items():
+    for example, entries in by_example.items():
         fastest = min(middle(entry["run"], "wall_ns") for entry in entries.values())
         rows, compiles = [], []
         for language, entry in entries.items():
@@ -471,7 +491,7 @@ def report(results):
             )
         measured_at = next(iter(entries.values()))["size"]
         out += [
-            f"## {problem}" + (f", {measured_at:,}" if measured_at else ""),
+            f"## {example}" + (f", {measured_at:,}" if measured_at else ""),
             "Running:",
             table(
                 ["", "Time", "Times", "Instructions", "Memory", "Binary", "Source"],
@@ -502,7 +522,7 @@ def main():
     running = commands.add_parser("run")
     for command in (checking, running):
         command.add_argument(
-            "--only", default="", help="problems whose names hold this"
+            "--only", default="", help="examples whose names hold this"
         )
         command.add_argument(
             "--languages", default=",".join(LANGUAGES), help="comma separated"
@@ -523,7 +543,7 @@ def main():
         "--noisy", action="store_true", help="measure however busy the machine is"
     )
     running.add_argument(
-        "--restart", action="store_true", help="forget an unfinished run's samples"
+        "--restart", action="store_true", help="measure everything anew"
     )
     running.add_argument("-o", "--output", type=Path, required=True)
     commands.add_parser("report").add_argument("results", type=Path)
@@ -532,10 +552,10 @@ def main():
     if args.command == "report":
         sys.stdout.write(report(json.loads(args.results.read_text())))
         return
-    problems = [name for name in CONFIG["problems"] if args.only in name]
+    examples = [name for name in CONFIG["examples"] if args.only in name]
     languages = args.languages.split(",")
-    if not problems or not set(languages) <= set(LANGUAGES):
-        parser.error("no such problem or language")
+    if not examples or not set(languages) <= set(LANGUAGES):
+        parser.error("no such example or language")
     # Two at once would share build/, and disturb each other.
     BUILD.mkdir(exist_ok=True)
     lock = open(BUILD / "lock", "w")
@@ -544,8 +564,8 @@ def main():
     except BlockingIOError:
         raise SystemExit("another bench.py is using build/")
     if args.command == "check":
-        for problem in problems:
-            check(problem, languages)
+        for example in examples:
+            check(example, languages)
         return
     if args.runs < 1 or args.compiles < 1:
         parser.error("measure at least once")
@@ -553,7 +573,9 @@ def main():
     if path and args.restart:
         path.unlink(missing_ok=True)
     progress = Progress(path)
-    results = run(args, problems, languages, progress)
+    if path and not args.restart:
+        progress.take_published()
+    results = run(args, examples, languages, progress)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(results, indent=1) + "\n")
     if path:

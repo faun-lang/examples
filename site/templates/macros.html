@@ -26,3 +26,14 @@
   </tbody>
 </table>
 {% endmacro %}
+
+{% macro preview(shown) %}
+{% if shown -%}
+<p class="preview"><strong>Preview.</strong> Small sizes or a busy machine. Don't quote the numbers.</p>
+{%- endif %}
+{% endmacro %}
+
+{# An example's source in one language. #}
+{% macro source(source) %}
+<pre tabindex="0" aria-label="{{ source.name }} source"><code>{{ source.html | safe }}</code></pre>
+{% endmacro %}

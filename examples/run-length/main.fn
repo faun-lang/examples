@@ -1,0 +1,18 @@
+# Run-length encoding: write each run of a letter as the letter and a count.
+
+import std.host {Host}
+
+encode : List(U8) -> Str
+encode([]) -> ""
+encode(text is [letter, *_]) -> (
+  run = text.take_while(|other| other == letter)
+  "${Str.from_ascii([letter]).ok_or("")}${run.len()}${encode(text.drop(run.len()))}"
+)
+
+main! : Host -> []
+main!(host) -> (
+  input = host.stdin.lines!()
+  input is Ok(lines) else return host.exit!(1)
+  printed = host.print_lines!(lines.map(|line| encode(line.to_utf8())))
+  host.exit!(if printed.is_ok() then 0 else 1)
+)

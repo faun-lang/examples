@@ -9,11 +9,11 @@ binary-trees, n-body, k-nucleotide, fannkuch-redux and spectral-norm are from th
 ## Rules for programs
 
 - One program per language, written plainly, as one would in code others will read. Where one is slow, the compiler is what should change.
-- The same algorithm and the same work. In binary-trees every node is a heap allocation, the leaves among them; in k-nucleotide each length of run is counted in a pass of its own, into a hash map keyed by the bases packed into a 64-bit word.
+- The same algorithm and the same work, as far as a language's own way of working allows: in quicksort Faun builds new lists, where the others sort in place. In binary-trees every node is a heap allocation, the leaves among them; in k-nucleotide each length of run is counted in a pass of its own, into a hash map keyed by the bases packed into a 64-bit word.
 - One thread. Go's garbage collector may start others, which share the one CPU.
 - No intrinsics, no `unsafe`, no hints to the compiler.
 - The standard library only, except where a language has nothing for the job. C has no hash map, so its k-nucleotide and word-frequency use klib's `khash.h`. Its k-nucleotide also brings its own cheap hash function, where Rust, Go and Faun use their default.
-- What a problem is about is written out, even where a standard library has it: SHA-256, whose Go version is hand-written assembly, and JSON.
+- What an example is about is written out, even where a standard library has it: SHA-256, whose Go version is hand-written assembly, and JSON.
 
 ## What is measured
 
@@ -34,7 +34,7 @@ Every build starts from a fresh copy of the source that no cache has seen. Stand
 
 Every compiler builds for baseline x86-64 at its usual release setting. Nixpkgs' hardening flags are turned off, since C alone would pay for them.
 
-Each figure reported is the median of its samples. Beside it is how many times the best language's it is, the best being whichever did best on that problem. On a problem's page the dots on a bar are its samples, joined from the lowest to the highest. That is the range of what was seen, not a confidence interval, so where two lines overlap, don't read much into the difference. The files in [`results`](results) keep every sample, and describe the machine.
+Each figure reported is the median of its samples. Beside it is how many times the best language's it is, the best being whichever did best on that example. On an example's page the dots on a bar are its samples, joined from the lowest to the highest. That is the range of what was seen, not a confidence interval, so where two lines overlap, don't read much into the difference. The files in [`results`](results) keep every sample, and describe the machine.
 
 ## Quiet
 
@@ -43,6 +43,6 @@ Each figure reported is the median of its samples. Beside it is how many times t
 - more than one and a half threads, anywhere on the machine, or
 - more than a twentieth of a thread on the core the program is pinned to, its other thread included.
 
-A run waits up to 12 hours in all, or `--wait HOURS`, then gives up and publishes nothing. Its samples are kept after each one, so running it again goes on from where it stopped, even after a reboot. A sample is used again only while the program, its compiler, its size and the machine are the same; `--restart` forgets them all. `--noisy` measures regardless, and the report says so; `just quick` does this. The limits are in [`quiet.py`](quiet.py).
+A run waits up to 12 hours in all, or `--wait HOURS`, then gives up and publishes nothing. Its samples are kept after each one, so running it again goes on from where it stopped, even after a reboot. Published samples are used again too, so a run measures only what is new. A sample is used again only while the program, its compiler, its size and the machine are the same; `--restart` measures everything anew. `--noisy` measures regardless, and the report says so; `just quick` does this. The limits are in [`quiet.py`](quiet.py).
 
 CI builds and checks every program but times nothing, since a shared machine's times say little.

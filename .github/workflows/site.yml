@@ -7,8 +7,8 @@ on:
     branches: [main]
     paths:
       - results/**
-      - problems/**
-      - bench.toml
+      - examples/**
+      - examples.toml
       - bench.py
       - METHODOLOGY.md
       - site/**

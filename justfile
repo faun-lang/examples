@@ -28,7 +28,7 @@ check:
     test -z "$(fd -e go -X gofmt -l)"
     ! rg -l '[^\n]\z' --multiline .
 
-# Build every program and check what it prints; `--only NAME` picks problems
+# Build every program and check what it prints; `--only NAME` picks examples
 test *args:
     python3 -B test_bench.py
     python3 bench.py check {{ args }}

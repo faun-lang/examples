@@ -12,18 +12,18 @@
     <link rel="preload" href="{{ get_url(path='fonts/iAWriterMonoS-Bold.woff2') }}" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="{{ get_url(path='paper.css') }}">
     <link rel="stylesheet" href="{{ get_url(path='site.css') }}">
+    {% block head %}{% endblock %}
   </head>
   <body>
     <header class="masthead">
-      <a href="{{ get_url(path='@/_index.md') }}">faun benchmarks</a>
+      <a href="{{ get_url(path='@/_index.md') }}">faun examples</a>
       <nav>
+        <a href="{{ get_url(path='@/benchmarks.md') }}">benchmarks</a>
         <a href="{{ get_url(path='@/methodology.md') }}">methodology</a>
         <a href="{{ data.repository }}">github</a>
       </nav>
     </header>
-    <main>
-      {% block content %}{% endblock %}
-    </main>
+    {% block content %}{% endblock %}
     <footer>
       Measured {{ data.date }} on an {{ data.hardware[0].fact }}.
       <a href="{{ get_url(path='@/methodology.md') }}#machine">Machine and compilers</a>

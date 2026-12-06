@@ -1,0 +1,5 @@
+# Binary search tree
+
+Inserts numbers into a tree that keeps smaller ones to the left and larger ones to the right. It shows a recursive type that works for any kind of item that has an order.
+
+The size is how many numbers are inserted. The program prints the tree's size and height. In Faun the tree never changes: inserting gives a new one that shares what stayed the same.

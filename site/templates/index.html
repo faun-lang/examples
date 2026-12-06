@@ -1,50 +1,95 @@
 {% extends "base.html" %}
 {% import "macros.html" as macros %}
+{% block head %}<script src="{{ get_url(path='site.js') }}" defer></script>{% endblock %}
 {% block content %}
-<div class="text">
-  <h1>How Faun compares</h1>
-  <p>
-    The same small programs in C, Rust, Go and Faun, each written plainly, on one
-    thread. Shorter bars are better.
-  </p>
-  {% if data.preview -%}
-  <p class="preview"><strong>Preview.</strong> Small sizes or a busy machine. Don't quote these numbers.</p>
-  {%- endif %}
-</div>
-
-<fieldset class="choices">
-  <legend>Compare by</legend>
-  {% for metric in data.metrics -%}
-  <label><input type="radio" name="metric" id="metric-{{ metric.id }}"{% if loop.first %} checked{% endif %}>{{ metric.label | lower }}</label>
-  {% endfor %}
-</fieldset>
-
-{% for metric in data.metrics %}
-<section class="metric" data-metric="{{ metric.id }}" aria-label="{{ metric.label }}">
-  <div class="text">
-    <h2>{{ metric.label }} overall</h2>
-    <p class="muted">
-      {{ metric.meaning }} Each language as a multiple of the best one on each
-      problem, as the geometric mean of {{ metric.problems | length }} problems.
-    </p>
-    {{ macros::chart(rows=metric.summary) }}
-  </div>
-
-  <h2>{{ metric.label }} by problem</h2>
-  <p class="muted">Beside each value is its multiple of the best. Faun's closest are first.</p>
-  <div class="charts">
-    {% for item in metric.problems %}
-    <div>
-      <h3><a href="{{ get_url(path='@/' ~ item.problem ~ '.md') }}">{{ item.problem }}</a></h3>
-      {{ macros::chart(rows=item.rows) }}
-    </div>
+<div class="browse">
+  <nav class="index" aria-label="Examples">
+    <input id="find" type="search" placeholder="find an example" aria-label="Find an example" hidden>
+    {% for topic in data.topics %}
+    <section>
+      <a class="topic" href="#{{ topic.id }}">{{ topic.name }}</a>
+      <ul>
+        {% for example in topic.examples -%}
+        <li data-example="{{ example }}"><a href="#{{ example }}">{{ data.examples[example].title }}</a></li>
+        {% endfor %}
+      </ul>
+    </section>
     {% endfor %}
-  </div>
-</section>
-{% endfor %}
+  </nav>
 
-<p class="muted">
-  <a href="{{ get_url(path='@/hello.md') }}">hello</a>, which prints one line, has a page of its
-  own and is left out here.
-</p>
+  <main>
+    <div class="text">
+      <h1>Faun by example</h1>
+      <p>
+        Small programs in Faun, each beside the same program in another language, with
+        what both take to run and to build.
+      </p>
+      {{ macros::preview(shown=data.preview) }}
+    </div>
+
+    <fieldset class="choices against">
+      <legend>Compare with</legend>
+      <span class="muted">Faun vs.</span>
+      {% for language in data.languages | reverse -%}
+      {% if language.id != "faun" -%}
+      <label><input type="radio" name="vs" id="vs-{{ language.id }}" value="{{ language.id }}"{% if language.id == "rust" %} checked{% endif %}>{{ language.name }}</label>
+      {% endif -%}
+      {% endfor %}
+    </fieldset>
+
+    <p id="none" hidden>No example matches that.</p>
+
+    {% for topic in data.topics %}
+    <section class="topic" id="{{ topic.id }}" aria-label="{{ topic.name }}">
+      {% for slug in topic.examples %}
+      {% set example = data.examples[slug] %}
+      <article class="example{% if example.short %} short{% endif %}" id="{{ slug }}" data-search="{{ example.search }}">
+        <h2><a href="#{{ slug }}">{{ example.title }}</a></h2>
+        <div class="text">{{ example.lead | markdown | safe }}</div>
+        <div class="sources">
+          {% for source in example.sources -%}
+          {% if source.language == "faun" -%}
+          <div>
+            <p class="muted"><strong>Faun</strong> <a href="{{ source.url }}">{{ source.lines }} lines</a></p>
+            {{ macros::source(source=source) }}
+          </div>
+          {%- endif %}
+          {%- endfor %}
+          {% for source in example.sources -%}
+          {% if source.language != "faun" -%}
+          <div data-language="{{ source.language }}">
+            <p class="muted"><strong>{{ source.name }}</strong> <a href="{{ source.url }}">{{ source.lines }} lines</a></p>
+            {{ macros::source(source=source) }}
+          </div>
+          {%- endif %}
+          {%- endfor %}
+        </div>
+        <label class="more"><input type="checkbox"><span>show all of it</span><span>show less</span></label>
+        {% for table in example.costs %}
+        <div class="scroll" data-language="{{ table.language }}">
+          <table class="costs">
+            <thead>
+              <tr>
+                <td></td>
+                {% for column in table.columns %}<th scope="col" title="{{ column.meaning }}">{{ column.label | lower }}</th>{% endfor %}
+              </tr>
+            </thead>
+            <tbody>
+              {% for side in [0, 1] -%}
+              <tr>
+                <th scope="row">{% if side == 0 %}Faun{% else %}{% for language in data.languages %}{% if language.id == table.language %}{{ language.name }}{% endif %}{% endfor %}{% endif %}</th>
+                {% for column in table.columns %}<td>{% if column.better[side] %}<strong>{{ column.values[side] }}</strong>{% else %}{{ column.values[side] }}{% endif %}</td>{% endfor %}
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% endfor %}
+        <p class="muted"><a href="{{ get_url(path='@/' ~ slug ~ '.md') }}">All four languages, charted</a></p>
+      </article>
+      {% endfor %}
+    </section>
+    {% endfor %}
+  </main>
+</div>
 {% endblock %}
