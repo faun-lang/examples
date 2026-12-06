@@ -73,10 +73,10 @@ libraries are compiled beforehand where the language has them compiled.</li>
 <li><strong>A quiet machine.</strong> A sample is thrown away and taken again when
 other work kept more than one and a half threads busy while it ran, or touched the
 core it ran on. A preview skips this.</li>
-<li><strong>The numbers.</strong> A bar ends at the lowest sample, since other work
-can only slow a program down. The thin line runs on from there to the highest
-sample. It is the range of what was seen, not a confidence interval. Where two
-lines overlap, don't read much into the difference.</li>
+<li><strong>The numbers.</strong> A bar and its number are the median sample. The
+thin line runs from the lowest sample to the highest. It is the range of what was
+seen, not a confidence interval. Where two lines overlap, don't read much into the
+difference.</li>
 <li><strong>Memory.</strong> C and Rust load the system's C library, about two
 megabytes, which Faun has none of. Small programs' memory is mostly that.</li>
 </ul>
@@ -198,31 +198,35 @@ def samples_of(entry, where):
 
 def chart(entries, number):
     """One metric of one problem: a row a language, its bar from zero to the
-    lowest sample, and a line on to the highest."""
+    median, and a line across its end from the lowest sample to the highest."""
     label, _, written, where = METRICS[number]
-    ranges = {}
-    for language, entry in entries.items():
-        samples = samples_of(entry, where)
-        if samples:
-            ranges[language] = (min(samples), max(samples))
-    if not ranges:
+    samples = {
+        language: found
+        for language, entry in entries.items()
+        if (found := samples_of(entry, where))
+    }
+    if not samples:
         return f'<p class="metric m{number} secondary">Not measured.</p>'
-    most = max(highest for _, highest in ranges.values())
-    base = ranges.get(BASELINE)
+    medians = {
+        language: statistics.median(found) for language, found in samples.items()
+    }
+    most = max(max(found) for found in samples.values())
+    base = medians.get(BASELINE)
     rows = []
-    for language, (lowest, highest) in ranges.items():
-        ratio = f"{lowest / base[0]:.2f}× C" if base and language != BASELINE else ""
-        start, width = 100 * lowest / most, 100 * (highest - lowest) / most
+    for language, found in samples.items():
+        median, lowest, highest = medians[language], min(found), max(found)
+        ratio = f"{median / base:.2f}× C" if base and language != BASELINE else ""
         error = ""
         if highest > lowest:
+            start, width = 100 * lowest / most, 100 * (highest - lowest) / most
             error = f'<div class="range" style="left:{start:.2f}%;width:{width:.2f}%"></div>'
         rows.append(
             f'<tr class="{escape(language)}" '
             f'title="{escape(written(lowest))} to {escape(written(highest))}">'
             f'<th scope="row">{escape(LANGUAGES[language]["name"])}</th>'
-            f'<td><div class="plot"><div class="bar" style="width:{start:.2f}%"></div>'
-            f"{error}</div></td>"
-            f'<td class="value">{escape(written(lowest))}</td>'
+            f'<td><div class="plot"><div class="bar" style="width:{100 * median / most:.2f}%">'
+            f"</div>{error}</div></td>"
+            f'<td class="value">{escape(written(median))}</td>'
             f'<td class="ratio">{ratio}</td></tr>'
         )
     return (
@@ -361,8 +365,8 @@ def page(results):
 <header>
 <h1>Faun benchmarks</h1>
 <p>The same small programs in {listed}, each written as its language is usually
-written, on one thread. Bars show the lowest of several samples, and the thin
-line on each runs to the highest. <a href="#methodology">How it is measured</a> and
+written, on one thread. Bars show the median of several samples, and the thin
+line on each runs from the lowest to the highest. <a href="#methodology">How it is measured</a> and
 <a href="#machine">on what machine</a>.</p>
 {preview}
 </header>

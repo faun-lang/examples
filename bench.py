@@ -373,9 +373,9 @@ def run(args, problems, languages, progress):
     return results
 
 
-def least(samples, metric):
+def middle(samples, metric):
     values = [sample[metric] for sample in samples if sample[metric] is not None]
-    return min(values) if values else None
+    return statistics.median(values) if values else None
 
 
 def seconds(nanoseconds):
@@ -422,7 +422,7 @@ def report(results):
         "# Results",
         f"{results['date'][:10]}, {machine['cpu']}, Linux {machine['kernel']}, "
         f"{results['sizes']} sizes. [README.md](README.md) says what is measured. "
-        "Each figure is the least of its samples.",
+        "Each figure is the median of its samples.",
     ]
     if not results["guarded"]:
         others = statistics.mean(
@@ -442,8 +442,8 @@ def report(results):
         for language, entry in entries.items():
             name = LANGUAGES[language]["name"]
             ran, compiled = entry["run"], entry["compile"]
-            wall = least(ran, "wall_ns")
-            ratio = wall / least(base["run"], "wall_ns") if base else None
+            wall = middle(ran, "wall_ns")
+            ratio = wall / middle(base["run"], "wall_ns") if base else None
             if ratio and entry["size"] is not None:
                 ratios.setdefault(name, []).append(ratio)
             rows.append(
@@ -451,8 +451,8 @@ def report(results):
                     name,
                     seconds(wall),
                     f"{ratio:.2f}" if ratio else "-",
-                    count(least(ran, "instructions")),
-                    size(least(ran, "rss_bytes")),
+                    count(middle(ran, "instructions")),
+                    size(middle(ran, "rss_bytes")),
                     size(entry["binary_bytes"]),
                     f"{entry['source_bytes']} B",
                 ]
@@ -460,10 +460,10 @@ def report(results):
             compiles.append(
                 [
                     name,
-                    seconds(least(compiled, "wall_ns")),
-                    seconds(least(compiled, "cpu_ns")),
-                    count(least(compiled, "instructions")),
-                    size(least(compiled, "cgroup_bytes")),
+                    seconds(middle(compiled, "wall_ns")),
+                    seconds(middle(compiled, "cpu_ns")),
+                    count(middle(compiled, "instructions")),
+                    size(middle(compiled, "cgroup_bytes")),
                 ]
             )
         measured_at = next(iter(entries.values()))["size"]

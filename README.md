@@ -65,7 +65,7 @@ Every build starts from a fresh copy of the source that no cache has seen. Stand
 
 Every compiler builds for baseline x86-64 at its usual release setting. Nixpkgs' hardening flags are turned off, since C alone would pay for them.
 
-Each figure reported is the least of its samples, as the benchmarks game does, since other work only ever adds. The page also draws the range up to the highest. The JSON keeps them all, and describes the machine.
+Each figure reported is the median of its samples. The page also draws the range from the lowest to the highest. The JSON keeps them all, and describes the machine.
 
 ## Quiet
 
