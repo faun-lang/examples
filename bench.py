@@ -566,7 +566,7 @@ def report(results):
             for name, values in ratios.items()
         )
         out.append(
-            f"Geometric mean of running time as a multiple of the fastest, hello aside: {means}. "
+            f"Geometric mean of running time as a multiple of the fastest, the greeting aside: {means}. "
             f"It is over {len(next(iter(ratios.values())))} programs, and says less "
             "than any one of them."
         )

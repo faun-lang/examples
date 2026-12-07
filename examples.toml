@@ -49,13 +49,9 @@ version = ["faun", "--version"]
 # with `by_name`, opens it itself, its name being the argument. One with no sizes takes `args`, or nothing,
 # and is measured but left out of the overall figures, since it does no work.
 
-[examples.hello]
-topic = "Start here"
-tags = ["printing"]
-
 [examples.greeting]
 topic = "Start here"
-tags = ["arguments", "defaults", "strings"]
+tags = ["hello world", "arguments", "defaults", "strings", "printing"]
 args = ["Ada"]
 
 [examples.split-bill]

@@ -1,4 +1,0 @@
-main!(host) -> (
-  host.println!("Hello, world!")
-  host.exit!(0)
-)

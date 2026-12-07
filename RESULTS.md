@@ -7,26 +7,6 @@
 - go version go1.26.10 linux/amd64
 - faun 0.1.0 (a8d519b)
 
-## hello
-
-Running:
-
-|      | Time (µs) | Times | Instr.  | RSS (kB) | Binary (kB) | Gzip (B) |
-| ---- | --------- | ----- | ------- | -------- | ----------- | -------- |
-| C    | 288       | 3.10  | 198,230 | 2,089    | 14.4        | 90       |
-| Rust | 373       | 4.01  | 359,327 | 2,212    | 394.0       | 60       |
-| Go   | 725       | 7.79  | 468,709 | 1,507    | 1,601.7     | 85       |
-| Faun | 93        | 1.00  | 40      | 25       | 0.2         | 115      |
-
-Compiling:
-
-|      | Time (ms) | CPU time (ms) | Instructions (M) | Memory (MB) |
-| ---- | --------- | ------------- | ---------------- | ----------- |
-| C    | 28.7      | 34            | 236              | 10.60       |
-| Rust | 89.5      | 92            | 320              | 37.14       |
-| Go   | 66.5      | 126           | 575              | 38.49       |
-| Faun | 13.5      | 13            | 89               | 9.13        |
-
 ## shapes, 5,000,000
 
 Running:
@@ -267,4 +247,4 @@ Compiling:
 | Go   | 73        | 137           | 0.63             | 39.1        |
 | Faun | 65        | 65            | 0.71             | 17.5        |
 
-Geometric mean of running time as a multiple of the fastest, hello aside: C 1.20, Rust 1.22, Go 1.43, Faun 2.48. It is over 12 programs, and says less than any one of them.
+Geometric mean of running time as a multiple of the fastest, the greeting aside: C 1.20, Rust 1.22, Go 1.43, Faun 2.48. It is over 12 programs, and says less than any one of them.
