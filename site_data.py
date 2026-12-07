@@ -14,8 +14,19 @@ import statistics
 import sys
 from pathlib import Path
 
-from bench import CONFIG, COUNT, EXAMPLES, LANGUAGES, ROOT, SIZE, TIME, Column
+from bench import (
+    CONFIG,
+    COUNT,
+    EXAMPLES,
+    LANGUAGES,
+    ROOT,
+    SIZE,
+    TIME,
+    Column,
+    newest_results,
+)
 from highlight import highlighted
+from history_data import history
 
 SITE = ROOT / "site"
 REPOSITORY = "https://github.com/faun-lang/examples"
@@ -358,6 +369,7 @@ def data(results):
             for language in languages
         ],
         "hardware": hardware(results),
+        "history": history({example: title_of(example) for example in entries}),
         "topics": [
             {"name": topic, "id": slug(topic), "examples": examples}
             for topic, examples in topics.items()
@@ -410,13 +422,12 @@ def page(markdown, output, template, weight=0):
 
 def main():
     if len(sys.argv) > 1:
-        source_file = Path(sys.argv[1])
+        results = json.loads(Path(sys.argv[1]).read_text())
     else:
-        published = sorted((ROOT / "results").glob("*.json"))
-        if not published:
+        results = newest_results()
+        if not results:
             raise SystemExit("results/ has nothing to show: run just bench first")
-        source_file = published[-1]
-    shown = data(json.loads(source_file.read_text()))
+    shown = data(results)
     (SITE / "data.json").write_text(json.dumps(shown))
 
     content = SITE / "content"
@@ -425,6 +436,9 @@ def main():
     (content / "_index.md").write_text('+++\nsort_by = "weight"\n+++\n')
     (content / "benchmarks.md").write_text(
         '+++\ntitle = "Benchmarks"\ntemplate = "benchmarks.html"\nweight = 1000\n+++\n'
+    )
+    (content / "history.md").write_text(
+        '+++\ntitle = "History"\ntemplate = "history.html"\nweight = 1002\n+++\n'
     )
     page(ROOT / "METHODOLOGY.md", content / "methodology.md", "methodology.html", 1001)
     for weight, example in enumerate(shown["examples"]):

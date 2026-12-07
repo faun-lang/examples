@@ -42,7 +42,7 @@ quick *args:
 bench *args:
     python3 bench.py run -o build/full.json {{ args }}
     mkdir -p results
-    cp build/full.json results/$(date -u +%Y-%m-%d).json
+    cp build/full.json results/$(date -u +%Y-%m-%d)-$FAUN_REVISION.json
     python3 bench.py report build/full.json > RESULTS.md
     dprint fmt
 
@@ -64,6 +64,10 @@ serve port=free_port *results:
 vendor weblog="/vault/repos/weblog":
     cp {{ weblog }}/static/fonts/* site/static/fonts/
     sed 's|url("/fonts/|url("fonts/|' {{ weblog }}/static/paper.css > site/static/paper.css
+
+# Count what a Faun compiler does, for the history: the newest, or the commit given
+history commit="":
+    nix develop .#history --override-input faun github:faun-lang/faun/{{ commit }} --no-write-lock-file --command python3 history.py
 
 # Move to the newest Faun
 update-faun:

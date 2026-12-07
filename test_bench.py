@@ -4,8 +4,10 @@ import unittest
 from html import unescape
 from pathlib import Path
 
+import history_data
 import site_data
 from bench import (
+    COUNT,
     Column,
     EXAMPLES,
     LANGUAGES,
@@ -108,6 +110,50 @@ class Units(unittest.TestCase):
         )
         self.assertEqual(self.written(TIME, [403e6, 904e6]), ("s", ["0.40", "0.90"]))
         self.assertEqual(self.written(SIZE, [60, 115]), ("B", ["60", "115"]))
+
+
+class History(unittest.TestCase):
+    def compiler(self, day, **examples):
+        """A compiler whose examples each took `(fingerprint, instructions)`."""
+        found = {
+            name: {"fingerprint": fingerprint, "instructions": instructions}
+            for name, (fingerprint, instructions) in examples.items()
+        }
+        return {
+            "date": f"2026-01-0{day}T00:00:00Z",
+            "commit": str(day),
+            "examples": found,
+        }
+
+    def test_only_the_compiler_moves_the_index(self):
+        compilers = [
+            self.compiler(1, a=("x", 100), b=("y", 1000)),
+            # Both halved.
+            self.compiler(2, a=("x", 50), b=("y", 500)),
+            # One was rewritten and another added, and neither is news.
+            self.compiler(3, a=("x", 50), b=("z", 9000), c=("w", 7)),
+            # The last one left out. The rest took twice as much.
+            self.compiler(4, a=("x", 100), b=("z", 18000)),
+        ]
+        self.assertEqual(
+            [
+                round(value, 6)
+                for value in history_data.index(compilers, "instructions")
+            ],
+            [1, 0.5, 0.5, 1],
+        )
+
+    def test_an_example_starts_again_when_it_is_rewritten(self):
+        compilers = [
+            self.compiler(1, b=("y", 1000)),
+            self.compiler(2, b=("z", 9000)),
+            self.compiler(3, b=("z", 4500)),
+        ]
+        found = history_data.example_line(compilers, "b", "instructions", COUNT)
+        self.assertEqual(len(found["points"]), 2)
+        self.assertEqual(
+            (found["change"], found["since"]), ("50.0% less", "2026-01-02")
+        )
 
 
 if __name__ == "__main__":

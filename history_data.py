@@ -1,0 +1,147 @@
+"""What the history page shows, from the compilers history.py has counted."""
+
+from datetime import datetime
+from itertools import pairwise
+from statistics import geometric_mean
+
+from bench import COUNT, SIZE, Column
+from history import MEASURES, entries
+
+# Each measure's name on the page, what it is, and the units it can be in.
+NAMES = {
+    "instructions": ("Instructions run", "What the programs do when they run.", COUNT),
+    "memory": ("Memory", "The most the programs hold at once.", SIZE),
+    "binary": ("Binary size", "How large the programs are.", SIZE),
+    "compile_instructions": (
+        "Instructions to compile",
+        "What the compiler does to build them.",
+        COUNT,
+    ),
+    "compile_memory": (
+        "Memory to compile",
+        "The most the compiler holds at once.",
+        SIZE,
+    ),
+}
+
+WIDTH, HEIGHT = 1000, 100
+
+
+def comparable(before, after, example):
+    """Whether a compiler's counts of an example can be set against the last's:
+    both have them, of the same program at the same size."""
+    old, new = before["examples"].get(example), after["examples"].get(example)
+    return bool(old and new) and old["fingerprint"] == new["fingerprint"]
+
+
+def index(compilers, measure):
+    """How the counts of every example together have changed, as a multiple of
+    the first compiler's. Each step is the geometric mean of the examples that
+    both its compilers were counted on, so that an example added, rewritten or
+    taken out does not move it."""
+    found = [1.0]
+    for before, after in pairwise(compilers):
+        ratios = [
+            after["examples"][example][measure] / before["examples"][example][measure]
+            for example in after["examples"]
+            if comparable(before, after, example)
+        ]
+        found.append(found[-1] * (geometric_mean(ratios) if ratios else 1))
+    return found
+
+
+def change(ratio):
+    """A ratio as how much less or more it is."""
+    if abs(ratio - 1) < 0.0005:
+        return "no change"
+    return f"{abs(ratio - 1):.1%} {'less' if ratio < 1 else 'more'}"
+
+
+def line(compilers, values, write):
+    """A line's points, placed by date across and from zero up. A value of None
+    breaks the line."""
+    times = [datetime.fromisoformat(entry["date"]).timestamp() for entry in compilers]
+    first, span = times[0], (times[-1] - times[0]) or 1
+    most = max(value for value in values if value is not None)
+    points = [
+        {
+            "x": round(WIDTH * (time - first) / span, 1),
+            "y": round(HEIGHT * (1 - value / most), 2),
+            "value": write(value),
+            "commit": entry["commit"],
+            "date": entry["date"][:10],
+        }
+        if value is not None
+        else None
+        for time, value, entry in zip(times, values, compilers)
+    ]
+    runs, run = [], []
+    for point in [*points, None]:
+        if point:
+            run.append(point)
+        elif run:
+            runs.append(" ".join(f"{p['x']},{p['y']}" for p in run))
+            run = []
+    return {"lines": runs, "points": [point for point in points if point]}
+
+
+def example_line(compilers, example, measure, units):
+    """One example's counts, from when it last changed."""
+    start = len(compilers) - 1
+    while start > 0 and comparable(compilers[start - 1], compilers[start], example):
+        start -= 1
+    values = [None] * start + [
+        entry["examples"][example][measure] for entry in compilers[start:]
+    ]
+    column = Column(units, values)
+    ratio = values[-1] / values[start]
+    return {
+        **line(compilers, values, column.write),
+        "unit": column.unit,
+        "now": column.write(values[-1]),
+        "change": change(ratio),
+        "ratio": ratio,
+        "since": compilers[start]["date"][:10],
+    }
+
+
+def history(titles):
+    """The history page: every measure over time, for all the examples together
+    and for each. None until there are two compilers to compare."""
+    compilers = entries()
+    if len(compilers) < 2:
+        return None
+    measures = []
+    for measure in MEASURES:
+        label, meaning, units = NAMES[measure]
+        overall = index(compilers, measure)
+        examples = [
+            {"example": example, "title": title, **found}
+            for example, title in titles.items()
+            if example in compilers[-1]["examples"]
+            for found in [example_line(compilers, example, measure, units)]
+        ]
+        measures.append(
+            {
+                "id": measure.replace("_", "-"),
+                "label": label,
+                "meaning": meaning,
+                "change": change(overall[-1]),
+                "overall": line(compilers, overall, lambda value: f"{value:.3f}"),
+                # The largest changes first, whichever way they went.
+                "examples": sorted(
+                    examples, key=lambda found: -max(found["ratio"], 1 / found["ratio"])
+                ),
+            }
+        )
+    return {
+        "first": compilers[0]["date"][:10],
+        "last": compilers[-1]["date"][:10],
+        "compilers": len(compilers),
+        "measures": measures,
+        "failed": [
+            {"title": titles[example], "why": why}
+            for example, why in compilers[-1]["failed"].items()
+            if example in titles
+        ],
+    }

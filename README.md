@@ -21,6 +21,7 @@ $ just test          # build every program and check what it prints
 $ just quick         # measure at small sizes and print the report
 $ just bench         # measure at full size, and write RESULTS.md
 $ just serve         # show the site
+$ just history       # count the newest Faun, for the history
 $ just update-faun   # move to the newest Faun
 ```
 
@@ -31,6 +32,7 @@ $ just update-faun   # move to the newest Faun
 - [`examples`](examples) has a folder for each example: a README saying what it does, one program per language, and the output all must print.
 - [`examples.toml`](examples.toml) holds each example's topic and sizes, and each language's build command.
 - [`METHODOLOGY.md`](METHODOLOGY.md) has the rules for programs, what each number counts, and how `just bench` waits for a quiet machine.
+- [`history`](history) has what each Faun compiler was counted to do, which [`history.py`](history.py) records. GitHub runs it each night that Faun has changed.
 - [`site`](site) is the site, built by [Zola](https://www.getzola.org/). It keeps no copies: [`site_data.py`](site_data.py) gives it the numbers from `results`, the programs and READMEs from `examples`, and `METHODOLOGY.md`. `just serve` shows it, and GitHub Pages publishes it when any of them changes on main.
 
 ## Licenses

@@ -317,6 +317,12 @@ def fingerprint(example, language, which, cpu):
     return hashlib.sha256(json.dumps(parts).encode()).hexdigest()
 
 
+def newest_results():
+    """The results published last, or None where there are none."""
+    found = [json.loads(path.read_text()) for path in (ROOT / "results").glob("*.json")]
+    return max(found, key=lambda results: results["date"], default=None)
+
+
 class Progress:
     """The samples taken so far, kept in a file so that a run which stopped
     can be taken up again. With no file, nothing is kept."""
@@ -330,10 +336,10 @@ class Progress:
     def take_published(self):
         """Use the newest published samples too, so that a run measures only
         what changed since."""
-        for published in sorted((ROOT / "results").glob("*.json"))[-1:]:
-            for entry in json.loads(published.read_text())["programs"]:
-                kinds = {kind: entry[kind] for kind in ("compile", "run")}
-                self.samples.setdefault(entry["fingerprint"], kinds)
+        published = newest_results()
+        for entry in published["programs"] if published else []:
+            kinds = {kind: entry[kind] for kind in ("compile", "run")}
+            self.samples.setdefault(entry["fingerprint"], kinds)
 
     def of(self, key, kind):
         return self.samples.setdefault(key, {}).setdefault(kind, [])

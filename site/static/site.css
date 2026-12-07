@@ -83,6 +83,12 @@ dd { margin: 0; }
 .choices label:has(:focus-visible) { outline: 2px solid var(--caret); outline-offset: 2px; }
 .choices input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
 
+.measure { display: none; }
+body:has(#measure-instructions:checked) [data-measure="instructions"],
+body:has(#measure-memory:checked) [data-measure="memory"],
+body:has(#measure-binary:checked) [data-measure="binary"],
+body:has(#measure-compile-instructions:checked) [data-measure="compile-instructions"],
+body:has(#measure-compile-memory:checked) [data-measure="compile-memory"] { display: block; }
 .metric { display: none; }
 body:has(#metric-time:checked) [data-metric="time"],
 body:has(#metric-memory:checked) [data-metric="memory"],
@@ -120,6 +126,27 @@ body:has(#metric-instructions:checked) [data-metric="instructions"] { display: b
   background: var(--ink);
 }
 .text > .chart { margin-bottom: var(--row); }
+
+/* A count over time. Its floor is zero, and its ceiling the highest it was. */
+.line { position: relative; height: calc(var(--row) * 2); margin-right: 5px; border-bottom: 1px solid var(--rule); }
+.line svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.line polyline { fill: none; stroke: var(--featured); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.line a {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  margin: -3.5px 0 0 -3.5px;
+  border-radius: 50%;
+  background: var(--featured);
+}
+/* Easier to point at than to see. */
+.line a::after { content: ""; position: absolute; inset: -8px; }
+.line a:hover { outline: 2px solid var(--ink); }
+.overall { max-width: 110ch; }
+.overall .line { height: calc(var(--row) * 7); }
+.ends { display: flex; justify-content: space-between; }
+.measure .charts { row-gap: calc(var(--row) * 2); }
+.measure .charts p { margin-bottom: calc(var(--row) / 2); }
 
 /* The examples: a list to find one by, and all of them to scroll through. */
 .browse { display: grid; grid-template-columns: 19ch minmax(0, 1fr); gap: 5ch; }
