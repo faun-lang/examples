@@ -1,55 +1,82 @@
-# Calculator: work out a sum a line, such as `2 * (3 + 4)`.
+# Calculator: work out lines such as `let x = 2; x * (3 + 4)`.
 
-Parsed = Result((Int, List(U8)), [Malformed])
+Names = Map(Str, Int)
+
+Problem = [Malformed, UnknownName(Str)]
+
+Parsed = Result((Int, List(U8)), Problem)
+
+line : (Names, List(U8)) -> Result(Int, Problem)
+line(names, ['l', 'e', 't', ' ', *rest]) -> (
+  (name, rest) = word(rest)
+  skip(rest) is ['=', *rest] else return Err(Malformed)
+  sum(names, rest)? is (value, [';', *rest]) else return Err(Malformed)
+  line(names.insert(name, value), skip(rest))
+)
+line(names, text) -> sum(names, text)? is (
+  (value, []) then Ok(value)
+  _ then Err(Malformed)
+)
 
 # A sum of products: the value, and the text after it.
-sum : List(U8) -> Parsed
-sum(text) -> (
-  (first, rest) = product(text)?
-  more_sum(first, rest)
+sum : (Names, List(U8)) -> Parsed
+sum(names, text) -> (
+  (first, rest) = product(names, text)?
+  more_sum(names, first, rest)
 )
 
-more_sum : (Int, List(U8)) -> Parsed
-more_sum(total, ['+', *rest]) -> (
-  (next, rest) = product(rest)?
-  more_sum(total + next, rest)
+more_sum : (Names, Int, List(U8)) -> Parsed
+more_sum(names, total, ['+', *rest]) -> (
+  (next, rest) = product(names, rest)?
+  more_sum(names, total + next, rest)
 )
-more_sum(total, ['-', *rest]) -> (
-  (next, rest) = product(rest)?
-  more_sum(total - next, rest)
+more_sum(names, total, ['-', *rest]) -> (
+  (next, rest) = product(names, rest)?
+  more_sum(names, total - next, rest)
 )
-more_sum(total, rest) -> Ok((total, rest))
+more_sum(_, total, rest) -> Ok((total, rest))
 
-product : List(U8) -> Parsed
-product(text) -> (
-  (first, rest) = atom(text)?
-  more_product(first, rest)
+product : (Names, List(U8)) -> Parsed
+product(names, text) -> (
+  (first, rest) = atom(names, skip(text))?
+  more_product(names, first, skip(rest))
 )
 
-more_product : (Int, List(U8)) -> Parsed
-more_product(total, ['*', *rest]) -> (
-  (next, rest) = atom(rest)?
-  more_product(total * next, rest)
+more_product : (Names, Int, List(U8)) -> Parsed
+more_product(names, total, ['*', *rest]) -> (
+  (next, rest) = atom(names, skip(rest))?
+  more_product(names, total * next, skip(rest))
 )
-more_product(total, [' ', *rest]) -> more_product(total, rest)
-more_product(total, rest) -> Ok((total, rest))
+more_product(_, total, rest) -> Ok((total, rest))
 
-atom : List(U8) -> Parsed
-atom([' ', *rest]) -> atom(rest)
-atom(['(', *rest]) -> sum(rest)? is (
+atom : (Names, List(U8)) -> Parsed
+atom(names, ['(', *rest]) -> sum(names, rest)? is (
   (value, [')', *rest]) then Ok((value, rest))
   _ then Err(Malformed)
 )
-atom(text) -> (
+atom(_, text is [first, *_]) if first.is_digit() -> (
   digits = text.take_while(.is_digit())
-  if digits.is_empty() then Err(Malformed)
-  else Ok((digits.fold(0, |n, digit| n * 10 + Int.of_nat((digit - '0').to_nat())), text.drop(digits.len())))
+  value = digits.fold(0, |n, digit| n * 10 + Int.of_nat((digit - '0').to_nat()))
+  Ok((value, text.drop(digits.len())))
+)
+atom(names, text) -> (
+  (name, rest) = word(text)
+  if name.is_empty() then Err(Malformed) else Ok((names.get(name).err_as(UnknownName(name))?, rest))
 )
 
+word : List(U8) -> (Str, List(U8))
+word(text) -> (
+  letters = text.take_while(.is_ascii_letter())
+  (Str.from_ascii(letters).ok_or(""), text.drop(letters.len()))
+)
+
+skip : List(U8) -> List(U8)
+skip(text) -> text.drop_while(|byte| byte == ' ')
+
 calculate : Str -> Str
-calculate(line) -> sum(line.to_utf8()) is (
-  Ok((value, [])) then "${value}"
-  _ then "error"
+calculate(text) -> line(Map.empty, text.to_utf8()) is (
+  Ok(value) then "${value}"
+  Err(_) then "error"
 )
 
 main!(host) -> host.run_stdin!(|{stdin, *}| Str.from_utf8(stdin).ok_or("").lines()

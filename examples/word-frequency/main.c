@@ -38,7 +38,7 @@ int main(void) {
     int c;
     do {
         c = getchar();
-        if (c != EOF && isalpha(c)) {
+        if (c != EOF && (isalpha(c) || c >= 128)) {
             if (length + 1 == capacity) word = realloc(word, capacity *= 2);
             word[length++] = tolower(c);
         } else if (length > 0) {

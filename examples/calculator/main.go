@@ -1,4 +1,4 @@
-// Calculator: work out a sum a line, such as `2 * (3 + 4)`.
+// Calculator: work out lines such as `let x = 2; x * (3 + 4)`.
 package main
 
 import (
@@ -7,22 +7,62 @@ import (
 	"fmt"
 	"log"
 	"os"
+	"strconv"
 	"strings"
 )
 
-var errMalformed = errors.New("malformed sum")
+var (
+	errMalformed   = errors.New("malformed line")
+	errUnknownName = errors.New("unknown name")
+)
 
 type parser struct {
-	text string
+	rest  string
+	names map[string]int64
 }
 
-func (p *parser) accept(c byte) bool {
-	p.text = strings.TrimLeft(p.text, " ")
-	if p.text == "" || p.text[0] != c {
-		return false
+func (p *parser) accept(text string) bool {
+	rest, found := strings.CutPrefix(strings.TrimLeft(p.rest, " "), text)
+	if found {
+		p.rest = rest
 	}
-	p.text = p.text[1:]
-	return true
+	return found
+}
+
+func (p *parser) takeWhile(matches func(byte) bool) string {
+	p.rest = strings.TrimLeft(p.rest, " ")
+	end := 0
+	for end < len(p.rest) && matches(p.rest[end]) {
+		end++
+	}
+	taken := p.rest[:end]
+	p.rest = p.rest[end:]
+	return taken
+}
+
+func isDigit(c byte) bool  { return '0' <= c && c <= '9' }
+func isLetter(c byte) bool { return 'a' <= c && c <= 'z' || 'A' <= c && c <= 'Z' }
+
+func (p *parser) line() (int64, error) {
+	for p.accept("let ") {
+		name := p.takeWhile(isLetter)
+		if !p.accept("=") {
+			return 0, errMalformed
+		}
+		value, err := p.sum()
+		if err != nil {
+			return 0, err
+		}
+		if !p.accept(";") {
+			return 0, errMalformed
+		}
+		p.names[name] = value
+	}
+	value, err := p.sum()
+	if err == nil && p.rest != "" {
+		err = errMalformed
+	}
+	return value, err
 }
 
 func (p *parser) sum() (int64, error) {
@@ -30,10 +70,10 @@ func (p *parser) sum() (int64, error) {
 	for err == nil {
 		var next int64
 		switch {
-		case p.accept('+'):
+		case p.accept("+"):
 			next, err = p.product()
 			total += next
-		case p.accept('-'):
+		case p.accept("-"):
 			next, err = p.product()
 			total -= next
 		default:
@@ -45,7 +85,7 @@ func (p *parser) sum() (int64, error) {
 
 func (p *parser) product() (int64, error) {
 	total, err := p.atom()
-	for err == nil && p.accept('*') {
+	for err == nil && p.accept("*") {
 		var next int64
 		next, err = p.atom()
 		total *= next
@@ -54,40 +94,33 @@ func (p *parser) product() (int64, error) {
 }
 
 func (p *parser) atom() (int64, error) {
-	if p.accept('(') {
+	if p.accept("(") {
 		value, err := p.sum()
-		if err == nil && !p.accept(')') {
+		if err == nil && !p.accept(")") {
 			err = errMalformed
 		}
 		return value, err
 	}
-	var number int64
-	digits := 0
-	for digits < len(p.text) && '0' <= p.text[digits] && p.text[digits] <= '9' {
-		number = number*10 + int64(p.text[digits]-'0')
-		digits++
+	if digits := p.takeWhile(isDigit); digits != "" {
+		return strconv.ParseInt(digits, 10, 64)
 	}
-	if digits == 0 {
+	name := p.takeWhile(isLetter)
+	if name == "" {
 		return 0, errMalformed
 	}
-	p.text = p.text[digits:]
-	return number, nil
-}
-
-func calculate(line string) (int64, error) {
-	p := parser{line}
-	value, err := p.sum()
-	if err == nil && p.text != "" {
-		err = errMalformed
+	value, known := p.names[name]
+	if !known {
+		return 0, errUnknownName
 	}
-	return value, err
+	return value, nil
 }
 
 func main() {
 	output := bufio.NewWriter(os.Stdout)
 	lines := bufio.NewScanner(os.Stdin)
 	for lines.Scan() {
-		if value, err := calculate(lines.Text()); err != nil {
+		p := parser{lines.Text(), make(map[string]int64)}
+		if value, err := p.line(); err != nil {
 			fmt.Fprintln(output, "error")
 		} else {
 			fmt.Fprintln(output, value)

@@ -45,11 +45,26 @@ version = ["faun", "--version"]
 # is for trying a change to this repo, and `full` is what is published. A size
 # is the program's argument, or, with `input`, that of the file made for it to
 # read: `fasta` by tools/fasta.c and the rest by inputs.py. `file` is one of
-# the example's own files to read. One with no sizes takes no argument.
+# the example's own files to read. A program reads it on standard input, or,
+# with `by_name`, opens it itself, its name being the argument. One with no sizes takes `args`, or nothing,
+# and is measured but left out of the overall figures, since it does no work.
 
 [examples.hello]
 topic = "Start here"
 tags = ["printing"]
+
+[examples.greeting]
+topic = "Start here"
+tags = ["arguments", "defaults", "strings"]
+args = ["Ada"]
+
+[examples.split-bill]
+topic = "Start here"
+tags = ["integers", "division", "money", "rounding", "pattern matching"]
+input = "bills"
+check = 300
+quick = 200_000
+full = 5_000_000
 
 [examples.shapes]
 topic = "Start here"
@@ -69,11 +84,36 @@ full = 3_000_000
 
 [examples.error-handling]
 topic = "Ideas"
-tags = ["errors", "results", "exceptions", "tagged unions", "open unions"]
+tags = ["errors", "results", "files", "exceptions", "tagged unions", "open unions"]
 input = "orders"
+by_name = true
 check = 300
 quick = 200_000
 full = 5_000_000
+
+[examples.shopping-cart]
+topic = "Ideas"
+tags = ["immutability", "copying", "aliasing", "undo", "records", "methods"]
+input = "changes"
+check = 300
+quick = 200_000
+full = 5_000_000
+
+[examples.support-ticket]
+topic = "Ideas"
+tags = ["state machine", "tagged unions", "enums", "invariants", "pattern matching", "methods"]
+input = "tickets"
+check = 300
+quick = 200_000
+full = 3_000_000
+
+[examples.group-by]
+topic = "Ideas"
+tags = ["generics", "polymorphism", "higher-order functions", "hash map", "dictionary", "records"]
+input = "purchases"
+check = 300
+quick = 10_000
+full = 60_000
 
 [examples.dynamic-dispatch]
 topic = "Ideas"
@@ -120,11 +160,27 @@ check = 7
 quick = 9
 full = 11
 
+[examples.shortest-path]
+topic = "Data structures"
+tags = ["maze", "graph", "breadth-first search", "grid"]
+input = "maze"
+check = 20
+quick = 400
+full = 5000
+
 [examples.run-length]
 topic = "Text and parsing"
 tags = ["strings", "compression", "recursion"]
 input = "runs"
 check = 30
+quick = 50_000
+full = 2_000_000
+
+[examples.edit-distance]
+topic = "Text and parsing"
+tags = ["levenshtein", "dynamic programming", "spelling", "strings"]
+input = "pairs"
+check = 300
 quick = 50_000
 full = 2_000_000
 
@@ -159,6 +215,21 @@ file = "program.lisp"
 check = 100
 quick = 500
 full = 4000
+
+[examples.primes]
+topic = "Numbers and simulation"
+tags = ["sieve", "eratosthenes", "arrays", "lists"]
+check = 1000
+quick = 1_000_000
+full = 100_000_000
+
+[examples.sudoku]
+topic = "Numbers and simulation"
+tags = ["backtracking", "search", "puzzle", "recursion"]
+input = "puzzles"
+check = 10
+quick = 200
+full = 10_000
 
 [examples.n-body]
 topic = "Numbers and simulation"

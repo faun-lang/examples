@@ -10,10 +10,18 @@ import (
 	"os"
 	"slices"
 	"strings"
+	"unicode/utf8"
 )
 
-func notLetter(r rune) bool {
-	return (r < 'a' || r > 'z') && (r < 'A' || r > 'Z')
+func notInWord(r rune) bool {
+	return r < utf8.RuneSelf && (r < 'a' || r > 'z') && (r < 'A' || r > 'Z')
+}
+
+func lower(r rune) rune {
+	if 'A' <= r && r <= 'Z' {
+		return r + 'a' - 'A'
+	}
+	return r
 }
 
 func main() {
@@ -23,8 +31,8 @@ func main() {
 	}
 
 	counts := make(map[string]uint32)
-	for word := range bytes.FieldsFuncSeq(text, notLetter) {
-		counts[strings.ToLower(string(word))]++
+	for word := range bytes.FieldsFuncSeq(text, notInWord) {
+		counts[strings.Map(lower, string(word))]++
 	}
 
 	type entry struct {

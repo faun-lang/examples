@@ -9,7 +9,7 @@ fn main() -> io::Result<()> {
     io::stdin().read_to_string(&mut text)?;
 
     let mut counts: HashMap<String, u32> = HashMap::new();
-    for word in text.split(|c: char| !c.is_ascii_alphabetic()) {
+    for word in text.split(|c: char| c.is_ascii() && !c.is_ascii_alphabetic()) {
         if !word.is_empty() {
             *counts.entry(word.to_ascii_lowercase()).or_insert(0) += 1;
         }

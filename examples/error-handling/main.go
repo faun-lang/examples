@@ -64,9 +64,9 @@ func price(order string) (uint64, error) {
 	return quantity * each, nil
 }
 
-func main() {
+func report(file *os.File) error {
 	output := bufio.NewWriter(os.Stdout)
-	orders := bufio.NewScanner(os.Stdin)
+	orders := bufio.NewScanner(file)
 	var total uint64
 	for at := 1; orders.Scan(); at++ {
 		price, err := price(orders.Text())
@@ -77,10 +77,24 @@ func main() {
 		total += price
 	}
 	if err := orders.Err(); err != nil {
-		log.Fatal(err)
+		return err
 	}
 	fmt.Fprintf(output, "total %d\n", total)
-	if err := output.Flush(); err != nil {
-		log.Fatal(err)
+	return output.Flush()
+}
+
+func main() {
+	path := ""
+	if len(os.Args) > 1 {
+		path = os.Args[1]
+	}
+	file, err := os.Open(path)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "can't open %s\n", path)
+		os.Exit(1)
+	}
+	defer file.Close()
+	if err := report(file); err != nil {
+		log.Fatalf("can't read %s", path)
 	}
 }

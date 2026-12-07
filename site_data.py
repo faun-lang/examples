@@ -33,9 +33,12 @@ COSTS = {
     "source": "gzipped source",
 }
 
-# The example that does nothing. It says nothing of how a language runs a
-# program, so the overview leaves it out.
-EMPTY = "hello"
+
+def does_work(example):
+    """Whether an example has a size to work at. One without says nothing of how
+    a language runs a program, so the overview leaves it out."""
+    return "full" in CONFIG["examples"][example]
+
 
 # What the site can show: its name, what it means, the units it can be in, and
 # where an entry keeps it.
@@ -197,7 +200,7 @@ def overview(metric, entries, topics, languages):
     for topic, examples in topics.items():
         rows_shown, tables = [], []
         for example in examples:
-            found = example != EMPTY and chart(metric, entries[example])
+            found = does_work(example) and chart(metric, entries[example])
             if not found:
                 continue
             least = min(found["medians"].values())

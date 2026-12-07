@@ -1,7 +1,9 @@
 // Errors that add up: price orders, and explain each that can't be.
 
 use std::fmt::{self, Display, Formatter};
-use std::io::{self, BufWriter, Write};
+use std::fs::File;
+use std::io::{self, BufRead, BufReader, BufWriter, Write};
+use std::process::ExitCode;
 
 enum OrderError {
     Malformed,
@@ -49,10 +51,10 @@ fn price(order: &str) -> Result<u64, OrderError> {
     Ok(quantity * each)
 }
 
-fn main() -> io::Result<()> {
+fn report(orders: File) -> io::Result<()> {
     let mut output = BufWriter::new(io::stdout().lock());
     let mut total = 0;
-    for (at, order) in io::stdin().lines().enumerate() {
+    for (at, order) in BufReader::new(orders).lines().enumerate() {
         match price(&order?) {
             Ok(price) => total += price,
             Err(error) => writeln!(output, "order {}: {error}", at + 1)?,
@@ -60,4 +62,17 @@ fn main() -> io::Result<()> {
     }
     writeln!(output, "total {total}")?;
     output.flush()
+}
+
+fn main() -> ExitCode {
+    let path = std::env::args().nth(1).unwrap_or_default();
+    let Ok(orders) = File::open(&path) else {
+        eprintln!("can't open {path}");
+        return ExitCode::FAILURE;
+    };
+    if report(orders).is_err() {
+        eprintln!("can't read {path}");
+        return ExitCode::FAILURE;
+    }
+    ExitCode::SUCCESS
 }

@@ -1,5 +1,7 @@
 # Errors that add up: price orders, and explain each that can't be.
 
+import std.host {Host, Mode.*}
+
 in_stock : Str -> Result(Nat, [UnknownItem(Str)])
 in_stock("apple") -> Ok(50)
 in_stock("banana") -> Ok(80)
@@ -35,4 +37,19 @@ report(orders) -> (
   problems.append("total ${prices.map(.ok_or(0)).sum()}")
 )
 
-main!(host) -> host.run_stdin!(|{stdin, *}| report(Str.from_utf8(stdin).ok_or("").lines()).join("\n"))
+main!(host) -> (
+  path = host.args.get(1).ok_or("")
+  host.files.open!(path, Read) is Ok(file) else return fail!(host, "can't open ${path}")
+  reading = file.lines!()
+  # The file is closed whether or not it could be read.
+  file.close!()
+  reading is Ok(orders) else return fail!(host, "can't read ${path}")
+  host.print_lines!(report(orders))
+  host.exit!(0)
+)
+
+fail! : (Host, Str) -> []
+fail!(host, message) -> (
+  host.stderr.write_all!("${message}\n".to_utf8())
+  host.exit!(1)
+)

@@ -10,7 +10,9 @@ def words(size, output):
     in a language, with capitals and punctuation."""
     chance = random.Random(1)
     vocabulary = [
-        "".join(chance.choices(string.ascii_lowercase, k=chance.randint(2, 11)))
+        "".join(
+            chance.choices(string.ascii_lowercase + "éèüñøç", k=chance.randint(2, 11))
+        )
         for _ in range(50_000)
     ]
     for _ in range(0, size, 10):
@@ -79,13 +81,14 @@ def runs(size, output):
 
 
 def sums(size, output):
-    """`size` sums to work out, one in a hundred of them malformed."""
+    """`size` lines to work out, most with a name or two given a value first,
+    and one in a hundred of them wrong."""
     chance = random.Random(7)
 
-    def written(depth):
+    def written(depth, names):
         if depth == 0 or chance.random() < 0.2:
-            return str(chance.randint(0, 99))
-        left, right = written(depth - 1), written(depth - 1)
+            return chance.choice([str(chance.randint(0, 99)), *names])
+        left, right = written(depth - 1, names), written(depth - 1, names)
         operator = chance.choice("+-*")
         # Products are kept to small numbers, so that none overflows.
         if operator == "*":
@@ -93,9 +96,13 @@ def sums(size, output):
         return chance.choice(["{} {} {}", "({} {} {})"]).format(left, operator, right)
 
     for _ in range(size):
-        line = written(4)
+        names = chance.choice([[], ["x"], ["x", "total"]])
+        lets = [
+            f"let {name} = {written(1, names[:at])}; " for at, name in enumerate(names)
+        ]
+        line = "".join(lets) + written(4, names)
         if chance.random() < 0.01:
-            line += chance.choice([" +", ")", " 7", " * * 2"])
+            line += chance.choice([" +", ")", " 7", " * * 2", " + unknown", "; 1"])
         output.write((line + "\n").encode())
 
 
@@ -119,6 +126,105 @@ def orders(size, output):
         output.write((order + "\n").encode())
 
 
+def changes(size, output):
+    """`size` changes to a shopping cart, as many going back as saving."""
+    chance = random.Random(9)
+    names = "apple bread butter carrot cheese coffee egg flour honey milk onion pasta rice salt tea".split()
+    for _ in range(size):
+        name, quantity = chance.choice(names), chance.randint(1, 9)
+        lines = [f"add {name} {quantity}", f"remove {name}", "save", "undo"]
+        output.write((chance.choices(lines, [65, 15, 10, 10])[0] + "\n").encode())
+
+
+def tickets(size, output):
+    """`size` things done to support tickets, a quarter as many."""
+    chance = random.Random(10)
+    people = ["ada", "alan", "barbara", "edsger", "grace", "katherine"]
+    for _ in range(size):
+        ticket = f"T{chance.randrange(size // 4)}"
+        assign = f"assign {ticket} {chance.choice(people)}"
+        line = assign if chance.random() < 0.6 else f"close {ticket}"
+        output.write((line + "\n").encode())
+
+
+def purchases(size, output):
+    """`size` purchases, each a customer, an item and a price in cents."""
+    chance = random.Random(11)
+
+    def names(count, shortest, longest):
+        letters = string.ascii_lowercase
+        lengths = [chance.randint(shortest, longest) for _ in range(count)]
+        return ["".join(chance.choices(letters, k=length)) for length in lengths]
+
+    customers, items = names(2000, 5, 9), names(500, 3, 14)
+    for _ in range(size):
+        customer, item = chance.choice(customers), chance.choice(items)
+        output.write(f"{customer} {item} {chance.randint(99, 9999)}\n".encode())
+
+
+def bills(size, output):
+    """`size` bills in cents and how many people share each."""
+    chance = random.Random(12)
+    for _ in range(size):
+        output.write(f"{chance.randint(1, 50_000)} {chance.randint(0, 12)}\n".encode())
+
+
+def puzzles(size, output):
+    """`size` Sudoku puzzles, all the same one rearranged: its digits renamed,
+    and rows and columns moved within their bands."""
+    chance = random.Random(13)
+    puzzle = (
+        "003020600900305001001806400008102900700000008"
+        "006708200002609500800203009005010300"
+    )
+
+    def moved():
+        bands = chance.sample(range(3), 3)
+        return [
+            3 * band + line for band in bands for line in chance.sample(range(3), 3)
+        ]
+
+    for _ in range(size):
+        renamed = str.maketrans("123456789", "".join(chance.sample("123456789", 9)))
+        rows, columns = moved(), moved()
+        cells = (puzzle[9 * row + column] for row in rows for column in columns)
+        output.write(("".join(cells).translate(renamed) + "\n").encode())
+
+
+def pairs(size, output):
+    """`size` pairs of words, the second the first misspelt."""
+    chance = random.Random(14)
+    letters = string.ascii_lowercase
+    for _ in range(size):
+        word = chance.choices(letters, k=chance.randint(4, 24))
+        other = list(word)
+        for _ in range(chance.randint(0, 5)):
+            at = chance.randrange(len(other))
+            added = chance.choice(
+                ["", chance.choice(letters), chance.choice(letters) * 2]
+            )
+            other[at : at + 1] = added or other[at + 1 : at + 2]
+            other = other or ["a"]
+        output.write(f"{''.join(word)} {''.join(other)}\n".encode())
+
+
+def maze(size, output):
+    """A maze `size` places wide and tall, its edges all wall."""
+    chance = random.Random(15)
+    edge = b"#" * size + b"\n"
+    output.write(edge)
+    for row in range(1, size - 1):
+        places = chance.choices("#.", [30, 70], k=size - 2)
+        # The two ends are clear, with room enough not to be walled in.
+        room = min(10, size // 5)
+        if row <= room:
+            places[:room] = "." * room
+        if row >= size - 1 - room:
+            places[-room:] = "." * room
+        output.write(f"#{''.join(places)}#\n".encode())
+    output.write(edge)
+
+
 GENERATORS = {
     "words": words,
     "access": access,
@@ -127,4 +233,11 @@ GENERATORS = {
     "runs": runs,
     "sums": sums,
     "orders": orders,
+    "changes": changes,
+    "tickets": tickets,
+    "purchases": purchases,
+    "bills": bills,
+    "puzzles": puzzles,
+    "pairs": pairs,
+    "maze": maze,
 }

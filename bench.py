@@ -124,12 +124,13 @@ def invocation(example, language, which):
     spec = CONFIG["examples"][example]
     command = [str(program(example, language))]
     if which not in spec:
-        return command, None
+        return [*command, *spec.get("args", [])], None
     size = str(spec[which])
     if "file" in spec:
         return [*command, size], EXAMPLES / example / spec["file"]
     if "input" in spec:
-        return command, made_input(spec["input"], int(size))
+        path = made_input(spec["input"], int(size))
+        return ([*command, path.name], None) if spec.get("by_name") else (command, path)
     return [*command, size], None
 
 
@@ -153,7 +154,7 @@ def printed(example, language, which):
     command, stdin = invocation(example, language, which)
     with open(stdin or os.devnull, "rb") as source:
         done = subprocess.run(
-            command, stdin=source, capture_output=True, timeout=TIMEOUT
+            command, cwd=BUILD, stdin=source, capture_output=True, timeout=TIMEOUT
         )
     if done.returncode:
         raise SystemExit(
@@ -170,7 +171,21 @@ def check(example, languages):
         build(example, language, "check")
         if printed(example, language, "check") != expected:
             raise SystemExit(f"{example} in {language} printed the wrong answer")
+        if CONFIG["examples"][example].get("by_name"):
+            check_missing_file(example, language)
         print(f"ok  {example:14} {LANGUAGES[language]['name']}", file=sys.stderr)
+
+
+def check_missing_file(example, language):
+    """A program that opens a file says so where there is none, and fails."""
+    command = [program(example, language), "missing.txt"]
+    done = subprocess.run(command, cwd=BUILD, capture_output=True, text=True)
+    if (done.returncode, done.stdout, done.stderr) != (
+        1,
+        "",
+        "can't open missing.txt\n",
+    ):
+        raise SystemExit(f"{example} in {language} mishandled a missing file: {done}")
 
 
 def stripped(source, comment):
@@ -295,7 +310,7 @@ def fingerprint(example, language, which, cpu):
         spec["build"],
         # A path in the Nix store names the exact compiler.
         os.path.realpath(shutil.which(spec["build"][0]) or ""),
-        CONFIG["examples"][example].get(which),
+        CONFIG["examples"][example].get(which, CONFIG["examples"][example].get("args")),
         [(file.name, file.read_text()) for file in files],
         made_by,
     ]
@@ -382,7 +397,9 @@ def run(args, examples, languages, progress):
             progress.add(
                 keys[language],
                 "run",
-                guard.sample(lambda: measured(command, stdin=stdin), args.cpu),
+                guard.sample(
+                    lambda: measured(command, cwd=BUILD, stdin=stdin), args.cpu
+                ),
             )
         os.sched_setaffinity(0, everywhere)
         for language in languages:

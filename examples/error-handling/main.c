@@ -1,6 +1,7 @@
 // Errors that add up: price orders, and explain each that can't be.
 #include <ctype.h>
 #include <inttypes.h>
+#include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -60,11 +61,17 @@ static void explain(Error error) {
     }
 }
 
-int main(void) {
+int main(int argc, char **argv) {
+    const char *path = argc > 1 ? argv[1] : "";
+    FILE *file = fopen(path, "r");
+    if (!file) {
+        fprintf(stderr, "can't open %s\n", path);
+        return 1;
+    }
     uint64_t total = 0, priced;
     char *order = NULL;
     size_t capacity = 0;
-    for (size_t at = 1; getline(&order, &capacity, stdin) != -1; at++) {
+    for (size_t at = 1; getline(&order, &capacity, file) != -1; at++) {
         Error error = price(order, &priced);
         if (error.kind) {
             printf("order %zu: ", at);
@@ -74,6 +81,12 @@ int main(void) {
         }
     }
     free(order);
+    bool failed = ferror(file);
+    fclose(file);
+    if (failed) {
+        fprintf(stderr, "can't read %s\n", path);
+        return 1;
+    }
     printf("total %" PRIu64 "\n", total);
     return 0;
 }

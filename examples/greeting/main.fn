@@ -1,0 +1,5 @@
+main!(host) -> (
+  name = host.args.get(1).ok_or("stranger")
+  host.println!("Hello, ${name}!")
+  host.exit!(0)
+)

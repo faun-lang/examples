@@ -1,63 +1,112 @@
-// Calculator: work out a sum a line, such as `2 * (3 + 4)`.
+// Calculator: work out lines such as `let x = 2; x * (3 + 4)`.
 
+use std::collections::HashMap;
 use std::io::{self, BufWriter, Write};
-use std::iter::Peekable;
-use std::str::Bytes;
 
-struct Parser<'a>(Peekable<Bytes<'a>>);
+enum Problem {
+    Malformed,
+    UnknownName,
+}
 
-impl Parser<'_> {
-    fn accept(&mut self, byte: u8) -> bool {
-        while self.0.next_if_eq(&b' ').is_some() {}
-        self.0.next_if_eq(&byte).is_some()
+use Problem::{Malformed, UnknownName};
+
+struct Parser<'a> {
+    rest: &'a str,
+    names: HashMap<&'a str, i64>,
+}
+
+impl<'a> Parser<'a> {
+    fn accept(&mut self, text: &str) -> bool {
+        self.rest = self.rest.trim_start_matches(' ');
+        match self.rest.strip_prefix(text) {
+            Some(rest) => {
+                self.rest = rest;
+                true
+            }
+            None => false,
+        }
     }
 
-    fn sum(&mut self) -> Option<i64> {
+    fn expect(&mut self, text: &str) -> Result<(), Problem> {
+        if self.accept(text) {
+            Ok(())
+        } else {
+            Err(Malformed)
+        }
+    }
+
+    fn take_while(&mut self, matches: impl Fn(char) -> bool) -> &'a str {
+        let end = self.rest.find(|c| !matches(c)).unwrap_or(self.rest.len());
+        let (taken, rest) = self.rest.split_at(end);
+        self.rest = rest;
+        taken
+    }
+
+    fn line(&mut self) -> Result<i64, Problem> {
+        while self.accept("let ") {
+            let name = self.take_while(|c| c.is_ascii_alphabetic());
+            self.expect("=")?;
+            let value = self.sum()?;
+            self.expect(";")?;
+            self.names.insert(name, value);
+        }
+        let value = self.sum()?;
+        if self.rest.is_empty() {
+            Ok(value)
+        } else {
+            Err(Malformed)
+        }
+    }
+
+    fn sum(&mut self) -> Result<i64, Problem> {
         let mut total = self.product()?;
         loop {
-            if self.accept(b'+') {
+            if self.accept("+") {
                 total += self.product()?;
-            } else if self.accept(b'-') {
+            } else if self.accept("-") {
                 total -= self.product()?;
             } else {
-                return Some(total);
+                return Ok(total);
             }
         }
     }
 
-    fn product(&mut self) -> Option<i64> {
+    fn product(&mut self) -> Result<i64, Problem> {
         let mut total = self.atom()?;
-        while self.accept(b'*') {
+        while self.accept("*") {
             total *= self.atom()?;
         }
-        Some(total)
+        Ok(total)
     }
 
-    fn atom(&mut self) -> Option<i64> {
-        if self.accept(b'(') {
+    fn atom(&mut self) -> Result<i64, Problem> {
+        if self.accept("(") {
             let value = self.sum()?;
-            return self.accept(b')').then_some(value);
+            self.expect(")")?;
+            return Ok(value);
         }
-        let mut number = None;
-        while let Some(digit) = self.0.next_if(u8::is_ascii_digit) {
-            number = Some(number.unwrap_or(0) * 10 + i64::from(digit - b'0'));
+        let digits = self.take_while(|c| c.is_ascii_digit());
+        if !digits.is_empty() {
+            return digits.parse().map_err(|_| Malformed);
         }
-        number
+        match self.take_while(|c| c.is_ascii_alphabetic()) {
+            "" => Err(Malformed),
+            name => self.names.get(name).copied().ok_or(UnknownName),
+        }
     }
-}
-
-fn calculate(line: &str) -> Option<i64> {
-    let mut parser = Parser(line.bytes().peekable());
-    let value = parser.sum()?;
-    parser.0.next().is_none().then_some(value)
 }
 
 fn main() -> io::Result<()> {
     let mut output = BufWriter::new(io::stdout().lock());
     for line in io::stdin().lines() {
-        match calculate(&line?) {
-            Some(value) => writeln!(output, "{value}")?,
-            None => writeln!(output, "error")?,
+        let line = line?;
+        let mut parser = Parser {
+            rest: &line,
+            names: HashMap::new(),
+        };
+        match parser.line() {
+            Ok(value) => writeln!(output, "{value}")?,
+            Err(Malformed | UnknownName) => writeln!(output, "error")?,
         }
     }
     output.flush()

@@ -1,5 +1,5 @@
 # Errors that add up
 
-Prices orders such as `apple 3 250`, and says what is wrong with each one it can't. Every step can fail in its own way: in Faun each names its own errors, and `?` gathers them into one set that the compiler checks is handled.
+Prices a file of orders such as `apple 3 250`, and says what is wrong with each one it can't. A file that isn't there is a different matter, and stops the program. Every step can fail in its own way: in Faun each names its own errors, and `?` gathers them into one set that the compiler checks is handled.
 
 The size is the number of orders. One in twenty is wrong. Rust declares the set of errors by hand, Go tells errors apart when the program runs, and C returns a code and leaves the details in a struct. Faun reads every order before pricing any, and the others take them a line at a time, which shows in the memory.

@@ -1,5 +1,5 @@
 # Calculator
 
-Works out a sum on each line, such as `2 * (3 + 4)`, with the usual order of operations. It is a whole parser in miniature: each rule of the arithmetic is a function that returns a value and the text after it.
+Works out a line such as `let x = 2; x * (3 + 4)`, with names for values and the usual order of operations. It is a whole parser in miniature: each rule of the arithmetic is a function that returns a value and the text after it.
 
-The size is the number of sums. One in a hundred is malformed, and prints `error`.
+The size is the number of lines. One in a hundred is malformed or uses a name that was never given, and prints `error`.
