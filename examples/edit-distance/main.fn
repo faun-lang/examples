@@ -26,5 +26,8 @@ answer(line) -> line.split(" ") is (
   _ then "not two words"
 )
 
-main!(host) -> host.run_stdin!(|{stdin, *}| Str.from_utf8(stdin).ok_or("").lines()
-  .map(answer).join("\n"))
+main!(host) -> (
+  host.stdin.lines!() is Ok(lines) else return host.exit!(1)
+  host.print_lines!(lines.map(answer))
+  host.exit!(0)
+)

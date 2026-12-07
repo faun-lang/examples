@@ -162,13 +162,6 @@ def purchases(size, output):
         output.write(f"{customer} {item} {chance.randint(99, 9999)}\n".encode())
 
 
-def bills(size, output):
-    """`size` bills in cents and how many people share each."""
-    chance = random.Random(12)
-    for _ in range(size):
-        output.write(f"{chance.randint(1, 50_000)} {chance.randint(0, 12)}\n".encode())
-
-
 def puzzles(size, output):
     """`size` Sudoku puzzles, all the same one rearranged: its digits renamed,
     and rows and columns moved within their bands."""
@@ -236,7 +229,6 @@ GENERATORS = {
     "changes": changes,
     "tickets": tickets,
     "purchases": purchases,
-    "bills": bills,
     "puzzles": puzzles,
     "pairs": pairs,
     "maze": maze,

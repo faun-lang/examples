@@ -27,14 +27,11 @@ add(summary, line) -> parse(line) is (
   Err(_) then {unreadable: summary.unreadable + 1, *summary}
 )
 
-report : List(Str) -> List(Str)
-report(lines) -> (
+main!(host) -> (
+  host.stdin.lines!() is Ok(lines) else return host.exit!(1)
   {pages, errors, unreadable} = lines.fold({pages: Map.empty, errors: 0, unreadable: 0}, add)
   busiest = pages.to_list().sort_on(|(path, page)| (-Int.of_nat(page.bytes), path)).take(10)
-  [
-    "${pages.len()} pages, ${errors} errors, ${unreadable} unreadable lines",
-    *busiest.map(|(path, page)| "${page.bytes}\t${page.requests}\t${path}")
-  ]
+  host.println!("${pages.len()} pages, ${errors} errors, ${unreadable} unreadable lines")
+  host.print_lines!(busiest.map(|(path, page)| "${page.bytes}\t${page.requests}\t${path}"))
+  host.exit!(0)
 )
-
-main!(host) -> host.run_stdin!(|{stdin, *}| report(Str.from_utf8(stdin).ok_or("").lines()).join("\n"))

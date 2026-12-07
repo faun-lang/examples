@@ -62,4 +62,8 @@ counted(lines) -> (
   shares(codes, 1).append("").concat(shares(codes, 2)).append("").concat(given.map(|run| occurrences(codes, run)))
 )
 
-main!(host) -> host.run_stdin!(|{stdin, *}| counted(Str.from_utf8(stdin).ok_or("").lines()).join("\n"))
+main!(host) -> (
+  host.stdin.lines!() is Ok(lines) else return host.exit!(1)
+  host.print_lines!(counted(lines))
+  host.exit!(0)
+)

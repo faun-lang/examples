@@ -29,11 +29,11 @@ record(desk, id, Ok(ticket)) -> {tickets: desk.tickets.insert(id, ticket), *desk
 record(desk, _, Err(AlreadyClosed)) -> {already_closed: desk.already_closed + 1, *desk}
 record(desk, _, Err(NotAssigned)) -> {not_assigned: desk.not_assigned + 1, *desk}
 
-report : List(Str) -> Str
-report(events) -> (
+main!(host) -> (
+  host.stdin.lines!() is Ok(events) else return host.exit!(1)
   desk = events.fold({tickets: Map.empty, already_closed: 0, not_assigned: 0}, handle)
   closed = desk.tickets.values().count(|ticket| ticket is Closed(_))
-  "${desk.tickets.len() - closed} assigned, ${closed} closed\nturned down: ${desk.already_closed} already closed, ${desk.not_assigned} not assigned"
+  host.println!("${desk.tickets.len() - closed} assigned, ${closed} closed")
+  host.println!("turned down: ${desk.already_closed} already closed, ${desk.not_assigned} not assigned")
+  host.exit!(0)
 )
-
-main!(host) -> host.run_stdin!(|{stdin, *}| report(Str.from_utf8(stdin).ok_or("").lines()))

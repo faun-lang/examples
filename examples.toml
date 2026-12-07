@@ -54,13 +54,12 @@ topic = "Start here"
 tags = ["hello world", "arguments", "defaults", "strings", "printing"]
 args = ["Ada"]
 
-[examples.split-bill]
+[examples.fizzbuzz]
 topic = "Start here"
-tags = ["integers", "division", "money", "rounding", "pattern matching"]
-input = "bills"
-check = 300
+tags = ["conditionals", "pattern matching", "tuples", "loops", "remainder"]
+check = 100
 quick = 200_000
-full = 5_000_000
+full = 10_000_000
 
 [examples.shapes]
 topic = "Start here"
