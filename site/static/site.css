@@ -16,8 +16,7 @@
 body {
   max-width: 164ch;
   margin: 0 auto;
-  /* Room for the headings' hanging marks, which are twice the size too. */
-  padding: var(--row) 7ch calc(var(--row) * 3);
+  padding: var(--row) 4ch calc(var(--row) * 3);
 }
 
 .masthead {
@@ -42,17 +41,6 @@ main :is(h1, h2) {
   line-height: calc(var(--row) * 2);
 }
 main h2 { margin-top: calc(var(--row) * 2); }
-/* The Markdown's own marks, hung in the margin, as the weblog hangs them. */
-main :is(h1, h2)::before {
-  position: absolute;
-  margin-left: -3ch;
-  width: 2ch;
-  color: var(--ink-muted);
-  font-weight: var(--weight-regular);
-  text-align: right;
-}
-main h1::before { content: "#" / ""; }
-main h2::before { content: "##" / ""; }
 main h3 { font-weight: var(--weight-strong); }
 .text { max-width: 68ch; }
 .muted, footer { color: var(--ink-muted); }
@@ -125,7 +113,7 @@ body:has(#metric-instructions:checked) [data-metric="instructions"] { display: b
 .text > .chart { margin-bottom: var(--row); }
 
 /* The examples: a list to find one by, and all of them to scroll through. */
-.browse { display: grid; grid-template-columns: 19ch minmax(0, 1fr); gap: 9ch; }
+.browse { display: grid; grid-template-columns: 19ch minmax(0, 1fr); gap: 5ch; }
 .index {
   position: sticky;
   top: 0;
@@ -210,7 +198,6 @@ footer { margin-top: calc(var(--row) * 2); }
   /* The longest heading fits a phone at half again the text. */
   main :is(h1, h2) { font-size: calc(var(--text) * 1.5); }
   body { padding-inline: 2ch; }
-  main :is(h1, h2)::before { position: static; display: inline-block; width: auto; margin: 0 1ch 0 0; }
   .sources { grid-template-columns: minmax(0, 1fr); gap: var(--row) 0; }
   .times .wide { display: none; }
   .times { font-size: 14px; }
