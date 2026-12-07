@@ -43,7 +43,7 @@
     <section class="topic" id="{{ topic.id }}" aria-label="{{ topic.name }}">
       {% for slug in topic.examples %}
       {% set example = data.examples[slug] %}
-      <article class="example{% if example.short %} short{% endif %}" id="{{ slug }}" data-search="{{ example.search }}">
+      <article class="example" id="{{ slug }}" data-search="{{ example.search }}">
         <h2><a href="#{{ slug }}">{{ example.title }}</a></h2>
         <div class="text">{{ example.lead | markdown | safe }}</div>
         <div class="sources">
@@ -64,7 +64,6 @@
           {%- endif %}
           {%- endfor %}
         </div>
-        <label class="more"><input type="checkbox"><span>show all of it</span><span>show less</span></label>
         {% for table in example.costs %}
         <div class="scroll" data-language="{{ table.language }}">
           <table class="costs">

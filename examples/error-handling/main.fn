@@ -1,0 +1,45 @@
+# Errors that add up: price orders, and explain each that can't be.
+
+import std.host {Host}
+
+in_stock : Str -> Result(Nat, [UnknownItem(Str)])
+in_stock("apple") -> Ok(50)
+in_stock("banana") -> Ok(80)
+in_stock("cherry") -> Ok(100)
+in_stock(item) -> Err(UnknownItem(item))
+
+number : Str -> Result(Nat, [NotANumber(Str)])
+number(text) -> Nat.from_str(text).err_as(NotANumber(text))
+
+# Its errors are whatever its steps' are, and its own two.
+price : Str -> Result(Nat, _)
+price(order) -> (
+  order.split(" ") is [item, quantity, each] else return Err(Malformed)
+  stock = in_stock(item)?
+  quantity = number(quantity)?
+  each = number(each)?
+  if quantity > stock then Err(OutOfStock(item)) else Ok(quantity * each)
+)
+
+explain : [Malformed, NotANumber(Str), OutOfStock(Str), UnknownItem(Str)] -> Str
+explain(Malformed) -> "not an order"
+explain(NotANumber(text)) -> "${text} is not a number"
+explain(OutOfStock(item)) -> "not enough of ${item}"
+explain(UnknownItem(item)) -> "no such item as ${item}"
+
+report : List(Str) -> List(Str)
+report(orders) -> (
+  prices = orders.map(price)
+  problems = prices.enumerate().flat_map(|(at, priced)| priced is (
+    Ok(_) then []
+    Err(error) then ["order ${at + 1}: ${explain(error)}"]
+  ))
+  problems.append("total ${prices.map(.ok_or(0)).sum()}")
+)
+
+main! : Host -> []
+main!(host) -> (
+  host.stdin.lines!() is Ok(orders) else return host.exit!(1)
+  host.print_lines!(report(orders))
+  host.exit!(0)
+)

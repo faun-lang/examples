@@ -67,6 +67,6 @@ counted(lines) -> (
 main! : Host -> []
 main!(host) -> (
   read = host.stdin.lines!()
-  printed = host.print_lines!(counted(read.ok_or([])))
+  host.print_lines!(counted(read.ok_or([])))
   host.exit!(0)
 )

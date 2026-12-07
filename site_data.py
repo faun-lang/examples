@@ -351,10 +351,6 @@ def data(results):
                     for metric in METRICS
                     if (found := chart(metric, entries[example]))
                 ],
-                # Every program is shown whole, so there is no more to show.
-                "short": all(
-                    source(example, language)["lines"] <= 30 for language in languages
-                ),
                 "costs": comparisons(entries[example]),
                 "sources": [source(example, language) for language in languages],
             }

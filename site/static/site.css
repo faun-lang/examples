@@ -169,25 +169,16 @@ section.topic { scroll-margin-top: calc(var(--row) * 2); }
 .sources p { margin: 0; }
 .sources strong { margin-right: 1ch; color: var(--ink); }
 .sources pre {
-  /* Thirty lines, then the rest on request: a box that scrolls would catch
-     the wheel of someone going down the page. */
+  /* Thirty lines, and the rest by scrolling. */
   max-height: calc(14px * 1.6 * 30 + var(--row));
   margin: 0;
   padding: calc(var(--row) / 2) 2ch;
-  overflow: auto hidden;
+  overflow: auto;
   overflow-wrap: normal;
   background: var(--paper-inset);
   font-size: 14px;
   tab-size: 4;
 }
-.example:has(.more :checked) pre { max-height: none; }
-.more { width: fit-content; margin: 0; color: var(--ink-muted); font-weight: var(--weight-regular); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
-.more:hover { color: var(--ink); }
-.more input { position: absolute; opacity: 0; }
-.more:has(:focus-visible) { outline: 2px solid var(--caret); }
-.more input:checked + span, .more input:not(:checked) ~ span:last-child { display: none; }
-/* Nothing to show where both programs are short. */
-.example.short .more { display: none; }
 
 [data-language] { display: none; }
 body:has(#vs-c:checked) [data-language="c"],

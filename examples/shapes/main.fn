@@ -29,6 +29,6 @@ main!(host) -> (
   input = host.stdin.lines!()
   input is Ok(lines) else return host.exit!(1)
   (total, bad) = measure(lines)
-  printed = host.print_lines!(["total area ${total}", "bad lines ${bad}"])
+  host.print_lines!(["total area ${total}", "bad lines ${bad}"])
   host.exit!(0)
 )

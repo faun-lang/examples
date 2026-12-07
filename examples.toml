@@ -67,6 +67,29 @@ check = 300
 quick = 200_000
 full = 3_000_000
 
+[examples.error-handling]
+topic = "Ideas"
+tags = ["errors", "results", "exceptions", "tagged unions", "open unions"]
+input = "orders"
+check = 300
+quick = 200_000
+full = 5_000_000
+
+[examples.dynamic-dispatch]
+topic = "Ideas"
+tags = ["interfaces", "traits", "polymorphism", "virtual methods", "function pointers", "tagged unions"]
+file = "stages.txt"
+check = 1000
+quick = 2_000_000
+full = 200_000_000
+
+[examples.expression-problem]
+topic = "Ideas"
+tags = ["interfaces", "tagged unions", "pattern matching", "recursive types", "visitor pattern", "polymorphism"]
+check = 8
+quick = 17
+full = 22
+
 [examples.binary-search-tree]
 topic = "Data structures"
 tags = ["trees", "recursion", "recursive types", "generics"]

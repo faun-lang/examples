@@ -80,8 +80,6 @@ class Site(unittest.TestCase):
         }
         shown = site_data.data(results)["examples"]
         self.assertEqual(len(shown["shapes"]["sources"]), len(LANGUAGES))
-        self.assertFalse(shown["shapes"]["short"])
-        self.assertTrue(shown["hello"]["short"])
 
 
 if __name__ == "__main__":

@@ -102,6 +102,26 @@ def sums(size, output):
         output.write((line + "\n").encode())
 
 
+def orders(size, output):
+    """`size` orders of an item, a quantity and a price, one in twenty wrong."""
+    chance = random.Random(8)
+    for _ in range(size):
+        item = chance.choice(["apple", "banana", "cherry"])
+        quantity, price = chance.randint(1, 50), chance.randint(10, 999)
+        order = f"{item} {quantity} {price}"
+        if chance.random() < 0.05:
+            order = chance.choice(
+                [
+                    f"durian {quantity} {price}",
+                    f"{item} some {price}",
+                    f"{item} {quantity} 3.50",
+                    f"{item} {quantity + 100} {price}",
+                    f"{item} {quantity}",
+                ]
+            )
+        output.write((order + "\n").encode())
+
+
 GENERATORS = {
     "words": words,
     "users": users,
@@ -110,4 +130,5 @@ GENERATORS = {
     "shapes": shapes,
     "runs": runs,
     "sums": sums,
+    "orders": orders,
 }

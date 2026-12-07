@@ -8,7 +8,7 @@ Whether a change to the compiler made its programs better is a different questio
 
 ## Adding an example
 
-1. Make a folder in [`examples`](examples) with a `README.md`, whose first paragraph is shown above the code, and a `main.c`, `main.rs`, `main.go` and `main.fn`. [`METHODOLOGY.md`](METHODOLOGY.md#rules-for-programs) has the rules they follow. The shorter the better: thirty lines are shown before a reader has to ask for more.
+1. Make a folder in [`examples`](examples) with a `README.md`, whose first paragraph is shown above the code, and a `main.c`, `main.rs`, `main.go` and `main.fn`. [`METHODOLOGY.md`](METHODOLOGY.md#rules-for-programs) has the rules they follow. The shorter the better: thirty lines are shown before a reader has to scroll for more.
 2. Add it to [`examples.toml`](examples.toml) with its topic, the words someone might look for it by, and its sizes. If it reads a file, [`inputs.py`](inputs.py) makes it.
 3. Put what it should print at its `check` size in `expected.out`, and run `just test --only NAME`.
 4. Run `just bench`, which measures only what is new or changed.

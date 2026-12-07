@@ -24,6 +24,6 @@ main!(host) -> (
   input is Ok(lines) else return host.exit!(1)
   lines.try_map(Nat.from_str) is Ok(numbers) else return host.exit!(1)
   tree = numbers.fold(Empty, insert)
-  printed = host.print_lines!(["size ${size(tree)}", "height ${height(tree)}"])
+  host.print_lines!(["size ${size(tree)}", "height ${height(tree)}"])
   host.exit!(0)
 )
