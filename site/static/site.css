@@ -151,22 +151,14 @@ body:has(#metric-instructions:checked) [data-metric="instructions"] { display: b
 #find:focus { border-color: var(--caret); box-shadow: 0 1px var(--caret); }
 #find::placeholder { color: var(--ink-muted); opacity: 1; }
 
-/* The choice of language stays in view, since it changes every example. */
-.against {
-  position: sticky;
-  top: 0;
-  z-index: 1;
-  padding-block: calc(var(--row) / 2);
-  background: var(--paper);
-}
-.example { scroll-margin-top: calc(var(--row) * 2); padding-top: 1px; }
+.example { padding-top: 1px; }
 .example h2 { margin-top: var(--row); }
 .example + .example h2, .topic + .topic h2 { margin-top: calc(var(--row) * 3); }
 .example h2 a { color: inherit; text-decoration: none; }
-section.topic { scroll-margin-top: calc(var(--row) * 2); }
 
 .sources { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 3ch; }
 .sources p { margin: 0; }
+.sources .choices { flex-wrap: nowrap; column-gap: 2ch; white-space: nowrap; }
 .sources strong { margin-right: 1ch; color: var(--ink); }
 .sources pre {
   /* Thirty lines, and the rest by scrolling. */
@@ -181,9 +173,9 @@ section.topic { scroll-margin-top: calc(var(--row) * 2); }
 }
 
 [data-language] { display: none; }
-body:has(#vs-c:checked) [data-language="c"],
-body:has(#vs-rust:checked) [data-language="rust"],
-body:has(#vs-go:checked) [data-language="go"] { display: block; }
+.example:has(.vs-c:checked) [data-language="c"],
+.example:has(.vs-rust:checked) [data-language="rust"],
+.example:has(.vs-go:checked) [data-language="go"] { display: block; }
 
 .unmeasured { margin-top: var(--row); }
 .scroll { margin-block: var(--row); overflow-x: auto; }
@@ -191,6 +183,7 @@ body:has(#vs-go:checked) [data-language="go"] { display: block; }
 :is(.costs, .times) :is(th, td) { padding: 0; font-weight: var(--weight-regular); text-align: right; white-space: nowrap; }
 :is(.costs, .times) thead th { color: var(--ink-muted); }
 :is(.costs, .times) tbody th { text-align: left; }
+.costs .faun th { color: light-dark(#1f6fbd, #6bb4ff); }
 .costs :is(th, td) + :is(th, td) { padding-left: 3ch; }
 
 /* The benchmarks: a line an example. */

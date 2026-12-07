@@ -254,31 +254,40 @@ def source(example, language):
     }
 
 
-def comparisons(entries):
-    """What the featured language's program takes beside each other's, the
-    better of the two marked."""
-    ours = entries.get(FEATURED)
-    if not ours:
-        return []
-    tables = []
-    for language, entry in entries.items():
-        if language == FEATURED:
-            continue
-        columns = []
-        for name, label, meaning, written, where in METRICS:
-            mine, theirs = samples_of(ours, where), samples_of(entry, where)
-            if name in COSTS and mine and theirs:
-                a, b = statistics.median(mine), statistics.median(theirs)
-                columns.append(
+def costs(entries, languages):
+    """What each language's program takes: a row a language, the best of each
+    column marked."""
+    columns = []
+    for name, label, meaning, written, where in METRICS:
+        medians = {
+            language: statistics.median(found)
+            for language, entry in entries.items()
+            if name in COSTS and (found := samples_of(entry, where))
+        }
+        if medians:
+            columns.append((label, meaning, written, medians))
+    if not columns:
+        return None
+    return {
+        "columns": [
+            {"label": label, "meaning": meaning} for label, meaning, _, _ in columns
+        ],
+        "rows": [
+            {
+                "language": language,
+                "name": LANGUAGES[language]["name"],
+                "cells": [
                     {
-                        "label": label,
-                        "meaning": meaning,
-                        "values": [written(a), written(b)],
-                        "better": [a < b, b < a],
+                        "value": written(medians.get(language)),
+                        "best": medians.get(language) == min(medians.values()),
                     }
-                )
-        tables.append({"language": language, "columns": columns})
-    return tables
+                    for _, _, written, medians in columns
+                ],
+            }
+            # The language the page is about comes first.
+            for language in sorted(languages, key=lambda language: language != FEATURED)
+        ],
+    }
 
 
 def cache(written):
@@ -351,7 +360,7 @@ def data(results):
                     for metric in METRICS
                     if (found := chart(metric, entries[example]))
                 ],
-                "costs": comparisons(entries[example]),
+                "costs": costs(entries[example], languages),
                 "sources": [source(example, language) for language in languages],
             }
             for topic, examples in topics.items()

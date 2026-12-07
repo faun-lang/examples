@@ -21,21 +21,11 @@
     <div class="text">
       <h1>Faun by example</h1>
       <p>
-        Small programs in Faun, each beside the same program in another language, with
-        what both take to run and to build.
+        Small programs in Faun, each beside the same program in Go, Rust or C, with what
+        they take to run and to build.
       </p>
       {{ macros::preview(shown=data.preview) }}
     </div>
-
-    <fieldset class="choices against">
-      <legend>Compare with</legend>
-      <span class="muted">Faun vs.</span>
-      {% for language in data.languages | reverse -%}
-      {% if language.id != "faun" -%}
-      <label><input type="radio" name="vs" id="vs-{{ language.id }}" value="{{ language.id }}"{% if language.id == "rust" %} checked{% endif %}>{{ language.name }}</label>
-      {% endif -%}
-      {% endfor %}
-    </fieldset>
 
     <p id="none" hidden>No example matches that.</p>
 
@@ -55,37 +45,48 @@
           </div>
           {%- endif %}
           {%- endfor %}
-          {% for source in example.sources -%}
-          {% if source.language != "faun" -%}
-          <div data-language="{{ source.language }}">
-            <p class="muted"><strong>{{ source.name }}</strong> <a href="{{ source.url }}">{{ source.lines }} lines</a></p>
-            {{ macros::source(source=source) }}
+          <div>
+            <fieldset class="choices">
+              <legend>Compare {{ example.title }} with</legend>
+              <span class="muted">vs.</span>
+              {% for source in example.sources | reverse -%}
+              {% if source.language != "faun" -%}
+              <label><input type="radio" name="vs-{{ slug }}" class="vs-{{ source.language }}"{% if source.language == "rust" %} checked{% endif %}>{{ source.name }}</label>
+              {% endif -%}
+              {% endfor %}
+              {% for source in example.sources -%}
+              {% if source.language != "faun" -%}
+              <a class="muted" data-language="{{ source.language }}" href="{{ source.url }}">{{ source.lines }} lines</a>
+              {% endif -%}
+              {% endfor %}
+            </fieldset>
+            {% for source in example.sources -%}
+            {% if source.language != "faun" -%}
+            <div data-language="{{ source.language }}">{{ macros::source(source=source) }}</div>
+            {%- endif %}
+            {%- endfor %}
           </div>
-          {%- endif %}
-          {%- endfor %}
         </div>
-        {% for table in example.costs %}
-        <div class="scroll" data-language="{{ table.language }}">
+        {% if example.costs -%}
+        <div class="scroll">
           <table class="costs">
             <thead>
               <tr>
                 <td></td>
-                {% for column in table.columns %}<th scope="col" title="{{ column.meaning }}">{{ column.label | lower }}</th>{% endfor %}
+                {% for column in example.costs.columns %}<th scope="col" title="{{ column.meaning }}">{{ column.label | lower }}</th>{% endfor %}
               </tr>
             </thead>
             <tbody>
-              {% for side in [0, 1] -%}
-              <tr>
-                <th scope="row">{% if side == 0 %}Faun{% else %}{% for language in data.languages %}{% if language.id == table.language %}{{ language.name }}{% endif %}{% endfor %}{% endif %}</th>
-                {% for column in table.columns %}<td>{% if column.better[side] %}<strong>{{ column.values[side] }}</strong>{% else %}{{ column.values[side] }}{% endif %}</td>{% endfor %}
+              {% for row in example.costs.rows -%}
+              <tr class="{{ row.language }}">
+                <th scope="row">{{ row.name }}</th>
+                {% for cell in row.cells %}<td>{% if cell.best %}<strong>{{ cell.value }}</strong>{% else %}{{ cell.value }}{% endif %}</td>{% endfor %}
               </tr>
               {% endfor %}
             </tbody>
           </table>
         </div>
-        {% endfor %}
-        {% if example.costs -%}
-        <p class="muted"><a href="{{ get_url(path='@/' ~ slug ~ '.md') }}">All four languages, charted</a></p>
+        <p class="muted">The best of each is bold. <a href="{{ get_url(path='@/' ~ slug ~ '.md') }}">See it charted</a></p>
         {%- else -%}
         <p class="muted unmeasured">Not measured yet.</p>
         {%- endif %}

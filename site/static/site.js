@@ -1,5 +1,5 @@
-// Finding an example, and remembering the language chosen. The page reads the
-// same without this: the list and every example are there already.
+// Finding an example. The page reads the same without this: the list and every
+// example are there already.
 
 const find = document.getElementById("find");
 const none = document.getElementById("none");
@@ -34,16 +34,3 @@ document.addEventListener("keydown", (event) => {
   event.preventDefault();
   find.focus();
 });
-
-const choices = [...document.querySelectorAll("[name=vs]")];
-try {
-  const chosen = choices.find((choice) => choice.value === localStorage.getItem("vs"));
-  if (chosen) chosen.checked = true;
-} catch {}
-for (const choice of choices) {
-  choice.addEventListener("change", () => {
-    try {
-      localStorage.setItem("vs", choice.value);
-    } catch {}
-  });
-}
