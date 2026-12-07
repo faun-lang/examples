@@ -1,8 +1,6 @@
 # JSON: parse an array of users, keep the active ones, give each the total of
 # its scores, and print them.
 
-import std.host {Host}
-
 Json : [
   Null,
   Bool(Bool),
@@ -157,7 +155,6 @@ totalled : Json -> Json
 totalled(user is Object(members)) -> Object(members.append(("total", Int(total(user)))))
 totalled(user) -> user
 
-main! : Host -> []
 main!(host) -> (
   input = host.stdin.read_to_end!()
   input is Ok(text) else return host.exit!(1)

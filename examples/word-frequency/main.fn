@@ -1,7 +1,5 @@
 # Word frequency: count the words of a text, and print the most frequent.
 
-import std.host {Host}
-
 # Every word of `text` counted: a run of ASCII letters, in lower case.
 counted : (List(U8), Map(Str, Nat)) -> Map(Str, Nat)
 counted([], counts) -> counts
@@ -19,10 +17,4 @@ report(counts) -> (
   ["${entries.len()} words", *entries.take(20).map(|(word, n)| "${n}\t${word}")]
 )
 
-main! : Host -> []
-main!(host) -> (
-  input = host.stdin.read_to_end!()
-  input is Ok(text) else return host.exit!(1)
-  printed = host.print_lines!(report(counted(text, Map.empty)))
-  host.exit!(if printed.is_ok() then 0 else 1)
-)
+main!(host) -> host.run_stdin!(|{stdin, *}| report(counted(stdin, Map.empty)).join("\n"))

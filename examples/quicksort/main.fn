@@ -1,7 +1,5 @@
 # Quicksort: sort numbers, and print the smallest, the middle and the largest.
 
-import std.host {Host}
-
 sort : List(a) -> List(a) where Ordered(a)
 sort([]) -> []
 sort([pivot, *rest]) -> (
@@ -9,7 +7,6 @@ sort([pivot, *rest]) -> (
   sort(smaller).concat([pivot, *sort(larger)])
 )
 
-main! : Host -> []
 main!(host) -> (
   input = host.stdin.lines!()
   input is Ok(lines) else return host.exit!(1)

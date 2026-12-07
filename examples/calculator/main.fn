@@ -1,7 +1,5 @@
 # Calculator: work out a sum a line, such as `2 * (3 + 4)`.
 
-import std.host {Host}
-
 Parsed = Result((Int, List(U8)), [Malformed])
 
 # A sum of products: the value, and the text after it.
@@ -54,10 +52,5 @@ calculate(line) -> sum(line.to_utf8()) is (
   _ then "error"
 )
 
-main! : Host -> []
-main!(host) -> (
-  input = host.stdin.lines!()
-  input is Ok(lines) else return host.exit!(1)
-  printed = host.print_lines!(lines.map(calculate))
-  host.exit!(if printed.is_ok() then 0 else 1)
-)
+main!(host) -> host.run_stdin!(|{stdin, *}| Str.from_utf8(stdin).ok_or("").lines()
+  .map(calculate).join("\n"))

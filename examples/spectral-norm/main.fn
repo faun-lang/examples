@@ -13,8 +13,6 @@
 # The first argument is `n`. The line printed is the norm to nine decimal
 # places, the game's own output.
 
-import std.host {Host}
-
 # The matrix's entry at row `i` and column `j`, counting from zero.
 entry : (U64, U64) -> F64
 entry(i, j) -> (
@@ -58,8 +56,4 @@ app(input) -> (
 )
 
 # The game's output, or an empty line where the argument is no size.
-main! : Host -> []
-main!(host) -> (
-  host.print_lines!([app({args: host.args}).ok_or("")])
-  host.exit!(0)
-)
+main!(host) -> host.run!(|{args, *}| app({args}).ok_or(""))

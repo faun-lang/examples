@@ -1,7 +1,5 @@
 # Dynamic dispatch: send numbers through stages known only at run time.
 
-import std.host {Host}
-
 Stage : [Add(U64), Multiply(U64), Xor(U64), Remainder(U64)]
 
 parse : Str -> Result(Stage, [Malformed, TooBig])
@@ -24,7 +22,6 @@ total : (List(Stage), U64, U64) -> U64
 total(_, 0, sum) -> sum
 total(stages, count, sum) -> total(stages, count - 1, sum + stages.fold(count - 1, apply))
 
-main! : Host -> []
 main!(host) -> (
   U64.from_str(host.args.get(1).ok_or("")) is Ok(count) else return host.exit!(2)
   host.stdin.lines!() is Ok(lines) else return host.exit!(1)

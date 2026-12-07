@@ -1,7 +1,5 @@
 # Shapes: add up the areas of the shapes described, a line each.
 
-import std.host {Host}
-
 Shape : [Square(Nat), Rectangle(Nat, Nat), Triangle(Nat, Nat)]
 
 parse : Str -> Result(Shape, [Malformed])
@@ -24,11 +22,10 @@ measure(lines) -> lines.fold((0, 0), |(total, bad), line| parse(line) is (
   Err(_) then (total, bad + 1)
 ))
 
-main! : Host -> []
-main!(host) -> (
-  input = host.stdin.lines!()
-  input is Ok(lines) else return host.exit!(1)
+report : List(Str) -> Str
+report(lines) -> (
   (total, bad) = measure(lines)
-  host.print_lines!(["total area ${total}", "bad lines ${bad}"])
-  host.exit!(0)
+  "total area ${total}\nbad lines ${bad}"
 )
+
+main!(host) -> host.run_stdin!(|{stdin, *}| report(Str.from_utf8(stdin).ok_or("").lines()))

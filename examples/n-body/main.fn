@@ -11,8 +11,6 @@
 # system's energy before and after stepping, to nine decimal places; the game
 # accepts a result within 1.0e-8 of its reference.
 
-import std.host {Host}
-
 Vec3 : {x: F64, y: F64, z: F64}.(
   of : (F64, F64, F64) -> Vec3
   of(x, y, z) -> Vec3({x, y, z})
@@ -135,8 +133,4 @@ app(input) -> (
 )
 
 # The game's output, or an empty line where the argument is no size.
-main! : Host -> []
-main!(host) -> (
-  host.print_lines!([app({args: host.args}).ok_or("")])
-  host.exit!(0)
-)
+main!(host) -> host.run!(|{args, *}| app({args}).ok_or(""))

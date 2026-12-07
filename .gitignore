@@ -10,3 +10,6 @@ build/
 # Made by site_data.py from the files that hold it.
 site/content/
 site/data.json
+
+# What `zola serve` builds.
+site/public/

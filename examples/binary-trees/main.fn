@@ -9,8 +9,6 @@
 # The first argument is the deepest tree's depth. What is printed is the
 # game's own output.
 
-import std.host {Host}
-
 # A leaf is a node with nothing under it, so it is a cell as any other is.
 Tree : [Empty, Node(Tree, Tree)]
 
@@ -47,7 +45,6 @@ lines(n) -> (
   [stretched, *rounds(least, most)].append("long lived tree of depth ${most}\t check: ${checked(long_lived)}")
 )
 
-main! : Host -> []
 main!(host) -> (
   n = host.args.get(1).ok_or("10")
   depth = Nat.from_str(n).ok_or(10)

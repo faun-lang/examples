@@ -1,7 +1,5 @@
 # The expression problem: three kinds of expression, three operations on them.
 
-import std.host {Host}
-
 Expr : [Number(U64), Add(Expr, Expr), Multiply(Expr, Expr)]
 
 count : Expr -> Nat
@@ -41,7 +39,6 @@ build(depth, seed) -> (
 next : U64 -> U64
 next(seed) -> seed * 6364136223846793005 + 1442695040888963407
 
-main! : Host -> []
 main!(host) -> (
   Nat.from_str(host.args.get(1).ok_or("")) is Ok(depth) else return host.exit!(2)
   expr = build(depth, 1)

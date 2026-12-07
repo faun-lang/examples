@@ -10,8 +10,6 @@
 #
 # The first argument is `n`. What is printed is the game's own output.
 
-import std.host {Host}
-
 # How many flips put `0` first, `done` already made.
 flips : (List(Nat), Nat) -> Nat
 flips([0, *_], done) -> done
@@ -55,7 +53,6 @@ walk(perm, count, r, seen, checksum, most) -> (
 fannkuch : Nat -> (Int, Nat)
 fannkuch(n) -> walk(List.range(n), List.repeat(0, n), n, 0, 0, 0)
 
-main! : Host -> []
 main!(host) -> (
   n = Nat.from_str(host.args.get(1).ok_or("7")).ok_or(7)
   (checksum, most) = fannkuch(n)

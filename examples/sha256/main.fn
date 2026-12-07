@@ -123,5 +123,4 @@ hash!(host, state, pending, length) -> (
   )
 )
 
-main! : Host -> []
 main!(host) -> hash!(host, initial, [], 0)

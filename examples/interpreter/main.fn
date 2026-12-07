@@ -1,7 +1,5 @@
 # Interpreter: parse a small Lisp into trees, and walk them to run it.
 
-import std.host {Host}
-
 Expr : [
   Number(U64),
   Argument(Nat),
@@ -87,7 +85,6 @@ operated(Multiply, a, b) -> a * b
 operated(Remainder, a, b) -> a % b
 operated(Less, a, b) -> if a < b then 1 else 0
 
-main! : Host -> []
 main!(host) -> (
   n = host.args.get(1).err_as(Malformed).and_then(|n| U64.from_str(n).err_as(Malformed))
   n is Ok(n) else return host.exit!(2)
