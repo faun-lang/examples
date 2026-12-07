@@ -95,7 +95,7 @@ body:has(#metric-instructions:checked) [data-metric="instructions"] { display: b
 .chart th { width: 6ch; font-weight: var(--weight-regular); text-align: left; }
 .chart .faun :is(th, span) { font-weight: var(--weight-strong); }
 /* What is kept clear on the right is room for the longest bar's value. */
-.plot { position: relative; height: var(--row); margin-right: 14ch; }
+.plot { position: relative; height: var(--row); margin-right: 17ch; }
 .plot i { position: absolute; }
 .plot span { position: absolute; padding-left: 1ch; white-space: nowrap; }
 .plot small { font-weight: var(--weight-regular); }
