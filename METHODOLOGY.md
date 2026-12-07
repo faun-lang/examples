@@ -12,8 +12,8 @@ binary-trees, n-body, k-nucleotide, fannkuch-redux and spectral-norm are from th
 - The same algorithm and the same work, as far as a language's own way of working allows: in quicksort Faun builds new lists, where the others sort in place. In binary-trees every node is a heap allocation, the leaves among them; in k-nucleotide each length of run is counted in a pass of its own, into a hash map keyed by the bases packed into a 64-bit word.
 - One thread. Go's garbage collector may start others, which share the one CPU.
 - No intrinsics, no `unsafe`, no hints to the compiler.
-- The standard library only, except where a language has nothing for the job. C has no hash map, so its k-nucleotide and word-frequency use klib's `khash.h`. Its k-nucleotide also brings its own cheap hash function, where Rust, Go and Faun use their default.
-- What an example is about is written out, even where a standard library has it: SHA-256, whose Go version is hand-written assembly, and JSON.
+- The standard library only, except where a language has nothing for the job. C has no hash map, so its k-nucleotide, word-frequency and access-log use klib's `khash.h`. Its k-nucleotide also brings its own cheap hash function, where Rust, Go and Faun use their default.
+- An example is something people write themselves. Where a library is what anyone would use, as for JSON, there is no example of writing it by hand. The exceptions are there to show an idea or to measure something, and their algorithm is written out even where a standard library has it: quicksort, the binary search tree and SHA-256.
 
 ## What is measured
 

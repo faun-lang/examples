@@ -1,7 +1,6 @@
 """The inputs programs read, made the same every time from a seed. Each
 function writes one at a size to a file."""
 
-import json
 import random
 import string
 
@@ -24,26 +23,32 @@ def words(size, output):
         output.write((" ".join(line) + ".\n").encode())
 
 
-def users(size, output):
-    """A JSON array of `size` users, spaced as a person would space it."""
+def access(size, output):
+    """`size` lines of a web server's log, one in a hundred of them damaged."""
     chance = random.Random(2)
-    output.write(b"[\n")
+    sections = [
+        "news",
+        "about",
+        "blog",
+        "docs",
+        "products",
+        "search",
+        "static",
+        "users",
+    ]
+    paths = [f"/{chance.choice(sections)}/{number}" for number in range(5000)]
     for number in range(size):
-        name = "".join(chance.choices(string.ascii_lowercase, k=8)).capitalize()
-        user = {
-            "id": number,
-            "name": name,
-            "email": f"{name.lower()}@example.com",
-            "active": chance.random() < 0.5,
-            "manager": None if number == 0 else chance.randrange(number),
-            "bio": f'Says "hi",\nthen\tleaves by C:\\{name}',
-            "scores": [chance.randint(-1000, 1000) for _ in range(8)],
-            "address": {"street": f"{number} Main St", "city": "Toronto"},
-            "tags": chance.sample(["admin", "beta", "staff", "trial", "vip"], 2),
-        }
-        end = ",\n" if number + 1 < size else "\n"
-        output.write(("  " + json.dumps(user) + end).encode())
-    output.write(b"]\n")
+        address = f"203.0.113.{chance.randrange(256)}"
+        time = f"{number // 3600 % 24:02}:{number // 60 % 60:02}:{number % 60:02}"
+        # Raising a uniform number to a power crowds the choices at the front.
+        path = paths[int(len(paths) * chance.random() ** 3)]
+        status = chance.choices([200, 304, 404, 500], [90, 6, 3, 1])[0]
+        sent = "-" if status == 304 else chance.randint(200, 50_000)
+        line = f'{address} - - [06/Dec/2026:{time} +0000] "GET {path} HTTP/1.1" {status} {sent}'
+        if chance.random() < 0.01:
+            damaged = [line.replace('"', "", 1), line.rpartition(" ")[0], address]
+            line = chance.choice([*damaged, line.replace("GET ", "", 1)])
+        output.write((line + "\n").encode())
 
 
 def noise(size, output):
@@ -124,7 +129,7 @@ def orders(size, output):
 
 GENERATORS = {
     "words": words,
-    "users": users,
+    "access": access,
     "noise": noise,
     "numbers": numbers,
     "shapes": shapes,

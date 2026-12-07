@@ -468,6 +468,9 @@ def table(header, rows):
 def report(results):
     by_example = {}
     for entry in results["programs"]:
+        # Results can be older than the last example taken out.
+        if entry["example"] not in CONFIG["examples"]:
+            continue
         by_example.setdefault(entry["example"], {})[entry["language"]] = entry
     machine = results["machine"]
     out = [

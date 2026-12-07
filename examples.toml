@@ -144,13 +144,13 @@ check = 300
 quick = 200_000
 full = 5_000_000
 
-[examples.json]
+[examples.access-log]
 topic = "Text and parsing"
-tags = ["parser", "printer", "strings", "recursive types", "error handling"]
-input = "users"
-check = 50
-quick = 20_000
-full = 500_000
+tags = ["parser", "logs", "strings", "records", "hash map", "dictionary", "sorting", "error handling"]
+input = "access"
+check = 300
+quick = 100_000
+full = 3_000_000
 
 [examples.interpreter]
 topic = "Text and parsing"

@@ -1,0 +1,1 @@
+../k-nucleotide/khash.h
