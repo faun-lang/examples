@@ -11,6 +11,7 @@ README.md says what is measured and how."""
 import argparse
 import datetime
 import fcntl
+import functools
 import gzip
 import hashlib
 import inspect
@@ -57,14 +58,26 @@ def build_tool(name):
     return output
 
 
+IN_A_CGROUP = ["systemd-run", "--user", "--scope", "-q", "--"]
+
+
+@functools.cache
+def can_make_cgroups():
+    """Whether systemd runs a command in a cgroup of its own here. It can be
+    installed and yet have no session to ask, as on a CI machine."""
+    if not shutil.which(IN_A_CGROUP[0]):
+        return False
+    return subprocess.run([*IN_A_CGROUP, "true"], capture_output=True).returncode == 0
+
+
 def measured(command, cwd=None, stdin=None, alone=False):
     """What `command` took, as tools/measure.c says. `alone` runs it in a
     cgroup of its own, so `cgroup_bytes` is its whole process tree's peak."""
     with tempfile.TemporaryDirectory() as directory:
         result = Path(directory) / "result.json"
         wrapped = [build_tool("measure"), result, *command]
-        if alone and shutil.which("systemd-run"):
-            wrapped = ["systemd-run", "--user", "--scope", "-q", "--", *wrapped]
+        if alone and can_make_cgroups():
+            wrapped = [*IN_A_CGROUP, *wrapped]
         else:
             alone = False
         with open(stdin or os.devnull, "rb") as source:

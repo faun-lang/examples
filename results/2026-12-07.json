@@ -1,0 +1,5546 @@
+{
+  "date": "2026-12-06T23:50:58+00:00",
+  "machine": {
+    "cpu": "AMD Ryzen 9 9950X 16-Core Processor",
+    "cores": 16,
+    "threads": 32,
+    "l2": "1024K",
+    "l3": "32768K",
+    "memory_gib": 60,
+    "system": "NixOS 26.05 (Yarara)",
+    "kernel": "6.12.118",
+    "governor": "powersave",
+    "boost": true
+  },
+  "versions": {
+    "c": "gcc (GCC) 15.3.0",
+    "rust": "rustc 1.95.0 (59807616e 2026-04-14) (built from a source tarball)",
+    "go": "go version go1.26.10 linux/amd64",
+    "faun": "faun 0.1.0 (a8d519b)"
+  },
+  "sizes": "full",
+  "cpu": 15,
+  "guarded": true,
+  "programs": [
+    {
+      "example": "hello",
+      "language": "c",
+      "fingerprint": "5f84a25511b6f95c74f5d990c313c61bebb3ce01ec52b5f5417969912b73b0b9",
+      "size": null,
+      "source_bytes": 90,
+      "binary_bytes": 14440,
+      "compile": [
+        {
+          "wall_ns": 35301918,
+          "cpu_ns": 41160000,
+          "instructions": 236346946,
+          "rss_bytes": 4489216,
+          "cgroup_bytes": 10833920,
+          "others": 0.34
+        },
+        {
+          "wall_ns": 33768704,
+          "cpu_ns": 39923000,
+          "instructions": 236347017,
+          "rss_bytes": 4489216,
+          "cgroup_bytes": 10604544,
+          "others": 0.34
+        },
+        {
+          "wall_ns": 28739651,
+          "cpu_ns": 33640000,
+          "instructions": 236347130,
+          "rss_bytes": 4489216,
+          "cgroup_bytes": 10592256,
+          "others": 0.53
+        },
+        {
+          "wall_ns": 26508898,
+          "cpu_ns": 31305000,
+          "instructions": 236347085,
+          "rss_bytes": 4489216,
+          "cgroup_bytes": 10088448,
+          "others": 0.32
+        },
+        {
+          "wall_ns": 27569897,
+          "cpu_ns": 32244000,
+          "instructions": 236347077,
+          "rss_bytes": 4489216,
+          "cgroup_bytes": 10866688,
+          "others": 0.38
+        }
+      ],
+      "run": [
+        {
+          "wall_ns": 304487,
+          "cpu_ns": 410000,
+          "instructions": 198230,
+          "rss_bytes": 2088960,
+          "cgroup_bytes": null,
+          "others": 0.26
+        },
+        {
+          "wall_ns": 288246,
+          "cpu_ns": 342000,
+          "instructions": 198230,
+          "rss_bytes": 2088960,
+          "cgroup_bytes": null,
+          "others": 0.3
+        },
+        {
+          "wall_ns": 286843,
+          "cpu_ns": 346000,
+          "instructions": 198230,
+          "rss_bytes": 2088960,
+          "cgroup_bytes": null,
+          "others": 0.82
+        },
+        {
+          "wall_ns": 337328,
+          "cpu_ns": 413000,
+          "instructions": 198230,
+          "rss_bytes": 2088960,
+          "cgroup_bytes": null,
+          "others": 0.42
+        },
+        {
+          "wall_ns": 275683,
+          "cpu_ns": 332000,
+          "instructions": 198230,
+          "rss_bytes": 2088960,
+          "cgroup_bytes": null,
+          "others": 0.74
+        }
+      ]
+    },
+    {
+      "example": "hello",
+      "language": "rust",
+      "fingerprint": "8bb60c7275163c754e3755e29e88814fe067a16674916a24a0bdf0d0ea098d54",
+      "size": null,
+      "source_bytes": 60,
+      "binary_bytes": 394040,
+      "compile": [
+        {
+          "wall_ns": 89546516,
+          "cpu_ns": 92422000,
+          "instructions": 319821267,
+          "rss_bytes": 143515648,
+          "cgroup_bytes": 36945920,
+          "others": 0.38
+        },
+        {
+          "wall_ns": 89026842,
+          "cpu_ns": 91288000,
+          "instructions": 319822356,
+          "rss_bytes": 143515648,
+          "cgroup_bytes": 37142528,
+          "others": 0.34
+        },
+        {
+          "wall_ns": 75417341,
+          "cpu_ns": 77502000,
+          "instructions": 319816551,
+          "rss_bytes": 143548416,
+          "cgroup_bytes": 37511168,
+          "others": 0.66
+        },
+        {
+          "wall_ns": 91227150,
+          "cpu_ns": 93488000,
+          "instructions": 319811431,
+          "rss_bytes": 144338944,
+          "cgroup_bytes": 38203392,
+          "others": 0.75
+        },
+        {
+          "wall_ns": 90023831,
+          "cpu_ns": 92366000,
+          "instructions": 319822028,
+          "rss_bytes": 143548416,
+          "cgroup_bytes": 36999168,
+          "others": 0.58
+        }
+      ],
+      "run": [
+        {
+          "wall_ns": 454721,
+          "cpu_ns": 545000,
+          "instructions": 359350,
+          "rss_bytes": 2211840,
+          "cgroup_bytes": null,
+          "others": 0.68
+        },
+        {
+          "wall_ns": 372996,
+          "cpu_ns": 434000,
+          "instructions": 359327,
+          "rss_bytes": 2211840,
+          "cgroup_bytes": null,
+          "others": 0.32
+        },
+        {
+          "wall_ns": 535434,
+          "cpu_ns": 682000,
+          "instructions": 359327,
+          "rss_bytes": 2211840,
+          "cgroup_bytes": null,
+          "others": 0.4
+        },
+        {
+          "wall_ns": 355864,
+          "cpu_ns": 414000,
+          "instructions": 359327,
+          "rss_bytes": 2211840,
+          "cgroup_bytes": null,
+          "others": 0.62
+        },
+        {
+          "wall_ns": 358489,
+          "cpu_ns": 431000,
+          "instructions": 359327,
+          "rss_bytes": 2211840,
+          "cgroup_bytes": null,
+          "others": 1.02
+        }
+      ]
+    },
+    {
+      "example": "hello",
+      "language": "go",
+      "fingerprint": "21cf325695be1dc4548ee3e5b62e2337c2d64d636107118e90bba6a7a6326fd3",
+      "size": null,
+      "source_bytes": 85,
+      "binary_bytes": 1601698,
+      "compile": [
+        {
+          "wall_ns": 68477810,
+          "cpu_ns": 126912000,
+          "instructions": 576905846,
+          "rss_bytes": 22540288,
+          "cgroup_bytes": 37765120,
+          "others": 0.33
+        },
+        {
+          "wall_ns": 66333440,
+          "cpu_ns": 122027000,
+          "instructions": 566435429,
+          "rss_bytes": 23465984,
+          "cgroup_bytes": 39989248,
+          "others": 0.86
+        },
+        {
+          "wall_ns": 59326772,
+          "cpu_ns": 107654000,
+          "instructions": 570164928,
+          "rss_bytes": 22552576,
+          "cgroup_bytes": 39460864,
+          "others": 0.68
+        },
+        {
+          "wall_ns": 66450011,
+          "cpu_ns": 126342000,
+          "instructions": 574872439,
+          "rss_bytes": 22044672,
+          "cgroup_bytes": 38260736,
+          "others": 0.97
+        },
+        {
+          "wall_ns": 68099385,
+          "cpu_ns": 127019000,
+          "instructions": 581758420,
+          "rss_bytes": 22351872,
+          "cgroup_bytes": 38490112,
+          "others": 0.37
+        }
+      ],
+      "run": [
+        {
+          "wall_ns": 1201264,
+          "cpu_ns": 1269000,
+          "instructions": 466777,
+          "rss_bytes": 1507328,
+          "cgroup_bytes": null,
+          "others": 0.38
+        },
+        {
+          "wall_ns": 781891,
+          "cpu_ns": 870000,
+          "instructions": 468709,
+          "rss_bytes": 1507328,
+          "cgroup_bytes": null,
+          "others": 0.26
+        },
+        {
+          "wall_ns": 702520,
+          "cpu_ns": 755000,
+          "instructions": 464501,
+          "rss_bytes": 1499136,
+          "cgroup_bytes": null,
+          "others": 0.32
+        },
+        {
+          "wall_ns": 724762,
+          "cpu_ns": 784000,
+          "instructions": 540263,
+          "rss_bytes": 1511424,
+          "cgroup_bytes": null,
+          "others": 0.3
+        },
+        {
+          "wall_ns": 680128,
+          "cpu_ns": 740000,
+          "instructions": 469255,
+          "rss_bytes": 1499136,
+          "cgroup_bytes": null,
+          "others": 0.4
+        }
+      ]
+    },
+    {
+      "example": "hello",
+      "language": "faun",
+      "fingerprint": "ca0adfd2b301de5750bc284172319a6f4a64c1a3447acdd2f77a42fd07707132",
+      "size": null,
+      "source_bytes": 115,
+      "binary_bytes": 225,
+      "compile": [
+        {
+          "wall_ns": 13472792,
+          "cpu_ns": 13457000,
+          "instructions": 88887167,
+          "rss_bytes": 19427328,
+          "cgroup_bytes": 9129984,
+          "others": 0.37
+        },
+        {
+          "wall_ns": 15198420,
+          "cpu_ns": 15354000,
+          "instructions": 88886700,
+          "rss_bytes": 19103744,
+          "cgroup_bytes": 8900608,
+          "others": 1.41
+        },
+        {
+          "wall_ns": 12426350,
+          "cpu_ns": 12468000,
+          "instructions": 88886698,
+          "rss_bytes": 19165184,
+          "cgroup_bytes": 9474048,
+          "others": 0.66
+        },
+        {
+          "wall_ns": 11002705,
+          "cpu_ns": 11060000,
+          "instructions": 88886703,
+          "rss_bytes": 19427328,
+          "cgroup_bytes": 9019392,
+          "others": 0.9
+        },
+        {
+          "wall_ns": 13720121,
+          "cpu_ns": 13848000,
+          "instructions": 88886696,
+          "rss_bytes": 19288064,
+          "cgroup_bytes": 9678848,
+          "others": 0.31
+        }
+      ],
+      "run": [
+        {
+          "wall_ns": 99979,
+          "cpu_ns": 168000,
+          "instructions": 40,
+          "rss_bytes": 24576,
+          "cgroup_bytes": null,
+          "others": 0.56
+        },
+        {
+          "wall_ns": 95852,
+          "cpu_ns": 137000,
+          "instructions": 40,
+          "rss_bytes": 24576,
+          "cgroup_bytes": null,
+          "others": 0.24
+        },
+        {
+          "wall_ns": 93006,
+          "cpu_ns": 131000,
+          "instructions": 40,
+          "rss_bytes": 24576,
+          "cgroup_bytes": null,
+          "others": 0.48
+        },
+        {
+          "wall_ns": 84450,
+          "cpu_ns": 145000,
+          "instructions": 40,
+          "rss_bytes": 24576,
+          "cgroup_bytes": null,
+          "others": 0.46
+        },
+        {
+          "wall_ns": 87986,
+          "cpu_ns": 132000,
+          "instructions": 40,
+          "rss_bytes": 24576,
+          "cgroup_bytes": null,
+          "others": 0.48
+        }
+      ]
+    },
+    {
+      "example": "shapes",
+      "language": "c",
+      "fingerprint": "fa7917dc3a9f8528551050617740d6621f5a15722cb7958630ca242b85e9dfd6",
+      "size": 5000000,
+      "source_bytes": 554,
+      "binary_bytes": 14464,
+      "compile": [
+        {
+          "wall_ns": 44445442,
+          "cpu_ns": 50235000,
+          "instructions": 315786693,
+          "rss_bytes": 4493312,
+          "cgroup_bytes": 10928128,
+          "others": 0.68
+        },
+        {
+          "wall_ns": 45383480,
+          "cpu_ns": 50522000,
+          "instructions": 315786626,
+          "rss_bytes": 4493312,
+          "cgroup_bytes": 10080256,
+          "others": 0.34
+        },
+        {
+          "wall_ns": 54614680,
+          "cpu_ns": 52534000,
+          "instructions": 315786624,
+          "rss_bytes": 4493312,
+          "cgroup_bytes": 10891264,
+          "others": 0.39
+        },
+        {
+          "wall_ns": 38556394,
+          "cpu_ns": 43174000,
+          "instructions": 315786696,
+          "rss_bytes": 4493312,
+          "cgroup_bytes": 10956800,
+          "others": 1.45
+        },
+        {
+          "wall_ns": 37017099,
+          "cpu_ns": 41531000,
+          "instructions": 315786897,
+          "rss_bytes": 4493312,
+          "cgroup_bytes": 10219520,
+          "others": 1.06
+        }
+      ],
+      "run": [
+        {
+          "wall_ns": 411453432,
+          "cpu_ns": 409922000,
+          "instructions": 10388090113,
+          "rss_bytes": 2461696,
+          "cgroup_bytes": null,
+          "others": 0.3
+        },
+        {
+          "wall_ns": 376491139,
+          "cpu_ns": 375272000,
+          "instructions": 10388090110,
+          "rss_bytes": 2461696,
+          "cgroup_bytes": null,
+          "others": 0.51
+        },
+        {
+          "wall_ns": 361069783,
+          "cpu_ns": 359954000,
+          "instructions": 10388090061,
+          "rss_bytes": 2461696,
+          "cgroup_bytes": null,
+          "others": 0.14
+        },
+        {
+          "wall_ns": 361803786,
+          "cpu_ns": 360559000,
+          "instructions": 10388090069,
+          "rss_bytes": 2461696,
+          "cgroup_bytes": null,
+          "others": 0.08
+        },
+        {
+          "wall_ns": 361647996,
+          "cpu_ns": 360494000,
+          "instructions": 10388090057,
+          "rss_bytes": 2461696,
+          "cgroup_bytes": null,
+          "others": 0.16
+        }
+      ]
+    },
+    {
+      "example": "shapes",
+      "language": "rust",
+      "fingerprint": "23f65c5b92f0f7db0e0c55e01f748c1ef900c4c5eeab5e4e2da72fe960bc9905",
+      "size": 5000000,
+      "source_bytes": 539,
+      "binary_bytes": 406384,
+      "compile": [
+        {
+          "wall_ns": 212714517,
+          "cpu_ns": 215166000,
+          "instructions": 1097931093,
+          "rss_bytes": 173326336,
+          "cgroup_bytes": 46489600,
+          "others": 0.33
+        },
+        {
+          "wall_ns": 212027886,
+          "cpu_ns": 214253000,
+          "instructions": 1097932225,
+          "rss_bytes": 174292992,
+          "cgroup_bytes": 46186496,
+          "others": 0.41
+        },
+        {
+          "wall_ns": 217606827,
+          "cpu_ns": 220251000,
+          "instructions": 1097902369,
+          "rss_bytes": 173023232,
+          "cgroup_bytes": 48050176,
+          "others": 0.48
+        },
+        {
+          "wall_ns": 179312548,
+          "cpu_ns": 181663000,
+          "instructions": 1097903277,
+          "rss_bytes": 174292992,
+          "cgroup_bytes": 48439296,
+          "others": 1.04
+        },
+        {
+          "wall_ns": 184836657,
+          "cpu_ns": 187080000,
+          "instructions": 1097931022,
+          "rss_bytes": 174366720,
+          "cgroup_bytes": 45633536,
+          "others": 1.13
+        }
+      ],
+      "run": [
+        {
+          "wall_ns": 249544350,
+          "cpu_ns": 248965000,
+          "instructions": 5880014776,
+          "rss_bytes": 2244608,
+          "cgroup_bytes": null,
+          "others": 0.68
+        },
+        {
+          "wall_ns": 249535020,
+          "cpu_ns": 248859000,
+          "instructions": 5880014773,
+          "rss_bytes": 2244608,
+          "cgroup_bytes": null,
+          "others": 0.12
+        },
+        {
+          "wall_ns": 252879609,
+          "cpu_ns": 252318000,
+          "instructions": 5880014775,
+          "rss_bytes": 2244608,
+          "cgroup_bytes": null,
+          "others": 0.18
+        },
+        {
+          "wall_ns": 249797423,
+          "cpu_ns": 249265000,
+          "instructions": 5880014751,
+          "rss_bytes": 2244608,
+          "cgroup_bytes": null,
+          "others": 0.1
+        },
+        {
+          "wall_ns": 250043119,
+          "cpu_ns": 249105000,
+          "instructions": 5880014749,
+          "rss_bytes": 2244608,
+          "cgroup_bytes": null,
+          "others": 0.14
+        }
+      ]
+    },
+    {
+      "example": "shapes",
+      "language": "go",
+      "fingerprint": "f1089456e473600b36cba3bd128bd9e077c262c8f62c15e818e566f6915f92b5",
+      "size": 5000000,
+      "source_bytes": 619,
+      "binary_bytes": 1695906,
+      "compile": [
+        {
+          "wall_ns": 79881704,
+          "cpu_ns": 153657000,
+          "instructions": 655522209,
+          "rss_bytes": 23109632,
+          "cgroup_bytes": 42852352,
+          "others": 0.59
+        },
+        {
+          "wall_ns": 78293145,
+          "cpu_ns": 149828000,
+          "instructions": 667539361,
+          "rss_bytes": 22413312,
+          "cgroup_bytes": 42766336,
+          "others": 0.36
+        },
+        {
+          "wall_ns": 76537378,
+          "cpu_ns": 143743000,
+          "instructions": 650126414,
+          "rss_bytes": 23064576,
+          "cgroup_bytes": 43728896,
+          "others": 1.29
+        },
+        {
+          "wall_ns": 69381850,
+          "cpu_ns": 137098000,
+          "instructions": 669020599,
+          "rss_bytes": 21778432,
+          "cgroup_bytes": 41979904,
+          "others": 0.97
+        },
+        {
+          "wall_ns": 69677459,
+          "cpu_ns": 131466000,
+          "instructions": 655007098,
+          "rss_bytes": 22560768,
+          "cgroup_bytes": 43409408,
+          "others": 1.02
+        }
+      ],
+      "run": [
+        {
+          "wall_ns": 338300789,
+          "cpu_ns": 336834000,
+          "instructions": 7774068387,
+          "rss_bytes": 6885376,
+          "cgroup_bytes": null,
+          "others": 0.79
+        },
+        {
+          "wall_ns": 337903892,
+          "cpu_ns": 336696000,
+          "instructions": 7816677142,
+          "rss_bytes": 7106560,
+          "cgroup_bytes": null,
+          "others": 0.11
+        },
+        {
+          "wall_ns": 336804556,
+          "cpu_ns": 335641000,
+          "instructions": 7812769865,
+          "rss_bytes": 6868992,
+          "cgroup_bytes": null,
+          "others": 0.09
+        },
+        {
+          "wall_ns": 337929178,
+          "cpu_ns": 336631000,
+          "instructions": 7807150408,
+          "rss_bytes": 7057408,
+          "cgroup_bytes": null,
+          "others": 0.45
+        },
+        {
+          "wall_ns": 336500349,
+          "cpu_ns": 335230000,
+          "instructions": 7770344746,
+          "rss_bytes": 6950912,
+          "cgroup_bytes": null,
+          "others": 0.15
+        }
+      ]
+    },
+    {
+      "example": "shapes",
+      "language": "faun",
+      "fingerprint": "5975883c472622bb7d9d326ac274aa7ed8bedc39e51a465b567964053ed1da8a",
+      "size": 5000000,
+      "source_bytes": 476,
+      "binary_bytes": 18761,
+      "compile": [
+        {
+          "wall_ns": 33305896,
+          "cpu_ns": 33238000,
+          "instructions": 303433955,
+          "rss_bytes": 25194496,
+          "cgroup_bytes": 14512128,
+          "others": 0.49
+        },
+        {
+          "wall_ns": 33611325,
+          "cpu_ns": 33478000,
+          "instructions": 303433927,
+          "rss_bytes": 24932352,
+          "cgroup_bytes": 14807040,
+          "others": 0.37
+        },
+        {
+          "wall_ns": 33268546,
+          "cpu_ns": 33231000,
+          "instructions": 303433902,
+          "rss_bytes": 25194496,
+          "cgroup_bytes": 14688256,
+          "others": 0.91
+        },
+        {
+          "wall_ns": 29624979,
+          "cpu_ns": 29580000,
+          "instructions": 303433884,
+          "rss_bytes": 24932352,
+          "cgroup_bytes": 14467072,
+          "others": 1.08
+        },
+        {
+          "wall_ns": 33253796,
+          "cpu_ns": 33217000,
+          "instructions": 303433798,
+          "rss_bytes": 24608768,
+          "cgroup_bytes": 14667776,
+          "others": 0.17
+        }
+      ],
+      "run": [
+        {
+          "wall_ns": 974495383,
+          "cpu_ns": 966872000,
+          "instructions": 18837279239,
+          "rss_bytes": 685088768,
+          "cgroup_bytes": null,
+          "others": 1.35
+        },
+        {
+          "wall_ns": 941474951,
+          "cpu_ns": 938002000,
+          "instructions": 18837278398,
+          "rss_bytes": 685088768,
+          "cgroup_bytes": null,
+          "others": 0.12
+        },
+        {
+          "wall_ns": 950688251,
+          "cpu_ns": 945778000,
+          "instructions": 18837278673,
+          "rss_bytes": 685088768,
+          "cgroup_bytes": null,
+          "others": 0.54
+        },
+        {
+          "wall_ns": 938641205,
+          "cpu_ns": 935380000,
+          "instructions": 18837278385,
+          "rss_bytes": 685088768,
+          "cgroup_bytes": null,
+          "others": 0.54
+        },
+        {
+          "wall_ns": 941082595,
+          "cpu_ns": 937747000,
+          "instructions": 18837278395,
+          "rss_bytes": 685088768,
+          "cgroup_bytes": null,
+          "others": 0.15
+        }
+      ]
+    },
+    {
+      "example": "quicksort",
+      "language": "c",
+      "fingerprint": "e0e98e2766b30d0881c1f635c19207dba9b23e03b494dd438f78bd0ae4ffd151",
+      "size": 3000000,
+      "source_bytes": 419,
+      "binary_bytes": 14472,
+      "compile": [
+        {
+          "wall_ns": 75035059,
+          "cpu_ns": 81389000,
+          "instructions": 721141078,
+          "rss_bytes": 4493312,
+          "cgroup_bytes": 10522624,
+          "others": 0.28
+        },
+        {
+          "wall_ns": 75986089,
+          "cpu_ns": 82003000,
+          "instructions": 721141144,
+          "rss_bytes": 4493312,
+          "cgroup_bytes": 10977280,
+          "others": 0.24
+        },
+        {
+          "wall_ns": 76383571,
+          "cpu_ns": 82318000,
+          "instructions": 721141157,
+          "rss_bytes": 4493312,
+          "cgroup_bytes": 10252288,
+          "others": 0.3
+        },
+        {
+          "wall_ns": 74993984,
+          "cpu_ns": 80839000,
+          "instructions": 721141151,
+          "rss_bytes": 4493312,
+          "cgroup_bytes": 10313728,
+          "others": 0.22
+        },
+        {
+          "wall_ns": 75501184,
+          "cpu_ns": 82339000,
+          "instructions": 721141088,
+          "rss_bytes": 4493312,
+          "cgroup_bytes": 10723328,
+          "others": 0.3
+        }
+      ],
+      "run": [
+        {
+          "wall_ns": 259258280,
+          "cpu_ns": 258354000,
+          "instructions": 3757837790,
+          "rss_bytes": 26099712,
+          "cgroup_bytes": null,
+          "others": 0.42
+        },
+        {
+          "wall_ns": 251099188,
+          "cpu_ns": 250201000,
+          "instructions": 3757837742,
+          "rss_bytes": 26099712,
+          "cgroup_bytes": null,
+          "others": 0.32
+        },
+        {
+          "wall_ns": 250492664,
+          "cpu_ns": 249551000,
+          "instructions": 3757837761,
+          "rss_bytes": 26099712,
+          "cgroup_bytes": null,
+          "others": 0.24
+        },
+        {
+          "wall_ns": 250539445,
+          "cpu_ns": 249542000,
+          "instructions": 3757837774,
+          "rss_bytes": 26099712,
+          "cgroup_bytes": null,
+          "others": 0.3
+        },
+        {
+          "wall_ns": 250777410,
+          "cpu_ns": 249574000,
+          "instructions": 3757837818,
+          "rss_bytes": 26099712,
+          "cgroup_bytes": null,
+          "others": 0.28
+        }
+      ]
+    },
+    {
+      "example": "quicksort",
+      "language": "rust",
+      "fingerprint": "e976659bed9250dfdb9ca2ac27850ec3fac967c38de0ba156401a65344d8a577",
+      "size": 3000000,
+      "source_bytes": 355,
+      "binary_bytes": 406384,
+      "compile": [
+        {
+          "wall_ns": 181829785,
+          "cpu_ns": 184282000,
+          "instructions": 813700419,
+          "rss_bytes": 173211648,
+          "cgroup_bytes": 46551040,
+          "others": 0.41
+        },
+        {
+          "wall_ns": 179389220,
+          "cpu_ns": 181994000,
+          "instructions": 813701373,
+          "rss_bytes": 172396544,
+          "cgroup_bytes": 44994560,
+          "others": 0.26
+        },
+        {
+          "wall_ns": 177507152,
+          "cpu_ns": 179883000,
+          "instructions": 813700668,
+          "rss_bytes": 173371392,
+          "cgroup_bytes": 45260800,
+          "others": 0.24
+        },
+        {
+          "wall_ns": 180677000,
+          "cpu_ns": 183638000,
+          "instructions": 813701207,
+          "rss_bytes": 173789184,
+          "cgroup_bytes": 44765184,
+          "others": 0.33
+        },
+        {
+          "wall_ns": 177913555,
+          "cpu_ns": 180708000,
+          "instructions": 813702143,
+          "rss_bytes": 173408256,
+          "cgroup_bytes": 45322240,
+          "others": 0.36
+        }
+      ],
+      "run": [
+        {
+          "wall_ns": 236806727,
+          "cpu_ns": 235900000,
+          "instructions": 2950654618,
+          "rss_bytes": 25874432,
+          "cgroup_bytes": null,
+          "others": 0.35
+        },
+        {
+          "wall_ns": 236047204,
+          "cpu_ns": 235238000,
+          "instructions": 2950654558,
+          "rss_bytes": 25866240,
+          "cgroup_bytes": null,
+          "others": 0.25
+        },
+        {
+          "wall_ns": 241603549,
+          "cpu_ns": 240490000,
+          "instructions": 2950654591,
+          "rss_bytes": 25866240,
+          "cgroup_bytes": null,
+          "others": 1.06
+        },
+        {
+          "wall_ns": 236384719,
+          "cpu_ns": 235633000,
+          "instructions": 2950654569,
+          "rss_bytes": 25866240,
+          "cgroup_bytes": null,
+          "others": 0.29
+        },
+        {
+          "wall_ns": 236194062,
+          "cpu_ns": 235280000,
+          "instructions": 2950654609,
+          "rss_bytes": 25866240,
+          "cgroup_bytes": null,
+          "others": 0.29
+        }
+      ]
+    },
+    {
+      "example": "quicksort",
+      "language": "go",
+      "fingerprint": "73776f6634bc0ce409267e5b974aa3f219f0ff6a1794eb28d82efa562feb741f",
+      "size": 3000000,
+      "source_bytes": 395,
+      "binary_bytes": 1675426,
+      "compile": [
+        {
+          "wall_ns": 75267178,
+          "cpu_ns": 147834000,
+          "instructions": 642318302,
+          "rss_bytes": 23212032,
+          "cgroup_bytes": 43241472,
+          "others": 0.2
+        },
+        {
+          "wall_ns": 75536278,
+          "cpu_ns": 144192000,
+          "instructions": 637489725,
+          "rss_bytes": 22372352,
+          "cgroup_bytes": 41766912,
+          "others": 0.17
+        },
+        {
+          "wall_ns": 74351518,
+          "cpu_ns": 143521000,
+          "instructions": 641440111,
+          "rss_bytes": 23097344,
+          "cgroup_bytes": 42942464,
+          "others": 0.35
+        },
+        {
+          "wall_ns": 74921436,
+          "cpu_ns": 141640000,
+          "instructions": 632435654,
+          "rss_bytes": 22081536,
+          "cgroup_bytes": 41607168,
+          "others": 0.24
+        },
+        {
+          "wall_ns": 74074589,
+          "cpu_ns": 137502000,
+          "instructions": 626407205,
+          "rss_bytes": 23072768,
+          "cgroup_bytes": 42524672,
+          "others": 0.24
+        }
+      ],
+      "run": [
+        {
+          "wall_ns": 267406295,
+          "cpu_ns": 266148000,
+          "instructions": 3165414884,
+          "rss_bytes": 65212416,
+          "cgroup_bytes": null,
+          "others": 0.25
+        },
+        {
+          "wall_ns": 266030176,
+          "cpu_ns": 264807000,
+          "instructions": 3191509391,
+          "rss_bytes": 65298432,
+          "cgroup_bytes": null,
+          "others": 0.37
+        },
+        {
+          "wall_ns": 258295918,
+          "cpu_ns": 257154000,
+          "instructions": 3071436432,
+          "rss_bytes": 53411840,
+          "cgroup_bytes": null,
+          "others": 0.29
+        },
+        {
+          "wall_ns": 263744399,
+          "cpu_ns": 262574000,
+          "instructions": 3145198398,
+          "rss_bytes": 65290240,
+          "cgroup_bytes": null,
+          "others": 0.31
+        },
+        {
+          "wall_ns": 263241712,
+          "cpu_ns": 262047000,
+          "instructions": 3146100364,
+          "rss_bytes": 65294336,
+          "cgroup_bytes": null,
+          "others": 0.38
+        }
+      ]
+    },
+    {
+      "example": "quicksort",
+      "language": "faun",
+      "fingerprint": "82e300a005c0093ebe24b1e68eae5f3551ff6d8ddc3e797f66dfc92810d8d9ac",
+      "size": 3000000,
+      "source_bytes": 321,
+      "binary_bytes": 18777,
+      "compile": [
+        {
+          "wall_ns": 32787782,
+          "cpu_ns": 32716000,
+          "instructions": 310036108,
+          "rss_bytes": 24932352,
+          "cgroup_bytes": 14352384,
+          "others": 0.15
+        },
+        {
+          "wall_ns": 34152124,
+          "cpu_ns": 34070000,
+          "instructions": 310037238,
+          "rss_bytes": 24354816,
+          "cgroup_bytes": 14442496,
+          "others": 0.23
+        },
+        {
+          "wall_ns": 33834073,
+          "cpu_ns": 33811000,
+          "instructions": 310036130,
+          "rss_bytes": 25255936,
+          "cgroup_bytes": 14503936,
+          "others": 0.25
+        },
+        {
+          "wall_ns": 34654165,
+          "cpu_ns": 34610000,
+          "instructions": 310036259,
+          "rss_bytes": 24993792,
+          "cgroup_bytes": 14512128,
+          "others": 0.27
+        },
+        {
+          "wall_ns": 35463368,
+          "cpu_ns": 35395000,
+          "instructions": 310036244,
+          "rss_bytes": 24088576,
+          "cgroup_bytes": 15015936,
+          "others": 0.25
+        }
+      ],
+      "run": [
+        {
+          "wall_ns": 1517352744,
+          "cpu_ns": 1506288000,
+          "instructions": 28374270551,
+          "rss_bytes": 771891200,
+          "cgroup_bytes": null,
+          "others": 0.65
+        },
+        {
+          "wall_ns": 1509278331,
+          "cpu_ns": 1502506000,
+          "instructions": 28374263516,
+          "rss_bytes": 771891200,
+          "cgroup_bytes": null,
+          "others": 0.36
+        },
+        {
+          "wall_ns": 1512647616,
+          "cpu_ns": 1505744000,
+          "instructions": 28374263547,
+          "rss_bytes": 771891200,
+          "cgroup_bytes": null,
+          "others": 0.33
+        },
+        {
+          "wall_ns": 1506519484,
+          "cpu_ns": 1499682000,
+          "instructions": 28374263538,
+          "rss_bytes": 771891200,
+          "cgroup_bytes": null,
+          "others": 0.4
+        },
+        {
+          "wall_ns": 1517610476,
+          "cpu_ns": 1509995000,
+          "instructions": 28374263597,
+          "rss_bytes": 771891200,
+          "cgroup_bytes": null,
+          "others": 0.76
+        }
+      ]
+    },
+    {
+      "example": "binary-search-tree",
+      "language": "c",
+      "fingerprint": "4f948e8693c4fabd655edfa4a95e1b164bc770428d2c796155ae18ff09a13044",
+      "size": 2000000,
+      "source_bytes": 440,
+      "binary_bytes": 18560,
+      "compile": [
+        {
+          "wall_ns": 116560524,
+          "cpu_ns": 122568000,
+          "instructions": 1256547861,
+          "rss_bytes": 4493312,
+          "cgroup_bytes": 13283328,
+          "others": 0.75
+        },
+        {
+          "wall_ns": 115543050,
+          "cpu_ns": 120995000,
+          "instructions": 1256547787,
+          "rss_bytes": 4493312,
+          "cgroup_bytes": 13234176,
+          "others": 0.28
+        },
+        {
+          "wall_ns": 117282642,
+          "cpu_ns": 123677000,
+          "instructions": 1256547788,
+          "rss_bytes": 4493312,
+          "cgroup_bytes": 12595200,
+          "others": 1.53
+        },
+        {
+          "wall_ns": 120722340,
+          "cpu_ns": 125592000,
+          "instructions": 1256547934,
+          "rss_bytes": 4493312,
+          "cgroup_bytes": 12959744,
+          "others": 1.35
+        },
+        {
+          "wall_ns": 113143342,
+          "cpu_ns": 118426000,
+          "instructions": 1256547856,
+          "rss_bytes": 4493312,
+          "cgroup_bytes": 12902400,
+          "others": 0.28
+        }
+      ],
+      "run": [
+        {
+          "wall_ns": 931559008,
+          "cpu_ns": 927891000,
+          "instructions": 3467914866,
+          "rss_bytes": 66334720,
+          "cgroup_bytes": null,
+          "others": 0.2
+        },
+        {
+          "wall_ns": 832738334,
+          "cpu_ns": 829198000,
+          "instructions": 3467914871,
+          "rss_bytes": 66334720,
+          "cgroup_bytes": null,
+          "others": 0.38
+        },
+        {
+          "wall_ns": 844223178,
+          "cpu_ns": 840763000,
+          "instructions": 3467914887,
+          "rss_bytes": 66334720,
+          "cgroup_bytes": null,
+          "others": 0.27
+        },
+        {
+          "wall_ns": 810681361,
+          "cpu_ns": 807494000,
+          "instructions": 3467914747,
+          "rss_bytes": 66334720,
+          "cgroup_bytes": null,
+          "others": 0.8
+        },
+        {
+          "wall_ns": 811249440,
+          "cpu_ns": 807993000,
+          "instructions": 3467914768,
+          "rss_bytes": 66334720,
+          "cgroup_bytes": null,
+          "others": 0.17
+        }
+      ]
+    },
+    {
+      "example": "binary-search-tree",
+      "language": "rust",
+      "fingerprint": "9f8713e7a8b512014244a195b9e4795adc90a9245d11805f7a4da092dab11754",
+      "size": 2000000,
+      "source_bytes": 433,
+      "binary_bytes": 406384,
+      "compile": [
+        {
+          "wall_ns": 172709092,
+          "cpu_ns": 174869000,
+          "instructions": 754785472,
+          "rss_bytes": 168976384,
+          "cgroup_bytes": 44183552,
+          "others": 0.59
+        },
+        {
+          "wall_ns": 170166594,
+          "cpu_ns": 172403000,
+          "instructions": 754785473,
+          "rss_bytes": 171253760,
+          "cgroup_bytes": 44695552,
+          "others": 0.2
+        },
+        {
+          "wall_ns": 165533830,
+          "cpu_ns": 168279000,
+          "instructions": 754788432,
+          "rss_bytes": 170070016,
+          "cgroup_bytes": 43937792,
+          "others": 0.3
+        },
+        {
+          "wall_ns": 169820692,
+          "cpu_ns": 172616000,
+          "instructions": 754784204,
+          "rss_bytes": 169533440,
+          "cgroup_bytes": 44376064,
+          "others": 0.29
+        },
+        {
+          "wall_ns": 172606724,
+          "cpu_ns": 175273000,
+          "instructions": 754785271,
+          "rss_bytes": 170512384,
+          "cgroup_bytes": 44158976,
+          "others": 0.27
+        }
+      ],
+      "run": [
+        {
+          "wall_ns": 914339633,
+          "cpu_ns": 911014000,
+          "instructions": 2711835445,
+          "rss_bytes": 66170880,
+          "cgroup_bytes": null,
+          "others": 0.17
+        },
+        {
+          "wall_ns": 830122458,
+          "cpu_ns": 826756000,
+          "instructions": 2711835453,
+          "rss_bytes": 66170880,
+          "cgroup_bytes": null,
+          "others": 0.32
+        },
+        {
+          "wall_ns": 849741102,
+          "cpu_ns": 846684000,
+          "instructions": 2711835422,
+          "rss_bytes": 66170880,
+          "cgroup_bytes": null,
+          "others": 0.17
+        },
+        {
+          "wall_ns": 869242776,
+          "cpu_ns": 864499000,
+          "instructions": 2711835621,
+          "rss_bytes": 66170880,
+          "cgroup_bytes": null,
+          "others": 0.25
+        },
+        {
+          "wall_ns": 840574568,
+          "cpu_ns": 837070000,
+          "instructions": 2711835360,
+          "rss_bytes": 66170880,
+          "cgroup_bytes": null,
+          "others": 0.21
+        }
+      ]
+    },
+    {
+      "example": "binary-search-tree",
+      "language": "go",
+      "fingerprint": "c64be690c932e4af3825620d4aac0106c3adfbb51a5d15fb6eb6286dcf0b1a77",
+      "size": 2000000,
+      "source_bytes": 438,
+      "binary_bytes": 1683618,
+      "compile": [
+        {
+          "wall_ns": 77965796,
+          "cpu_ns": 151446000,
+          "instructions": 658380148,
+          "rss_bytes": 22065152,
+          "cgroup_bytes": 42151936,
+          "others": 0.28
+        },
+        {
+          "wall_ns": 76475527,
+          "cpu_ns": 143655000,
+          "instructions": 643094150,
+          "rss_bytes": 23961600,
+          "cgroup_bytes": 44843008,
+          "others": 1.01
+        },
+        {
+          "wall_ns": 75439938,
+          "cpu_ns": 144686000,
+          "instructions": 638855519,
+          "rss_bytes": 21856256,
+          "cgroup_bytes": 40726528,
+          "others": 0.97
+        },
+        {
+          "wall_ns": 78021322,
+          "cpu_ns": 143079000,
+          "instructions": 628409465,
+          "rss_bytes": 22671360,
+          "cgroup_bytes": 41365504,
+          "others": 0.35
+        },
+        {
+          "wall_ns": 74226954,
+          "cpu_ns": 142231000,
+          "instructions": 640112487,
+          "rss_bytes": 22560768,
+          "cgroup_bytes": 40767488,
+          "others": 0.28
+        }
+      ],
+      "run": [
+        {
+          "wall_ns": 822455380,
+          "cpu_ns": 818911000,
+          "instructions": 5096469951,
+          "rss_bytes": 53612544,
+          "cgroup_bytes": null,
+          "others": 0.18
+        },
+        {
+          "wall_ns": 838889869,
+          "cpu_ns": 834810000,
+          "instructions": 4856796222,
+          "rss_bytes": 53587968,
+          "cgroup_bytes": null,
+          "others": 1.36
+        },
+        {
+          "wall_ns": 812180639,
+          "cpu_ns": 808003000,
+          "instructions": 4813350907,
+          "rss_bytes": 53592064,
+          "cgroup_bytes": null,
+          "others": 0.16
+        },
+        {
+          "wall_ns": 801791055,
+          "cpu_ns": 798400000,
+          "instructions": 4871398448,
+          "rss_bytes": 53600256,
+          "cgroup_bytes": null,
+          "others": 0.13
+        },
+        {
+          "wall_ns": 804407910,
+          "cpu_ns": 800986000,
+          "instructions": 4614552064,
+          "rss_bytes": 53608448,
+          "cgroup_bytes": null,
+          "others": 0.51
+        }
+      ]
+    },
+    {
+      "example": "binary-search-tree",
+      "language": "faun",
+      "fingerprint": "d5229cd1cdf3f5d26d1088abc68d7904721625a5e3b666a980b60751bbb85475",
+      "size": 2000000,
+      "source_bytes": 398,
+      "binary_bytes": 17825,
+      "compile": [
+        {
+          "wall_ns": 33027486,
+          "cpu_ns": 32781000,
+          "instructions": 291194239,
+          "rss_bytes": 24342528,
+          "cgroup_bytes": 13930496,
+          "others": 0.23
+        },
+        {
+          "wall_ns": 33433844,
+          "cpu_ns": 33424000,
+          "instructions": 291194187,
+          "rss_bytes": 24469504,
+          "cgroup_bytes": 13926400,
+          "others": 0.77
+        },
+        {
+          "wall_ns": 33240089,
+          "cpu_ns": 33278000,
+          "instructions": 291194819,
+          "rss_bytes": 24408064,
+          "cgroup_bytes": 13836288,
+          "others": 0.31
+        },
+        {
+          "wall_ns": 33021375,
+          "cpu_ns": 33000000,
+          "instructions": 291194389,
+          "rss_bytes": 24408064,
+          "cgroup_bytes": 13848576,
+          "others": 0.23
+        },
+        {
+          "wall_ns": 33558642,
+          "cpu_ns": 33420000,
+          "instructions": 291194350,
+          "rss_bytes": 24408064,
+          "cgroup_bytes": 14315520,
+          "others": 0.25
+        }
+      ],
+      "run": [
+        {
+          "wall_ns": 1645250531,
+          "cpu_ns": 1638899000,
+          "instructions": 15934403185,
+          "rss_bytes": 367714304,
+          "cgroup_bytes": null,
+          "others": 0.17
+        },
+        {
+          "wall_ns": 1681463928,
+          "cpu_ns": 1673488000,
+          "instructions": 15934403363,
+          "rss_bytes": 367714304,
+          "cgroup_bytes": null,
+          "others": 0.35
+        },
+        {
+          "wall_ns": 1708245389,
+          "cpu_ns": 1701034000,
+          "instructions": 15934403244,
+          "rss_bytes": 367714304,
+          "cgroup_bytes": null,
+          "others": 0.81
+        },
+        {
+          "wall_ns": 1673130068,
+          "cpu_ns": 1663039000,
+          "instructions": 15934409498,
+          "rss_bytes": 367714304,
+          "cgroup_bytes": null,
+          "others": 0.52
+        },
+        {
+          "wall_ns": 1649291502,
+          "cpu_ns": 1642917000,
+          "instructions": 15934403135,
+          "rss_bytes": 367714304,
+          "cgroup_bytes": null,
+          "others": 0.14
+        }
+      ]
+    },
+    {
+      "example": "binary-trees",
+      "language": "c",
+      "fingerprint": "1a2e9c41b1bb25e65ea9a5447ef184a4900e4c0c8f9958c5ddbd73ad0efdd750",
+      "size": 21,
+      "source_bytes": 650,
+      "binary_bytes": 18568,
+      "compile": [
+        {
+          "wall_ns": 157698073,
+          "cpu_ns": 162005000,
+          "instructions": 1982692422,
+          "rss_bytes": 4493312,
+          "cgroup_bytes": 19582976,
+          "others": 0.52
+        },
+        {
+          "wall_ns": 151970998,
+          "cpu_ns": 157596000,
+          "instructions": 1982692409,
+          "rss_bytes": 4493312,
+          "cgroup_bytes": 20115456,
+          "others": 0.26
+        },
+        {
+          "wall_ns": 145716515,
+          "cpu_ns": 131616000,
+          "instructions": 1982692504,
+          "rss_bytes": 4493312,
+          "cgroup_bytes": 19558400,
+          "others": 1.28
+        },
+        {
+          "wall_ns": 126484214,
+          "cpu_ns": 130688000,
+          "instructions": 1982692368,
+          "rss_bytes": 4493312,
+          "cgroup_bytes": 20045824,
+          "others": 0.18
+        },
+        {
+          "wall_ns": 156222351,
+          "cpu_ns": 161982000,
+          "instructions": 1982692479,
+          "rss_bytes": 4493312,
+          "cgroup_bytes": 20135936,
+          "others": 0.2
+        }
+      ],
+      "run": [
+        {
+          "wall_ns": 7081995564,
+          "cpu_ns": 7058242000,
+          "instructions": 117710292986,
+          "rss_bytes": 270958592,
+          "cgroup_bytes": null,
+          "others": 0.33
+        },
+        {
+          "wall_ns": 7183100847,
+          "cpu_ns": 7157997000,
+          "instructions": 117710293365,
+          "rss_bytes": 270958592,
+          "cgroup_bytes": null,
+          "others": 0.52
+        },
+        {
+          "wall_ns": 7061413866,
+          "cpu_ns": 7033956000,
+          "instructions": 117710293339,
+          "rss_bytes": 270958592,
+          "cgroup_bytes": null,
+          "others": 0.39
+        },
+        {
+          "wall_ns": 7302822474,
+          "cpu_ns": 7270314000,
+          "instructions": 117710293937,
+          "rss_bytes": 270958592,
+          "cgroup_bytes": null,
+          "others": 0.52
+        },
+        {
+          "wall_ns": 7046454667,
+          "cpu_ns": 7018921000,
+          "instructions": 117710292743,
+          "rss_bytes": 270958592,
+          "cgroup_bytes": null,
+          "others": 0.36
+        }
+      ]
+    },
+    {
+      "example": "binary-trees",
+      "language": "rust",
+      "fingerprint": "ebd5e6f9bdd0eb75ffced796a4e65aad2c92be1fdf9e0e0845c217d4973287bd",
+      "size": 21,
+      "source_bytes": 519,
+      "binary_bytes": 402232,
+      "compile": [
+        {
+          "wall_ns": 156427878,
+          "cpu_ns": 158451000,
+          "instructions": 652525076,
+          "rss_bytes": 166764544,
+          "cgroup_bytes": 43737088,
+          "others": 0.38
+        },
+        {
+          "wall_ns": 153621924,
+          "cpu_ns": 156395000,
+          "instructions": 652518425,
+          "rss_bytes": 166514688,
+          "cgroup_bytes": 43454464,
+          "others": 0.31
+        },
+        {
+          "wall_ns": 128724135,
+          "cpu_ns": 130544000,
+          "instructions": 652519198,
+          "rss_bytes": 166678528,
+          "cgroup_bytes": 43646976,
+          "others": 1.32
+        },
+        {
+          "wall_ns": 148001673,
+          "cpu_ns": 150610000,
+          "instructions": 652518059,
+          "rss_bytes": 167723008,
+          "cgroup_bytes": 42450944,
+          "others": 0.26
+        },
+        {
+          "wall_ns": 155102260,
+          "cpu_ns": 157683000,
+          "instructions": 652533695,
+          "rss_bytes": 166191104,
+          "cgroup_bytes": 43495424,
+          "others": 0.2
+        }
+      ],
+      "run": [
+        {
+          "wall_ns": 4952670578,
+          "cpu_ns": 4936969000,
+          "instructions": 140342570680,
+          "rss_bytes": 270659584,
+          "cgroup_bytes": null,
+          "others": 0.28
+        },
+        {
+          "wall_ns": 4979171286,
+          "cpu_ns": 4958675000,
+          "instructions": 140342571432,
+          "rss_bytes": 270659584,
+          "cgroup_bytes": null,
+          "others": 0.39
+        },
+        {
+          "wall_ns": 4976516251,
+          "cpu_ns": 4956949000,
+          "instructions": 140342570858,
+          "rss_bytes": 270659584,
+          "cgroup_bytes": null,
+          "others": 0.43
+        },
+        {
+          "wall_ns": 5003799394,
+          "cpu_ns": 4977155000,
+          "instructions": 140342571026,
+          "rss_bytes": 270659584,
+          "cgroup_bytes": null,
+          "others": 0.47
+        },
+        {
+          "wall_ns": 5004332459,
+          "cpu_ns": 4981978000,
+          "instructions": 140342571258,
+          "rss_bytes": 270659584,
+          "cgroup_bytes": null,
+          "others": 0.52
+        }
+      ]
+    },
+    {
+      "example": "binary-trees",
+      "language": "go",
+      "fingerprint": "f6cdd07a8c776e3bf5d82b8b61ac7bf5313fe5b585a559667ee430ddc365e1bc",
+      "size": 21,
+      "source_bytes": 476,
+      "binary_bytes": 1675426,
+      "compile": [
+        {
+          "wall_ns": 72462216,
+          "cpu_ns": 135143000,
+          "instructions": 609676102,
+          "rss_bytes": 21970944,
+          "cgroup_bytes": 39505920,
+          "others": 0.67
+        },
+        {
+          "wall_ns": 71403162,
+          "cpu_ns": 135785000,
+          "instructions": 617181896,
+          "rss_bytes": 22372352,
+          "cgroup_bytes": 39063552,
+          "others": 0.61
+        },
+        {
+          "wall_ns": 61118314,
+          "cpu_ns": 112321000,
+          "instructions": 606587045,
+          "rss_bytes": 22503424,
+          "cgroup_bytes": 38977536,
+          "others": 0.52
+        },
+        {
+          "wall_ns": 72134758,
+          "cpu_ns": 129401000,
+          "instructions": 598683185,
+          "rss_bytes": 23121920,
+          "cgroup_bytes": 40595456,
+          "others": 0.22
+        },
+        {
+          "wall_ns": 74141058,
+          "cpu_ns": 135102000,
+          "instructions": 614614579,
+          "rss_bytes": 22315008,
+          "cgroup_bytes": 38490112,
+          "others": 0.17
+        }
+      ],
+      "run": [
+        {
+          "wall_ns": 13664909156,
+          "cpu_ns": 13602736000,
+          "instructions": 298222597914,
+          "rss_bytes": 296275968,
+          "cgroup_bytes": null,
+          "others": 0.3
+        },
+        {
+          "wall_ns": 13703648671,
+          "cpu_ns": 13637530000,
+          "instructions": 298519478325,
+          "rss_bytes": 288206848,
+          "cgroup_bytes": null,
+          "others": 0.7
+        },
+        {
+          "wall_ns": 13652371455,
+          "cpu_ns": 13584079000,
+          "instructions": 298400024599,
+          "rss_bytes": 283762688,
+          "cgroup_bytes": null,
+          "others": 0.5
+        },
+        {
+          "wall_ns": 13750137206,
+          "cpu_ns": 13678586000,
+          "instructions": 298754565779,
+          "rss_bytes": 296255488,
+          "cgroup_bytes": null,
+          "others": 0.5
+        },
+        {
+          "wall_ns": 13664197998,
+          "cpu_ns": 13587797000,
+          "instructions": 298243562340,
+          "rss_bytes": 288247808,
+          "cgroup_bytes": null,
+          "others": 0.37
+        }
+      ]
+    },
+    {
+      "example": "binary-trees",
+      "language": "faun",
+      "fingerprint": "af1c7926ccc7084b55fd1d4465ed46ee628536c936609cdf4f78e656940ed49f",
+      "size": 21,
+      "source_bytes": 503,
+      "binary_bytes": 16400,
+      "compile": [
+        {
+          "wall_ns": 26684534,
+          "cpu_ns": 26670000,
+          "instructions": 218081961,
+          "rss_bytes": 22245376,
+          "cgroup_bytes": 12017664,
+          "others": 0.31
+        },
+        {
+          "wall_ns": 22372489,
+          "cpu_ns": 22395000,
+          "instructions": 218082260,
+          "rss_bytes": 22310912,
+          "cgroup_bytes": 11857920,
+          "others": 1.43
+        },
+        {
+          "wall_ns": 21987089,
+          "cpu_ns": 21998000,
+          "instructions": 218082052,
+          "rss_bytes": 22253568,
+          "cgroup_bytes": 12267520,
+          "others": 1.0
+        },
+        {
+          "wall_ns": 25820879,
+          "cpu_ns": 25729000,
+          "instructions": 218081776,
+          "rss_bytes": 22573056,
+          "cgroup_bytes": 12070912,
+          "others": 0.25
+        },
+        {
+          "wall_ns": 27121873,
+          "cpu_ns": 27162000,
+          "instructions": 218081946,
+          "rss_bytes": 22310912,
+          "cgroup_bytes": 12001280,
+          "others": 0.25
+        }
+      ],
+      "run": [
+        {
+          "wall_ns": 4746022086,
+          "cpu_ns": 4728032000,
+          "instructions": 97222519867,
+          "rss_bytes": 201383936,
+          "cgroup_bytes": null,
+          "others": 0.55
+        },
+        {
+          "wall_ns": 4771076134,
+          "cpu_ns": 4754722000,
+          "instructions": 97222519495,
+          "rss_bytes": 201383936,
+          "cgroup_bytes": null,
+          "others": 0.44
+        },
+        {
+          "wall_ns": 4739887206,
+          "cpu_ns": 4722438000,
+          "instructions": 97222520393,
+          "rss_bytes": 201383936,
+          "cgroup_bytes": null,
+          "others": 0.63
+        },
+        {
+          "wall_ns": 4763572887,
+          "cpu_ns": 4744257000,
+          "instructions": 97222520648,
+          "rss_bytes": 201383936,
+          "cgroup_bytes": null,
+          "others": 0.48
+        },
+        {
+          "wall_ns": 4774538973,
+          "cpu_ns": 4753356000,
+          "instructions": 97222521243,
+          "rss_bytes": 201383936,
+          "cgroup_bytes": null,
+          "others": 0.3
+        }
+      ]
+    },
+    {
+      "example": "k-nucleotide",
+      "language": "c",
+      "fingerprint": "1390ac4270e413117dcca977acf624d9624f31335fdaad1274ff3caa4ae3fcc5",
+      "size": 2500000,
+      "source_bytes": 1484,
+      "binary_bytes": 18608,
+      "compile": [
+        {
+          "wall_ns": 179432354,
+          "cpu_ns": 183407000,
+          "instructions": 1635891736,
+          "rss_bytes": 4493312,
+          "cgroup_bytes": 15233024,
+          "others": 1.13
+        },
+        {
+          "wall_ns": 146221639,
+          "cpu_ns": 150693000,
+          "instructions": 1635891676,
+          "rss_bytes": 4493312,
+          "cgroup_bytes": 14962688,
+          "others": 1.5
+        },
+        {
+          "wall_ns": 148807881,
+          "cpu_ns": 153152000,
+          "instructions": 1635891653,
+          "rss_bytes": 4493312,
+          "cgroup_bytes": 15028224,
+          "others": 1.45
+        },
+        {
+          "wall_ns": 150116612,
+          "cpu_ns": 154812000,
+          "instructions": 1635891640,
+          "rss_bytes": 4493312,
+          "cgroup_bytes": 14692352,
+          "others": 1.17
+        },
+        {
+          "wall_ns": 152119219,
+          "cpu_ns": 156095000,
+          "instructions": 1635891511,
+          "rss_bytes": 4493312,
+          "cgroup_bytes": 16007168,
+          "others": 1.37
+        }
+      ],
+      "run": [
+        {
+          "wall_ns": 353398747,
+          "cpu_ns": 352292000,
+          "instructions": 6366016628,
+          "rss_bytes": 18694144,
+          "cgroup_bytes": null,
+          "others": 0.48
+        },
+        {
+          "wall_ns": 332725531,
+          "cpu_ns": 331369000,
+          "instructions": 6366016605,
+          "rss_bytes": 18694144,
+          "cgroup_bytes": null,
+          "others": 1.4
+        },
+        {
+          "wall_ns": 316481186,
+          "cpu_ns": 315125000,
+          "instructions": 6366016580,
+          "rss_bytes": 18694144,
+          "cgroup_bytes": null,
+          "others": 0.53
+        },
+        {
+          "wall_ns": 313346087,
+          "cpu_ns": 312235000,
+          "instructions": 6366016590,
+          "rss_bytes": 18694144,
+          "cgroup_bytes": null,
+          "others": 0.22
+        },
+        {
+          "wall_ns": 312771008,
+          "cpu_ns": 311427000,
+          "instructions": 6366016595,
+          "rss_bytes": 18694144,
+          "cgroup_bytes": null,
+          "others": 0.16
+        }
+      ]
+    },
+    {
+      "example": "k-nucleotide",
+      "language": "rust",
+      "fingerprint": "ba15d1541d6b9f5f9db63855d20cf69997c4e81a722e6ee7c57c67d73943dff5",
+      "size": 2500000,
+      "source_bytes": 931,
+      "binary_bytes": 451456,
+      "compile": [
+        {
+          "wall_ns": 225945808,
+          "cpu_ns": 493959000,
+          "instructions": 3567731931,
+          "rss_bytes": 201756672,
+          "cgroup_bytes": 59846656,
+          "others": 1.03
+        },
+        {
+          "wall_ns": 225568143,
+          "cpu_ns": 493185000,
+          "instructions": 3567951492,
+          "rss_bytes": 202207232,
+          "cgroup_bytes": 59158528,
+          "others": 1.35
+        },
+        {
+          "wall_ns": 223246797,
+          "cpu_ns": 493929000,
+          "instructions": 3568650385,
+          "rss_bytes": 202485760,
+          "cgroup_bytes": 61280256,
+          "others": 1.07
+        },
+        {
+          "wall_ns": 225191334,
+          "cpu_ns": 497283000,
+          "instructions": 3567716455,
+          "rss_bytes": 202383360,
+          "cgroup_bytes": 60993536,
+          "others": 1.17
+        },
+        {
+          "wall_ns": 227282449,
+          "cpu_ns": 493248000,
+          "instructions": 3568671044,
+          "rss_bytes": 201785344,
+          "cgroup_bytes": 59314176,
+          "others": 0.85
+        }
+      ],
+      "run": [
+        {
+          "wall_ns": 701760483,
+          "cpu_ns": 698609000,
+          "instructions": 14072051588,
+          "rss_bytes": 23506944,
+          "cgroup_bytes": null,
+          "others": 0.27
+        },
+        {
+          "wall_ns": 700562995,
+          "cpu_ns": 698115000,
+          "instructions": 14070564624,
+          "rss_bytes": 23273472,
+          "cgroup_bytes": null,
+          "others": 0.29
+        },
+        {
+          "wall_ns": 698893543,
+          "cpu_ns": 696753000,
+          "instructions": 14069959253,
+          "rss_bytes": 23273472,
+          "cgroup_bytes": null,
+          "others": 0.18
+        },
+        {
+          "wall_ns": 700145786,
+          "cpu_ns": 697803000,
+          "instructions": 14070248663,
+          "rss_bytes": 23273472,
+          "cgroup_bytes": null,
+          "others": 0.37
+        },
+        {
+          "wall_ns": 698019569,
+          "cpu_ns": 695743000,
+          "instructions": 14069762238,
+          "rss_bytes": 23273472,
+          "cgroup_bytes": null,
+          "others": 0.35
+        }
+      ]
+    },
+    {
+      "example": "k-nucleotide",
+      "language": "go",
+      "fingerprint": "3cd2bcde04476427c3422744b643e238f234cadc2469e071a6b81a1fec18fc92",
+      "size": 2500000,
+      "source_bytes": 910,
+      "binary_bytes": 1695906,
+      "compile": [
+        {
+          "wall_ns": 71338422,
+          "cpu_ns": 151742000,
+          "instructions": 786863838,
+          "rss_bytes": 23068672,
+          "cgroup_bytes": 42688512,
+          "others": 0.48
+        },
+        {
+          "wall_ns": 73831787,
+          "cpu_ns": 159795000,
+          "instructions": 788322519,
+          "rss_bytes": 23445504,
+          "cgroup_bytes": 42778624,
+          "others": 1.34
+        },
+        {
+          "wall_ns": 73983163,
+          "cpu_ns": 175578000,
+          "instructions": 799337043,
+          "rss_bytes": 22319104,
+          "cgroup_bytes": 43417600,
+          "others": 1.49
+        },
+        {
+          "wall_ns": 74284394,
+          "cpu_ns": 166533000,
+          "instructions": 806992423,
+          "rss_bytes": 22360064,
+          "cgroup_bytes": 43560960,
+          "others": 1.15
+        },
+        {
+          "wall_ns": 76475738,
+          "cpu_ns": 165698000,
+          "instructions": 786078722,
+          "rss_bytes": 23248896,
+          "cgroup_bytes": 44015616,
+          "others": 0.89
+        }
+      ],
+      "run": [
+        {
+          "wall_ns": 643078737,
+          "cpu_ns": 640749000,
+          "instructions": 11568155304,
+          "rss_bytes": 30011392,
+          "cgroup_bytes": null,
+          "others": 0.14
+        },
+        {
+          "wall_ns": 647165971,
+          "cpu_ns": 644659000,
+          "instructions": 11552503832,
+          "rss_bytes": 31801344,
+          "cgroup_bytes": null,
+          "others": 0.32
+        },
+        {
+          "wall_ns": 633033526,
+          "cpu_ns": 630664000,
+          "instructions": 11547514097,
+          "rss_bytes": 30003200,
+          "cgroup_bytes": null,
+          "others": 0.2
+        },
+        {
+          "wall_ns": 636086251,
+          "cpu_ns": 633955000,
+          "instructions": 11544791395,
+          "rss_bytes": 31866880,
+          "cgroup_bytes": null,
+          "others": 0.15
+        },
+        {
+          "wall_ns": 644646329,
+          "cpu_ns": 642216000,
+          "instructions": 11550939289,
+          "rss_bytes": 31744000,
+          "cgroup_bytes": null,
+          "others": 0.24
+        }
+      ]
+    },
+    {
+      "example": "k-nucleotide",
+      "language": "faun",
+      "fingerprint": "f22dee31bea3ddbec7dc05b5c483129bbdeaba327a8e53f2a157895926b39d64",
+      "size": 2500000,
+      "source_bytes": 808,
+      "binary_bytes": 33451,
+      "compile": [
+        {
+          "wall_ns": 70248577,
+          "cpu_ns": 70141000,
+          "instructions": 974709482,
+          "rss_bytes": 32268288,
+          "cgroup_bytes": 22839296,
+          "others": 0.48
+        },
+        {
+          "wall_ns": 70920191,
+          "cpu_ns": 70774000,
+          "instructions": 974709680,
+          "rss_bytes": 32272384,
+          "cgroup_bytes": 22409216,
+          "others": 1.02
+        },
+        {
+          "wall_ns": 72452083,
+          "cpu_ns": 71798000,
+          "instructions": 974710375,
+          "rss_bytes": 32595968,
+          "cgroup_bytes": 22650880,
+          "others": 1.36
+        },
+        {
+          "wall_ns": 71424176,
+          "cpu_ns": 71191000,
+          "instructions": 974709567,
+          "rss_bytes": 32595968,
+          "cgroup_bytes": 22294528,
+          "others": 1.1
+        },
+        {
+          "wall_ns": 87945618,
+          "cpu_ns": 87635000,
+          "instructions": 974709405,
+          "rss_bytes": 32272384,
+          "cgroup_bytes": 22253568,
+          "others": 1.52
+        }
+      ],
+      "run": [
+        {
+          "wall_ns": 1006026186,
+          "cpu_ns": 1001109000,
+          "instructions": 19586443620,
+          "rss_bytes": 532955136,
+          "cgroup_bytes": null,
+          "others": 0.46
+        },
+        {
+          "wall_ns": 996787945,
+          "cpu_ns": 993115000,
+          "instructions": 19586443487,
+          "rss_bytes": 532955136,
+          "cgroup_bytes": null,
+          "others": 0.99
+        },
+        {
+          "wall_ns": 996047242,
+          "cpu_ns": 992245000,
+          "instructions": 19586443509,
+          "rss_bytes": 532955136,
+          "cgroup_bytes": null,
+          "others": 0.13
+        },
+        {
+          "wall_ns": 996787285,
+          "cpu_ns": 992667000,
+          "instructions": 19586443513,
+          "rss_bytes": 532955136,
+          "cgroup_bytes": null,
+          "others": 0.19
+        },
+        {
+          "wall_ns": 1001492862,
+          "cpu_ns": 998019000,
+          "instructions": 19586443499,
+          "rss_bytes": 532955136,
+          "cgroup_bytes": null,
+          "others": 0.28
+        }
+      ]
+    },
+    {
+      "example": "fannkuch-redux",
+      "language": "c",
+      "fingerprint": "77b22f831275b057e0c1344ec586f03b2ec4c49461ef77a2e7f5dba7303c860d",
+      "size": 11,
+      "source_bytes": 504,
+      "binary_bytes": 14464,
+      "compile": [
+        {
+          "wall_ns": 65116629,
+          "cpu_ns": 70959000,
+          "instructions": 475864339,
+          "rss_bytes": 4493312,
+          "cgroup_bytes": 10956800,
+          "others": 0.22
+        },
+        {
+          "wall_ns": 64394311,
+          "cpu_ns": 70035000,
+          "instructions": 475864329,
+          "rss_bytes": 4493312,
+          "cgroup_bytes": 11091968,
+          "others": 0.14
+        },
+        {
+          "wall_ns": 62827902,
+          "cpu_ns": 68285000,
+          "instructions": 475864395,
+          "rss_bytes": 4493312,
+          "cgroup_bytes": 9961472,
+          "others": 0.26
+        },
+        {
+          "wall_ns": 61874416,
+          "cpu_ns": 67194000,
+          "instructions": 475864881,
+          "rss_bytes": 4493312,
+          "cgroup_bytes": 10018816,
+          "others": 0.11
+        },
+        {
+          "wall_ns": 62277730,
+          "cpu_ns": 68461000,
+          "instructions": 475864402,
+          "rss_bytes": 4493312,
+          "cgroup_bytes": 10244096,
+          "others": 0.2
+        }
+      ],
+      "run": [
+        {
+          "wall_ns": 1864229591,
+          "cpu_ns": 1858103000,
+          "instructions": 16262286238,
+          "rss_bytes": 2322432,
+          "cgroup_bytes": null,
+          "others": 0.39
+        },
+        {
+          "wall_ns": 1799324118,
+          "cpu_ns": 1793887000,
+          "instructions": 16262285994,
+          "rss_bytes": 2322432,
+          "cgroup_bytes": null,
+          "others": 0.29
+        },
+        {
+          "wall_ns": 1801747374,
+          "cpu_ns": 1796560000,
+          "instructions": 16262285969,
+          "rss_bytes": 2322432,
+          "cgroup_bytes": null,
+          "others": 0.23
+        },
+        {
+          "wall_ns": 1804528469,
+          "cpu_ns": 1798444000,
+          "instructions": 16262285959,
+          "rss_bytes": 2322432,
+          "cgroup_bytes": null,
+          "others": 0.29
+        },
+        {
+          "wall_ns": 1802040170,
+          "cpu_ns": 1796293000,
+          "instructions": 16262286087,
+          "rss_bytes": 2322432,
+          "cgroup_bytes": null,
+          "others": 0.47
+        }
+      ]
+    },
+    {
+      "example": "fannkuch-redux",
+      "language": "rust",
+      "fingerprint": "06934dee40a1847e5aa589ab75b206a7066de80736dc1580c576697f8adf01fc",
+      "size": 11,
+      "source_bytes": 512,
+      "binary_bytes": 398136,
+      "compile": [
+        {
+          "wall_ns": 191095085,
+          "cpu_ns": 192585000,
+          "instructions": 888646961,
+          "rss_bytes": 171479040,
+          "cgroup_bytes": 45506560,
+          "others": 0.29
+        },
+        {
+          "wall_ns": 191764092,
+          "cpu_ns": 194457000,
+          "instructions": 888428660,
+          "rss_bytes": 169410560,
+          "cgroup_bytes": 45449216,
+          "others": 0.23
+        },
+        {
+          "wall_ns": 192980908,
+          "cpu_ns": 195469000,
+          "instructions": 888436014,
+          "rss_bytes": 168914944,
+          "cgroup_bytes": 46485504,
+          "others": 1.45
+        },
+        {
+          "wall_ns": 189711824,
+          "cpu_ns": 191713000,
+          "instructions": 888435584,
+          "rss_bytes": 170541056,
+          "cgroup_bytes": 45572096,
+          "others": 0.24
+        },
+        {
+          "wall_ns": 190448080,
+          "cpu_ns": 192897000,
+          "instructions": 888647983,
+          "rss_bytes": 171212800,
+          "cgroup_bytes": 45125632,
+          "others": 0.25
+        }
+      ],
+      "run": [
+        {
+          "wall_ns": 1928114718,
+          "cpu_ns": 1922767000,
+          "instructions": 13656562872,
+          "rss_bytes": 2211840,
+          "cgroup_bytes": null,
+          "others": 0.16
+        },
+        {
+          "wall_ns": 1937064981,
+          "cpu_ns": 1931908000,
+          "instructions": 13656562837,
+          "rss_bytes": 2211840,
+          "cgroup_bytes": null,
+          "others": 0.14
+        },
+        {
+          "wall_ns": 1937554696,
+          "cpu_ns": 1931830000,
+          "instructions": 13656562858,
+          "rss_bytes": 2211840,
+          "cgroup_bytes": null,
+          "others": 0.35
+        },
+        {
+          "wall_ns": 1935427742,
+          "cpu_ns": 1928965000,
+          "instructions": 13656563094,
+          "rss_bytes": 2211840,
+          "cgroup_bytes": null,
+          "others": 0.33
+        },
+        {
+          "wall_ns": 1938851184,
+          "cpu_ns": 1932575000,
+          "instructions": 13656563082,
+          "rss_bytes": 2211840,
+          "cgroup_bytes": null,
+          "others": 0.16
+        }
+      ]
+    },
+    {
+      "example": "fannkuch-redux",
+      "language": "go",
+      "fingerprint": "a6ae572680f4210e3a90141a2f0a643ba80775ac96dcf9a8858e70fa34f6cd15",
+      "size": 11,
+      "source_bytes": 503,
+      "binary_bytes": 1675426,
+      "compile": [
+        {
+          "wall_ns": 74108835,
+          "cpu_ns": 142037000,
+          "instructions": 636259214,
+          "rss_bytes": 23240704,
+          "cgroup_bytes": 40648704,
+          "others": 0.22
+        },
+        {
+          "wall_ns": 75621862,
+          "cpu_ns": 135358000,
+          "instructions": 620384262,
+          "rss_bytes": 23515136,
+          "cgroup_bytes": 40222720,
+          "others": 0.17
+        },
+        {
+          "wall_ns": 73549746,
+          "cpu_ns": 137893000,
+          "instructions": 633821775,
+          "rss_bytes": 22286336,
+          "cgroup_bytes": 38817792,
+          "others": 0.16
+        },
+        {
+          "wall_ns": 73652180,
+          "cpu_ns": 137466000,
+          "instructions": 628040853,
+          "rss_bytes": 23015424,
+          "cgroup_bytes": 39768064,
+          "others": 0.13
+        },
+        {
+          "wall_ns": 73447984,
+          "cpu_ns": 137848000,
+          "instructions": 621265379,
+          "rss_bytes": 22384640,
+          "cgroup_bytes": 38285312,
+          "others": 0.2
+        }
+      ],
+      "run": [
+        {
+          "wall_ns": 1846643094,
+          "cpu_ns": 1841137000,
+          "instructions": 20880029065,
+          "rss_bytes": 1531904,
+          "cgroup_bytes": null,
+          "others": 0.16
+        },
+        {
+          "wall_ns": 1867139523,
+          "cpu_ns": 1860555000,
+          "instructions": 20880048520,
+          "rss_bytes": 1531904,
+          "cgroup_bytes": null,
+          "others": 0.61
+        },
+        {
+          "wall_ns": 1857251424,
+          "cpu_ns": 1851339000,
+          "instructions": 20880029974,
+          "rss_bytes": 1531904,
+          "cgroup_bytes": null,
+          "others": 0.44
+        },
+        {
+          "wall_ns": 1853014964,
+          "cpu_ns": 1846061000,
+          "instructions": 20880016173,
+          "rss_bytes": 1531904,
+          "cgroup_bytes": null,
+          "others": 0.16
+        },
+        {
+          "wall_ns": 1914200541,
+          "cpu_ns": 1907326000,
+          "instructions": 20880051980,
+          "rss_bytes": 1531904,
+          "cgroup_bytes": null,
+          "others": 0.35
+        }
+      ]
+    },
+    {
+      "example": "fannkuch-redux",
+      "language": "faun",
+      "fingerprint": "11631802d6a1ab72b95754ee688a495d4f62c65be61d500ab19beb432e2e01dc",
+      "size": 11,
+      "source_bytes": 640,
+      "binary_bytes": 21361,
+      "compile": [
+        {
+          "wall_ns": 37222762,
+          "cpu_ns": 36938000,
+          "instructions": 333963336,
+          "rss_bytes": 24666112,
+          "cgroup_bytes": 14688256,
+          "others": 0.43
+        },
+        {
+          "wall_ns": 35829502,
+          "cpu_ns": 35746000,
+          "instructions": 333963235,
+          "rss_bytes": 24932352,
+          "cgroup_bytes": 14901248,
+          "others": 0.15
+        },
+        {
+          "wall_ns": 35951413,
+          "cpu_ns": 35918000,
+          "instructions": 333962736,
+          "rss_bytes": 24932352,
+          "cgroup_bytes": 14393344,
+          "others": 0.25
+        },
+        {
+          "wall_ns": 35807230,
+          "cpu_ns": 35806000,
+          "instructions": 333962718,
+          "rss_bytes": 24670208,
+          "cgroup_bytes": 14110720,
+          "others": 0.21
+        },
+        {
+          "wall_ns": 36905851,
+          "cpu_ns": 36749000,
+          "instructions": 333962739,
+          "rss_bytes": 24666112,
+          "cgroup_bytes": 14954496,
+          "others": 0.29
+        }
+      ],
+      "run": [
+        {
+          "wall_ns": 2580928197,
+          "cpu_ns": 2574115000,
+          "instructions": 50810470666,
+          "rss_bytes": 61440,
+          "cgroup_bytes": null,
+          "others": 0.33
+        },
+        {
+          "wall_ns": 2583302653,
+          "cpu_ns": 2574940000,
+          "instructions": 50810470939,
+          "rss_bytes": 61440,
+          "cgroup_bytes": null,
+          "others": 0.19
+        },
+        {
+          "wall_ns": 2587324110,
+          "cpu_ns": 2579305000,
+          "instructions": 50810470879,
+          "rss_bytes": 61440,
+          "cgroup_bytes": null,
+          "others": 0.21
+        },
+        {
+          "wall_ns": 2577642536,
+          "cpu_ns": 2569405000,
+          "instructions": 50810470967,
+          "rss_bytes": 61440,
+          "cgroup_bytes": null,
+          "others": 0.15
+        },
+        {
+          "wall_ns": 2589052392,
+          "cpu_ns": 2581705000,
+          "instructions": 50810470746,
+          "rss_bytes": 61440,
+          "cgroup_bytes": null,
+          "others": 0.22
+        }
+      ]
+    },
+    {
+      "example": "run-length",
+      "language": "c",
+      "fingerprint": "a9a0ae918c179f5cd52f5e56062643ee19a4259cde37f4bed93910a8e730e1ea",
+      "size": 2000000,
+      "source_bytes": 251,
+      "binary_bytes": 14464,
+      "compile": [
+        {
+          "wall_ns": 43124977,
+          "cpu_ns": 49117000,
+          "instructions": 292737018,
+          "rss_bytes": 4493312,
+          "cgroup_bytes": 9957376,
+          "others": 0.24
+        },
+        {
+          "wall_ns": 44242722,
+          "cpu_ns": 50093000,
+          "instructions": 292737024,
+          "rss_bytes": 4493312,
+          "cgroup_bytes": 10883072,
+          "others": 0.18
+        },
+        {
+          "wall_ns": 41377670,
+          "cpu_ns": 47017000,
+          "instructions": 292737416,
+          "rss_bytes": 4493312,
+          "cgroup_bytes": 9912320,
+          "others": 0.21
+        },
+        {
+          "wall_ns": 44347141,
+          "cpu_ns": 49851000,
+          "instructions": 292737036,
+          "rss_bytes": 4493312,
+          "cgroup_bytes": 10391552,
+          "others": 0.58
+        },
+        {
+          "wall_ns": 42098655,
+          "cpu_ns": 47208000,
+          "instructions": 292737025,
+          "rss_bytes": 4493312,
+          "cgroup_bytes": 10416128,
+          "others": 0.35
+        }
+      ],
+      "run": [
+        {
+          "wall_ns": 901931137,
+          "cpu_ns": 898402000,
+          "instructions": 22315922486,
+          "rss_bytes": 2359296,
+          "cgroup_bytes": null,
+          "others": 0.18
+        },
+        {
+          "wall_ns": 888494434,
+          "cpu_ns": 885285000,
+          "instructions": 22315922429,
+          "rss_bytes": 2359296,
+          "cgroup_bytes": null,
+          "others": 0.65
+        },
+        {
+          "wall_ns": 1001422022,
+          "cpu_ns": 997336000,
+          "instructions": 22315922430,
+          "rss_bytes": 2359296,
+          "cgroup_bytes": null,
+          "others": 0.44
+        },
+        {
+          "wall_ns": 1015585954,
+          "cpu_ns": 1010054000,
+          "instructions": 22315922277,
+          "rss_bytes": 2359296,
+          "cgroup_bytes": null,
+          "others": 1.04
+        },
+        {
+          "wall_ns": 918203968,
+          "cpu_ns": 914689000,
+          "instructions": 22315922192,
+          "rss_bytes": 2359296,
+          "cgroup_bytes": null,
+          "others": 0.98
+        }
+      ]
+    },
+    {
+      "example": "run-length",
+      "language": "rust",
+      "fingerprint": "ed290c48af5634aa988e7bc44a1129809a6f8b65fbacd9390cece03accc604e3",
+      "size": 2000000,
+      "source_bytes": 287,
+      "binary_bytes": 406384,
+      "compile": [
+        {
+          "wall_ns": 170566716,
+          "cpu_ns": 232013000,
+          "instructions": 1081875950,
+          "rss_bytes": 177164288,
+          "cgroup_bytes": 47538176,
+          "others": 0.3
+        },
+        {
+          "wall_ns": 170521352,
+          "cpu_ns": 232542000,
+          "instructions": 1081766615,
+          "rss_bytes": 177520640,
+          "cgroup_bytes": 47652864,
+          "others": 0.35
+        },
+        {
+          "wall_ns": 173534646,
+          "cpu_ns": 234956000,
+          "instructions": 1081837541,
+          "rss_bytes": 177381376,
+          "cgroup_bytes": 47329280,
+          "others": 0.73
+        },
+        {
+          "wall_ns": 169698317,
+          "cpu_ns": 229537000,
+          "instructions": 1081811760,
+          "rss_bytes": 177291264,
+          "cgroup_bytes": 46821376,
+          "others": 0.58
+        },
+        {
+          "wall_ns": 171073300,
+          "cpu_ns": 232432000,
+          "instructions": 1081906189,
+          "rss_bytes": 177819648,
+          "cgroup_bytes": 47165440,
+          "others": 0.24
+        }
+      ],
+      "run": [
+        {
+          "wall_ns": 864339282,
+          "cpu_ns": 861178000,
+          "instructions": 14345854574,
+          "rss_bytes": 2367488,
+          "cgroup_bytes": null,
+          "others": 0.1
+        },
+        {
+          "wall_ns": 865857939,
+          "cpu_ns": 862396000,
+          "instructions": 14345854498,
+          "rss_bytes": 2367488,
+          "cgroup_bytes": null,
+          "others": 0.4
+        },
+        {
+          "wall_ns": 868501557,
+          "cpu_ns": 865360000,
+          "instructions": 14345854449,
+          "rss_bytes": 2367488,
+          "cgroup_bytes": null,
+          "others": 0.24
+        },
+        {
+          "wall_ns": 876766226,
+          "cpu_ns": 873469000,
+          "instructions": 14345854285,
+          "rss_bytes": 2367488,
+          "cgroup_bytes": null,
+          "others": 1.08
+        },
+        {
+          "wall_ns": 891718249,
+          "cpu_ns": 888247000,
+          "instructions": 14345854282,
+          "rss_bytes": 2367488,
+          "cgroup_bytes": null,
+          "others": 1.28
+        }
+      ]
+    },
+    {
+      "example": "run-length",
+      "language": "go",
+      "fingerprint": "c255040b7f3e871fe5790be174ad9f9b96d0563a99af120a67260ffd723d6500",
+      "size": 2000000,
+      "source_bytes": 355,
+      "binary_bytes": 1675426,
+      "compile": [
+        {
+          "wall_ns": 105268963,
+          "cpu_ns": 144373000,
+          "instructions": 625442290,
+          "rss_bytes": 22704128,
+          "cgroup_bytes": 41885696,
+          "others": 0.21
+        },
+        {
+          "wall_ns": 72628156,
+          "cpu_ns": 137974000,
+          "instructions": 628800117,
+          "rss_bytes": 22028288,
+          "cgroup_bytes": 42119168,
+          "others": 0.14
+        },
+        {
+          "wall_ns": 76984611,
+          "cpu_ns": 146717000,
+          "instructions": 636760381,
+          "rss_bytes": 22908928,
+          "cgroup_bytes": 42311680,
+          "others": 0.45
+        },
+        {
+          "wall_ns": 78728752,
+          "cpu_ns": 144606000,
+          "instructions": 636119117,
+          "rss_bytes": 23371776,
+          "cgroup_bytes": 43225088,
+          "others": 0.21
+        },
+        {
+          "wall_ns": 76134584,
+          "cpu_ns": 141330000,
+          "instructions": 624537884,
+          "rss_bytes": 22016000,
+          "cgroup_bytes": 41836544,
+          "others": 0.2
+        }
+      ],
+      "run": [
+        {
+          "wall_ns": 481866213,
+          "cpu_ns": 479440000,
+          "instructions": 6313281714,
+          "rss_bytes": 7045120,
+          "cgroup_bytes": null,
+          "others": 0.2
+        },
+        {
+          "wall_ns": 481635213,
+          "cpu_ns": 479475000,
+          "instructions": 6290223026,
+          "rss_bytes": 7061504,
+          "cgroup_bytes": null,
+          "others": 0.08
+        },
+        {
+          "wall_ns": 486454821,
+          "cpu_ns": 484465000,
+          "instructions": 6300332767,
+          "rss_bytes": 6991872,
+          "cgroup_bytes": null,
+          "others": 0.45
+        },
+        {
+          "wall_ns": 499988815,
+          "cpu_ns": 497765000,
+          "instructions": 6361993330,
+          "rss_bytes": 6619136,
+          "cgroup_bytes": null,
+          "others": 1.32
+        },
+        {
+          "wall_ns": 498402326,
+          "cpu_ns": 495886000,
+          "instructions": 6315871536,
+          "rss_bytes": 6848512,
+          "cgroup_bytes": null,
+          "others": 1.01
+        }
+      ]
+    },
+    {
+      "example": "run-length",
+      "language": "faun",
+      "fingerprint": "e68e7c6fe260e1e0e65853eabfd1da24a6f3f974aeb861d3724d52b30294e87e",
+      "size": 2000000,
+      "source_bytes": 292,
+      "binary_bytes": 11410,
+      "compile": [
+        {
+          "wall_ns": 27242772,
+          "cpu_ns": 27311000,
+          "instructions": 228233331,
+          "rss_bytes": 22589440,
+          "cgroup_bytes": 12468224,
+          "others": 0.19
+        },
+        {
+          "wall_ns": 26404485,
+          "cpu_ns": 26373000,
+          "instructions": 228233345,
+          "rss_bytes": 22835200,
+          "cgroup_bytes": 12730368,
+          "others": 0.17
+        },
+        {
+          "wall_ns": 26913329,
+          "cpu_ns": 26866000,
+          "instructions": 228233340,
+          "rss_bytes": 22638592,
+          "cgroup_bytes": 12595200,
+          "others": 0.59
+        },
+        {
+          "wall_ns": 26879145,
+          "cpu_ns": 26941000,
+          "instructions": 228233398,
+          "rss_bytes": 22310912,
+          "cgroup_bytes": 12500992,
+          "others": 0.33
+        },
+        {
+          "wall_ns": 26420306,
+          "cpu_ns": 26509000,
+          "instructions": 228233396,
+          "rss_bytes": 22831104,
+          "cgroup_bytes": 12414976,
+          "others": 0.21
+        }
+      ],
+      "run": [
+        {
+          "wall_ns": 2204667048,
+          "cpu_ns": 2195451000,
+          "instructions": 45354287145,
+          "rss_bytes": 699977728,
+          "cgroup_bytes": null,
+          "others": 0.41
+        },
+        {
+          "wall_ns": 2204145556,
+          "cpu_ns": 2194735000,
+          "instructions": 45354287185,
+          "rss_bytes": 699977728,
+          "cgroup_bytes": null,
+          "others": 1.3
+        },
+        {
+          "wall_ns": 2229212178,
+          "cpu_ns": 2218879000,
+          "instructions": 45354287172,
+          "rss_bytes": 699977728,
+          "cgroup_bytes": null,
+          "others": 1.12
+        },
+        {
+          "wall_ns": 2317088115,
+          "cpu_ns": 2300209000,
+          "instructions": 45354286742,
+          "rss_bytes": 699977728,
+          "cgroup_bytes": null,
+          "others": 1.01
+        },
+        {
+          "wall_ns": 2343934801,
+          "cpu_ns": 2309634000,
+          "instructions": 45354290018,
+          "rss_bytes": 699977728,
+          "cgroup_bytes": null,
+          "others": 1.51
+        }
+      ]
+    },
+    {
+      "example": "word-frequency",
+      "language": "c",
+      "fingerprint": "7f95eb0530283d66ff26991c8345e4be5a71ec5466dfb1831d868af0f8a15e38",
+      "size": 10000000,
+      "source_bytes": 719,
+      "binary_bytes": 14528,
+      "compile": [
+        {
+          "wall_ns": 116052981,
+          "cpu_ns": 121743000,
+          "instructions": 1013890658,
+          "rss_bytes": 4493312,
+          "cgroup_bytes": 14237696,
+          "others": 0.18
+        },
+        {
+          "wall_ns": 115520122,
+          "cpu_ns": 120977000,
+          "instructions": 1013890655,
+          "rss_bytes": 4493312,
+          "cgroup_bytes": 13905920,
+          "others": 0.18
+        },
+        {
+          "wall_ns": 114683777,
+          "cpu_ns": 120014000,
+          "instructions": 1013890661,
+          "rss_bytes": 4493312,
+          "cgroup_bytes": 14262272,
+          "others": 0.3
+        },
+        {
+          "wall_ns": 113548917,
+          "cpu_ns": 119114000,
+          "instructions": 1013891048,
+          "rss_bytes": 4493312,
+          "cgroup_bytes": 13676544,
+          "others": 0.38
+        },
+        {
+          "wall_ns": 117065049,
+          "cpu_ns": 122502000,
+          "instructions": 1013890650,
+          "rss_bytes": 4493312,
+          "cgroup_bytes": 13901824,
+          "others": 0.27
+        }
+      ],
+      "run": [
+        {
+          "wall_ns": 566624596,
+          "cpu_ns": 564741000,
+          "instructions": 5474635483,
+          "rss_bytes": 5386240,
+          "cgroup_bytes": null,
+          "others": 0.25
+        },
+        {
+          "wall_ns": 523485371,
+          "cpu_ns": 521791000,
+          "instructions": 5474635398,
+          "rss_bytes": 5386240,
+          "cgroup_bytes": null,
+          "others": 0.21
+        },
+        {
+          "wall_ns": 543770135,
+          "cpu_ns": 541262000,
+          "instructions": 5474635550,
+          "rss_bytes": 5386240,
+          "cgroup_bytes": null,
+          "others": 0.47
+        },
+        {
+          "wall_ns": 560212579,
+          "cpu_ns": 556678000,
+          "instructions": 5474635535,
+          "rss_bytes": 5386240,
+          "cgroup_bytes": null,
+          "others": 0.28
+        },
+        {
+          "wall_ns": 519159348,
+          "cpu_ns": 517195000,
+          "instructions": 5474635427,
+          "rss_bytes": 5386240,
+          "cgroup_bytes": null,
+          "others": 0.18
+        }
+      ]
+    },
+    {
+      "example": "word-frequency",
+      "language": "rust",
+      "fingerprint": "e1fd5a271b4f9675748947d764c49f471f420120d7029d65369f91f511d770e9",
+      "size": 10000000,
+      "source_bytes": 402,
+      "binary_bytes": 426880,
+      "compile": [
+        {
+          "wall_ns": 234992953,
+          "cpu_ns": 487861000,
+          "instructions": 2699986574,
+          "rss_bytes": 192299008,
+          "cgroup_bytes": 57982976,
+          "others": 0.26
+        },
+        {
+          "wall_ns": 234393076,
+          "cpu_ns": 486371000,
+          "instructions": 2700035007,
+          "rss_bytes": 193183744,
+          "cgroup_bytes": 57360384,
+          "others": 1.49
+        },
+        {
+          "wall_ns": 229890616,
+          "cpu_ns": 480608000,
+          "instructions": 2699806587,
+          "rss_bytes": 193351680,
+          "cgroup_bytes": 57872384,
+          "others": 0.26
+        },
+        {
+          "wall_ns": 230047422,
+          "cpu_ns": 484962000,
+          "instructions": 2699840740,
+          "rss_bytes": 193933312,
+          "cgroup_bytes": 56217600,
+          "others": 0.29
+        },
+        {
+          "wall_ns": 232664130,
+          "cpu_ns": 487292000,
+          "instructions": 2699522638,
+          "rss_bytes": 194342912,
+          "cgroup_bytes": 58478592,
+          "others": 0.25
+        }
+      ],
+      "run": [
+        {
+          "wall_ns": 403394359,
+          "cpu_ns": 402008000,
+          "instructions": 6074094555,
+          "rss_bytes": 82280448,
+          "cgroup_bytes": null,
+          "others": 0.24
+        },
+        {
+          "wall_ns": 404161903,
+          "cpu_ns": 402815000,
+          "instructions": 6073764798,
+          "rss_bytes": 82284544,
+          "cgroup_bytes": null,
+          "others": 0.17
+        },
+        {
+          "wall_ns": 403334505,
+          "cpu_ns": 401795000,
+          "instructions": 6073862898,
+          "rss_bytes": 82284544,
+          "cgroup_bytes": null,
+          "others": 0.38
+        },
+        {
+          "wall_ns": 404292642,
+          "cpu_ns": 402647000,
+          "instructions": 6074005660,
+          "rss_bytes": 82284544,
+          "cgroup_bytes": null,
+          "others": 0.19
+        },
+        {
+          "wall_ns": 403366327,
+          "cpu_ns": 401789000,
+          "instructions": 6074048417,
+          "rss_bytes": 82284544,
+          "cgroup_bytes": null,
+          "others": 0.18
+        }
+      ]
+    },
+    {
+      "example": "word-frequency",
+      "language": "go",
+      "fingerprint": "f8d8ff2334b60d13efc12b24dcc6c56f512651e77303c52fdc3a83c359bdc977",
+      "size": 10000000,
+      "source_bytes": 450,
+      "binary_bytes": 1712290,
+      "compile": [
+        {
+          "wall_ns": 83118251,
+          "cpu_ns": 178249000,
+          "instructions": 793559662,
+          "rss_bytes": 22982656,
+          "cgroup_bytes": 44269568,
+          "others": 0.28
+        },
+        {
+          "wall_ns": 73184620,
+          "cpu_ns": 157540000,
+          "instructions": 780767771,
+          "rss_bytes": 24109056,
+          "cgroup_bytes": 43896832,
+          "others": 0.2
+        },
+        {
+          "wall_ns": 80958549,
+          "cpu_ns": 174079000,
+          "instructions": 788660620,
+          "rss_bytes": 22982656,
+          "cgroup_bytes": 43917312,
+          "others": 0.15
+        },
+        {
+          "wall_ns": 83983130,
+          "cpu_ns": 174009000,
+          "instructions": 781793464,
+          "rss_bytes": 22360064,
+          "cgroup_bytes": 42778624,
+          "others": 0.35
+        },
+        {
+          "wall_ns": 81998590,
+          "cpu_ns": 174385000,
+          "instructions": 787832766,
+          "rss_bytes": 22151168,
+          "cgroup_bytes": 43126784,
+          "others": 0.29
+        }
+      ],
+      "run": [
+        {
+          "wall_ns": 492154189,
+          "cpu_ns": 490226000,
+          "instructions": 7683565613,
+          "rss_bytes": 197394432,
+          "cgroup_bytes": null,
+          "others": 0.2
+        },
+        {
+          "wall_ns": 491965352,
+          "cpu_ns": 489673000,
+          "instructions": 7679235477,
+          "rss_bytes": 198258688,
+          "cgroup_bytes": null,
+          "others": 1.46
+        },
+        {
+          "wall_ns": 496700123,
+          "cpu_ns": 493941000,
+          "instructions": 7638774599,
+          "rss_bytes": 197996544,
+          "cgroup_bytes": null,
+          "others": 0.81
+        },
+        {
+          "wall_ns": 489968941,
+          "cpu_ns": 487845000,
+          "instructions": 7683210668,
+          "rss_bytes": 197705728,
+          "cgroup_bytes": null,
+          "others": 0.18
+        },
+        {
+          "wall_ns": 488604696,
+          "cpu_ns": 486664000,
+          "instructions": 7689049965,
+          "rss_bytes": 197705728,
+          "cgroup_bytes": null,
+          "others": 0.17
+        }
+      ]
+    },
+    {
+      "example": "word-frequency",
+      "language": "faun",
+      "fingerprint": "59e5449925bca0f9f6354948c84e096d3521fde28793d6b13ef471b1baed95fc",
+      "size": 10000000,
+      "source_bytes": 439,
+      "binary_bytes": 23089,
+      "compile": [
+        {
+          "wall_ns": 41908002,
+          "cpu_ns": 41921000,
+          "instructions": 395810400,
+          "rss_bytes": 26271744,
+          "cgroup_bytes": 16588800,
+          "others": 0.16
+        },
+        {
+          "wall_ns": 41605939,
+          "cpu_ns": 41410000,
+          "instructions": 395810982,
+          "rss_bytes": 25980928,
+          "cgroup_bytes": 15822848,
+          "others": 0.58
+        },
+        {
+          "wall_ns": 42709490,
+          "cpu_ns": 42597000,
+          "instructions": 395810892,
+          "rss_bytes": 25718784,
+          "cgroup_bytes": 15978496,
+          "others": 0.45
+        },
+        {
+          "wall_ns": 42338727,
+          "cpu_ns": 42292000,
+          "instructions": 395810788,
+          "rss_bytes": 25980928,
+          "cgroup_bytes": 16076800,
+          "others": 0.68
+        },
+        {
+          "wall_ns": 42300716,
+          "cpu_ns": 42345000,
+          "instructions": 395810094,
+          "rss_bytes": 25976832,
+          "cgroup_bytes": 15622144,
+          "others": 0.94
+        }
+      ],
+      "run": [
+        {
+          "wall_ns": 925707549,
+          "cpu_ns": 922600000,
+          "instructions": 13299024909,
+          "rss_bytes": 174895104,
+          "cgroup_bytes": null,
+          "others": 0.34
+        },
+        {
+          "wall_ns": 917198678,
+          "cpu_ns": 913765000,
+          "instructions": 13299024973,
+          "rss_bytes": 174895104,
+          "cgroup_bytes": null,
+          "others": 0.24
+        },
+        {
+          "wall_ns": 903761650,
+          "cpu_ns": 899416000,
+          "instructions": 13299025100,
+          "rss_bytes": 174895104,
+          "cgroup_bytes": null,
+          "others": 0.64
+        },
+        {
+          "wall_ns": 894937314,
+          "cpu_ns": 891184000,
+          "instructions": 13299024994,
+          "rss_bytes": 174895104,
+          "cgroup_bytes": null,
+          "others": 0.34
+        },
+        {
+          "wall_ns": 892597471,
+          "cpu_ns": 889443000,
+          "instructions": 13299024823,
+          "rss_bytes": 174895104,
+          "cgroup_bytes": null,
+          "others": 0.34
+        }
+      ]
+    },
+    {
+      "example": "calculator",
+      "language": "c",
+      "fingerprint": "1a24c4bd4eacee652ded471a13d720e7d4e8534f35b26eed6f92c5a4eaba4566",
+      "size": 5000000,
+      "source_bytes": 529,
+      "binary_bytes": 14472,
+      "compile": [
+        {
+          "wall_ns": 73518777,
+          "cpu_ns": 81389000,
+          "instructions": 499654041,
+          "rss_bytes": 4493312,
+          "cgroup_bytes": 10964992,
+          "others": 1.08
+        },
+        {
+          "wall_ns": 70074107,
+          "cpu_ns": 74576000,
+          "instructions": 499654023,
+          "rss_bytes": 4493312,
+          "cgroup_bytes": 9961472,
+          "others": 1.13
+        },
+        {
+          "wall_ns": 65762316,
+          "cpu_ns": 71335000,
+          "instructions": 499654211,
+          "rss_bytes": 4493312,
+          "cgroup_bytes": 11030528,
+          "others": 0.68
+        },
+        {
+          "wall_ns": 65577196,
+          "cpu_ns": 71359000,
+          "instructions": 499654093,
+          "rss_bytes": 4493312,
+          "cgroup_bytes": 10833920,
+          "others": 0.36
+        },
+        {
+          "wall_ns": 65050209,
+          "cpu_ns": 71906000,
+          "instructions": 499654030,
+          "rss_bytes": 4493312,
+          "cgroup_bytes": 10526720,
+          "others": 0.3
+        }
+      ],
+      "run": [
+        {
+          "wall_ns": 684500951,
+          "cpu_ns": 682363000,
+          "instructions": 8388549855,
+          "rss_bytes": 2396160,
+          "cgroup_bytes": null,
+          "others": 0.25
+        },
+        {
+          "wall_ns": 653132717,
+          "cpu_ns": 648685000,
+          "instructions": 8388550204,
+          "rss_bytes": 2396160,
+          "cgroup_bytes": null,
+          "others": 1.22
+        },
+        {
+          "wall_ns": 659132056,
+          "cpu_ns": 656325000,
+          "instructions": 8388549778,
+          "rss_bytes": 2396160,
+          "cgroup_bytes": null,
+          "others": 1.56
+        },
+        {
+          "wall_ns": 656233163,
+          "cpu_ns": 653389000,
+          "instructions": 8388549860,
+          "rss_bytes": 2396160,
+          "cgroup_bytes": null,
+          "others": 0.85
+        },
+        {
+          "wall_ns": 657137976,
+          "cpu_ns": 654746000,
+          "instructions": 8388549771,
+          "rss_bytes": 2396160,
+          "cgroup_bytes": null,
+          "others": 1.3
+        }
+      ]
+    },
+    {
+      "example": "calculator",
+      "language": "rust",
+      "fingerprint": "b1716671f5d4b0e86e2d396f55ddc524448aad76d6177cbebc09d352cd947693",
+      "size": 5000000,
+      "source_bytes": 606,
+      "binary_bytes": 406384,
+      "compile": [
+        {
+          "wall_ns": 229820022,
+          "cpu_ns": 231629000,
+          "instructions": 1032792783,
+          "rss_bytes": 172032000,
+          "cgroup_bytes": 45592576,
+          "others": 1.16
+        },
+        {
+          "wall_ns": 227119751,
+          "cpu_ns": 229336000,
+          "instructions": 1032792947,
+          "rss_bytes": 172679168,
+          "cgroup_bytes": 44400640,
+          "others": 1.22
+        },
+        {
+          "wall_ns": 213294096,
+          "cpu_ns": 216202000,
+          "instructions": 1032805347,
+          "rss_bytes": 173826048,
+          "cgroup_bytes": 45039616,
+          "others": 0.21
+        },
+        {
+          "wall_ns": 210124605,
+          "cpu_ns": 212355000,
+          "instructions": 1032793119,
+          "rss_bytes": 174465024,
+          "cgroup_bytes": 45670400,
+          "others": 0.16
+        },
+        {
+          "wall_ns": 207181574,
+          "cpu_ns": 209960000,
+          "instructions": 1032793580,
+          "rss_bytes": 172945408,
+          "cgroup_bytes": 45047808,
+          "others": 0.24
+        }
+      ],
+      "run": [
+        {
+          "wall_ns": 727572269,
+          "cpu_ns": 725236000,
+          "instructions": 9335194699,
+          "rss_bytes": 2269184,
+          "cgroup_bytes": null,
+          "others": 0.16
+        },
+        {
+          "wall_ns": 746916981,
+          "cpu_ns": 743338000,
+          "instructions": 9335194685,
+          "rss_bytes": 2269184,
+          "cgroup_bytes": null,
+          "others": 1.44
+        },
+        {
+          "wall_ns": 758728169,
+          "cpu_ns": 755440000,
+          "instructions": 9335194600,
+          "rss_bytes": 2269184,
+          "cgroup_bytes": null,
+          "others": 1.41
+        },
+        {
+          "wall_ns": 752949805,
+          "cpu_ns": 742637000,
+          "instructions": 9335195449,
+          "rss_bytes": 2269184,
+          "cgroup_bytes": null,
+          "others": 1.17
+        },
+        {
+          "wall_ns": 738307162,
+          "cpu_ns": 735672000,
+          "instructions": 9335194573,
+          "rss_bytes": 2269184,
+          "cgroup_bytes": null,
+          "others": 1.09
+        }
+      ]
+    },
+    {
+      "example": "calculator",
+      "language": "go",
+      "fingerprint": "75cc20ceea50ba2bdfc1e672fb6b67a3bdb0b9417385c6e9a23c5b1a11ac7ccc",
+      "size": 5000000,
+      "source_bytes": 699,
+      "binary_bytes": 1679522,
+      "compile": [
+        {
+          "wall_ns": 84562957,
+          "cpu_ns": 161388000,
+          "instructions": 665387649,
+          "rss_bytes": 22372352,
+          "cgroup_bytes": 40300544,
+          "others": 1.14
+        },
+        {
+          "wall_ns": 86054852,
+          "cpu_ns": 163106000,
+          "instructions": 656106787,
+          "rss_bytes": 22048768,
+          "cgroup_bytes": 42545152,
+          "others": 1.13
+        },
+        {
+          "wall_ns": 76273377,
+          "cpu_ns": 147686000,
+          "instructions": 651934231,
+          "rss_bytes": 22618112,
+          "cgroup_bytes": 43577344,
+          "others": 0.48
+        },
+        {
+          "wall_ns": 76342789,
+          "cpu_ns": 146382000,
+          "instructions": 653790098,
+          "rss_bytes": 22327296,
+          "cgroup_bytes": 43487232,
+          "others": 0.13
+        },
+        {
+          "wall_ns": 75986775,
+          "cpu_ns": 144591000,
+          "instructions": 646997984,
+          "rss_bytes": 21893120,
+          "cgroup_bytes": 41353216,
+          "others": 0.21
+        }
+      ],
+      "run": [
+        {
+          "wall_ns": 1308869828,
+          "cpu_ns": 1303964000,
+          "instructions": 22430071194,
+          "rss_bytes": 7147520,
+          "cgroup_bytes": null,
+          "others": 0.24
+        },
+        {
+          "wall_ns": 1372147046,
+          "cpu_ns": 1359826000,
+          "instructions": 22393007910,
+          "rss_bytes": 6832128,
+          "cgroup_bytes": null,
+          "others": 1.15
+        },
+        {
+          "wall_ns": 1330242296,
+          "cpu_ns": 1323370000,
+          "instructions": 22347053678,
+          "rss_bytes": 6918144,
+          "cgroup_bytes": null,
+          "others": 1.44
+        },
+        {
+          "wall_ns": 1310544902,
+          "cpu_ns": 1304152000,
+          "instructions": 22387565406,
+          "rss_bytes": 7110656,
+          "cgroup_bytes": null,
+          "others": 0.24
+        },
+        {
+          "wall_ns": 1319986347,
+          "cpu_ns": 1313132000,
+          "instructions": 22415976096,
+          "rss_bytes": 6860800,
+          "cgroup_bytes": null,
+          "others": 1.4
+        }
+      ]
+    },
+    {
+      "example": "calculator",
+      "language": "faun",
+      "fingerprint": "363a8359a4cea52d10dcc92917e0ebe30c7681f15d29d72d75ef409edca99be8",
+      "size": 5000000,
+      "source_bytes": 575,
+      "binary_bytes": 22289,
+      "compile": [
+        {
+          "wall_ns": 40428570,
+          "cpu_ns": 40231000,
+          "instructions": 326949377,
+          "rss_bytes": 25194496,
+          "cgroup_bytes": 16130048,
+          "others": 1.24
+        },
+        {
+          "wall_ns": 39362914,
+          "cpu_ns": 39254000,
+          "instructions": 326950965,
+          "rss_bytes": 25133056,
+          "cgroup_bytes": 15540224,
+          "others": 1.54
+        },
+        {
+          "wall_ns": 36837423,
+          "cpu_ns": 36752000,
+          "instructions": 326949368,
+          "rss_bytes": 25194496,
+          "cgroup_bytes": 15638528,
+          "others": 0.15
+        },
+        {
+          "wall_ns": 35530510,
+          "cpu_ns": 35502000,
+          "instructions": 326949395,
+          "rss_bytes": 25980928,
+          "cgroup_bytes": 15679488,
+          "others": 0.15
+        },
+        {
+          "wall_ns": 37413915,
+          "cpu_ns": 37278000,
+          "instructions": 326949836,
+          "rss_bytes": 25718784,
+          "cgroup_bytes": 16396288,
+          "others": 0.17
+        }
+      ],
+      "run": [
+        {
+          "wall_ns": 1945438696,
+          "cpu_ns": 1938246000,
+          "instructions": 37058529314,
+          "rss_bytes": 870973440,
+          "cgroup_bytes": null,
+          "others": 0.24
+        },
+        {
+          "wall_ns": 2032135748,
+          "cpu_ns": 2018570000,
+          "instructions": 37058529579,
+          "rss_bytes": 870973440,
+          "cgroup_bytes": null,
+          "others": 1.21
+        },
+        {
+          "wall_ns": 2011471278,
+          "cpu_ns": 2001061000,
+          "instructions": 37058529441,
+          "rss_bytes": 870973440,
+          "cgroup_bytes": null,
+          "others": 1.51
+        },
+        {
+          "wall_ns": 2011419059,
+          "cpu_ns": 2003062000,
+          "instructions": 37058529343,
+          "rss_bytes": 870973440,
+          "cgroup_bytes": null,
+          "others": 1.02
+        },
+        {
+          "wall_ns": 1986392378,
+          "cpu_ns": 1978865000,
+          "instructions": 37058529307,
+          "rss_bytes": 870973440,
+          "cgroup_bytes": null,
+          "others": 0.96
+        }
+      ]
+    },
+    {
+      "example": "json",
+      "language": "c",
+      "fingerprint": "ea86510c09ca5477ca81f7123d7dd8d955df0f4cdaede12da2fa3612f3cbf853",
+      "size": 500000,
+      "source_bytes": 1920,
+      "binary_bytes": 18640,
+      "compile": [
+        {
+          "wall_ns": 112305112,
+          "cpu_ns": 117043000,
+          "instructions": 1159224856,
+          "rss_bytes": 4493312,
+          "cgroup_bytes": 13529088,
+          "others": 1.05
+        },
+        {
+          "wall_ns": 112807815,
+          "cpu_ns": 116746000,
+          "instructions": 1159224654,
+          "rss_bytes": 4493312,
+          "cgroup_bytes": 13344768,
+          "others": 1.01
+        },
+        {
+          "wall_ns": 144650687,
+          "cpu_ns": 148864000,
+          "instructions": 1159224730,
+          "rss_bytes": 4493312,
+          "cgroup_bytes": 13434880,
+          "others": 0.94
+        },
+        {
+          "wall_ns": 142846348,
+          "cpu_ns": 148261000,
+          "instructions": 1159224664,
+          "rss_bytes": 4493312,
+          "cgroup_bytes": 13692928,
+          "others": 1.08
+        },
+        {
+          "wall_ns": 145199115,
+          "cpu_ns": 144105000,
+          "instructions": 1159224657,
+          "rss_bytes": 4493312,
+          "cgroup_bytes": 13365248,
+          "others": 1.05
+        }
+      ],
+      "run": [
+        {
+          "wall_ns": 1457299299,
+          "cpu_ns": 1449274000,
+          "instructions": 14369055002,
+          "rss_bytes": 1260007424,
+          "cgroup_bytes": null,
+          "others": 0.99
+        },
+        {
+          "wall_ns": 1444683299,
+          "cpu_ns": 1435433000,
+          "instructions": 14369055146,
+          "rss_bytes": 1260007424,
+          "cgroup_bytes": null,
+          "others": 0.94
+        },
+        {
+          "wall_ns": 1455177414,
+          "cpu_ns": 1444127000,
+          "instructions": 14369055051,
+          "rss_bytes": 1260007424,
+          "cgroup_bytes": null,
+          "others": 1.01
+        },
+        {
+          "wall_ns": 1449872986,
+          "cpu_ns": 1440713000,
+          "instructions": 14369055134,
+          "rss_bytes": 1260007424,
+          "cgroup_bytes": null,
+          "others": 1.2
+        },
+        {
+          "wall_ns": 1453195504,
+          "cpu_ns": 1441872000,
+          "instructions": 14369055102,
+          "rss_bytes": 1260007424,
+          "cgroup_bytes": null,
+          "others": 0.98
+        }
+      ]
+    },
+    {
+      "example": "json",
+      "language": "rust",
+      "fingerprint": "d6f374569779496ce03e196b97449ccd7e5977895b6876675a407c5c8550c980",
+      "size": 500000,
+      "source_bytes": 1908,
+      "binary_bytes": 418672,
+      "compile": [
+        {
+          "wall_ns": 258209043,
+          "cpu_ns": 336985000,
+          "instructions": 2194552220,
+          "rss_bytes": 185856000,
+          "cgroup_bytes": 53514240,
+          "others": 1.13
+        },
+        {
+          "wall_ns": 255103109,
+          "cpu_ns": 333825000,
+          "instructions": 2194417704,
+          "rss_bytes": 185917440,
+          "cgroup_bytes": 53395456,
+          "others": 1.25
+        },
+        {
+          "wall_ns": 329598733,
+          "cpu_ns": 427770000,
+          "instructions": 2194468625,
+          "rss_bytes": 185405440,
+          "cgroup_bytes": 50466816,
+          "others": 1.04
+        },
+        {
+          "wall_ns": 323717511,
+          "cpu_ns": 421047000,
+          "instructions": 2194030084,
+          "rss_bytes": 186347520,
+          "cgroup_bytes": 50319360,
+          "others": 1.0
+        },
+        {
+          "wall_ns": 321106885,
+          "cpu_ns": 421186000,
+          "instructions": 2194391146,
+          "rss_bytes": 185884672,
+          "cgroup_bytes": 52805632,
+          "others": 1.3
+        }
+      ],
+      "run": [
+        {
+          "wall_ns": 1581595351,
+          "cpu_ns": 1568334000,
+          "instructions": 15810648569,
+          "rss_bytes": 1336594432,
+          "cgroup_bytes": null,
+          "others": 1.1
+        },
+        {
+          "wall_ns": 1577964205,
+          "cpu_ns": 1566065000,
+          "instructions": 15810647447,
+          "rss_bytes": 1336606720,
+          "cgroup_bytes": null,
+          "others": 1.31
+        },
+        {
+          "wall_ns": 1570460890,
+          "cpu_ns": 1549518000,
+          "instructions": 15810648209,
+          "rss_bytes": 1336606720,
+          "cgroup_bytes": null,
+          "others": 1.22
+        },
+        {
+          "wall_ns": 1555208205,
+          "cpu_ns": 1543558000,
+          "instructions": 15810647331,
+          "rss_bytes": 1336606720,
+          "cgroup_bytes": null,
+          "others": 0.99
+        },
+        {
+          "wall_ns": 1615295727,
+          "cpu_ns": 1603501000,
+          "instructions": 15810647385,
+          "rss_bytes": 1336606720,
+          "cgroup_bytes": null,
+          "others": 1.04
+        }
+      ]
+    },
+    {
+      "example": "json",
+      "language": "go",
+      "fingerprint": "d9ba83676a8b57805d76780b6ee13c2daf3067376f8521f6732351bc668a4797",
+      "size": 500000,
+      "source_bytes": 1661,
+      "binary_bytes": 1691810,
+      "compile": [
+        {
+          "wall_ns": 80498518,
+          "cpu_ns": 150471000,
+          "instructions": 780362622,
+          "rss_bytes": 21929984,
+          "cgroup_bytes": 41345024,
+          "others": 1.46
+        },
+        {
+          "wall_ns": 73081356,
+          "cpu_ns": 149518000,
+          "instructions": 799514461,
+          "rss_bytes": 22208512,
+          "cgroup_bytes": 40951808,
+          "others": 0.88
+        },
+        {
+          "wall_ns": 84223346,
+          "cpu_ns": 178189000,
+          "instructions": 793945991,
+          "rss_bytes": 22982656,
+          "cgroup_bytes": 43139072,
+          "others": 0.9
+        },
+        {
+          "wall_ns": 90460854,
+          "cpu_ns": 180376000,
+          "instructions": 778261757,
+          "rss_bytes": 23543808,
+          "cgroup_bytes": 43417600,
+          "others": 1.02
+        },
+        {
+          "wall_ns": 79588776,
+          "cpu_ns": 164222000,
+          "instructions": 790698391,
+          "rss_bytes": 22831104,
+          "cgroup_bytes": 43180032,
+          "others": 0.87
+        }
+      ],
+      "run": [
+        {
+          "wall_ns": 1331774691,
+          "cpu_ns": 1322909000,
+          "instructions": 20566545229,
+          "rss_bytes": 1078910976,
+          "cgroup_bytes": null,
+          "others": 0.99
+        },
+        {
+          "wall_ns": 1337708116,
+          "cpu_ns": 1328968000,
+          "instructions": 20560972527,
+          "rss_bytes": 1083772928,
+          "cgroup_bytes": null,
+          "others": 0.95
+        },
+        {
+          "wall_ns": 1331110217,
+          "cpu_ns": 1323153000,
+          "instructions": 20379698944,
+          "rss_bytes": 1078824960,
+          "cgroup_bytes": null,
+          "others": 1.08
+        },
+        {
+          "wall_ns": 1345457904,
+          "cpu_ns": 1332651000,
+          "instructions": 20391423128,
+          "rss_bytes": 1078837248,
+          "cgroup_bytes": null,
+          "others": 1.3
+        },
+        {
+          "wall_ns": 1365306525,
+          "cpu_ns": 1354966000,
+          "instructions": 20453413676,
+          "rss_bytes": 1078894592,
+          "cgroup_bytes": null,
+          "others": 0.98
+        }
+      ]
+    },
+    {
+      "example": "json",
+      "language": "faun",
+      "fingerprint": "04c84255150f76176c7e722872d28e7bfbcc9718aa0ed5079b9e9e4b619c3660",
+      "size": 500000,
+      "source_bytes": 1704,
+      "binary_bytes": 64033,
+      "compile": [
+        {
+          "wall_ns": 75165034,
+          "cpu_ns": 74878000,
+          "instructions": 1077469856,
+          "rss_bytes": 39026688,
+          "cgroup_bytes": 29294592,
+          "others": 1.21
+        },
+        {
+          "wall_ns": 93008291,
+          "cpu_ns": 92575000,
+          "instructions": 1077469829,
+          "rss_bytes": 39346176,
+          "cgroup_bytes": 29679616,
+          "others": 0.95
+        },
+        {
+          "wall_ns": 94220939,
+          "cpu_ns": 93875000,
+          "instructions": 1077470239,
+          "rss_bytes": 39288832,
+          "cgroup_bytes": 29880320,
+          "others": 0.93
+        },
+        {
+          "wall_ns": 96798291,
+          "cpu_ns": 95139000,
+          "instructions": 1077470352,
+          "rss_bytes": 38825984,
+          "cgroup_bytes": 29851648,
+          "others": 1.15
+        },
+        {
+          "wall_ns": 92785068,
+          "cpu_ns": 92199000,
+          "instructions": 1077469968,
+          "rss_bytes": 39051264,
+          "cgroup_bytes": 29192192,
+          "others": 1.18
+        }
+      ],
+      "run": [
+        {
+          "wall_ns": 3783224043,
+          "cpu_ns": 3743681000,
+          "instructions": 41526311682,
+          "rss_bytes": 2786177024,
+          "cgroup_bytes": null,
+          "others": 1.02
+        },
+        {
+          "wall_ns": 3770799368,
+          "cpu_ns": 3744297000,
+          "instructions": 41526310754,
+          "rss_bytes": 2786177024,
+          "cgroup_bytes": null,
+          "others": 1.05
+        },
+        {
+          "wall_ns": 3711906582,
+          "cpu_ns": 3685847000,
+          "instructions": 41526310559,
+          "rss_bytes": 2786177024,
+          "cgroup_bytes": null,
+          "others": 1.01
+        },
+        {
+          "wall_ns": 3813124044,
+          "cpu_ns": 3770204000,
+          "instructions": 41526311904,
+          "rss_bytes": 2786177024,
+          "cgroup_bytes": null,
+          "others": 1.06
+        },
+        {
+          "wall_ns": 3842654730,
+          "cpu_ns": 3813084000,
+          "instructions": 41526310678,
+          "rss_bytes": 2786177024,
+          "cgroup_bytes": null,
+          "others": 1.15
+        }
+      ]
+    },
+    {
+      "example": "interpreter",
+      "language": "c",
+      "fingerprint": "cdb273f035434df6724ee2dcc3f7f5b7470f62dcc1d99a831094f00a3d79780c",
+      "size": 4000,
+      "source_bytes": 1567,
+      "binary_bytes": 14536,
+      "compile": [
+        {
+          "wall_ns": 105032876,
+          "cpu_ns": 111052000,
+          "instructions": 764205154,
+          "rss_bytes": 4493312,
+          "cgroup_bytes": 11763712,
+          "others": 1.14
+        },
+        {
+          "wall_ns": 101619509,
+          "cpu_ns": 107087000,
+          "instructions": 764205327,
+          "rss_bytes": 4493312,
+          "cgroup_bytes": 11087872,
+          "others": 0.99
+        },
+        {
+          "wall_ns": 79081867,
+          "cpu_ns": 83135000,
+          "instructions": 764205271,
+          "rss_bytes": 4493312,
+          "cgroup_bytes": 10711040,
+          "others": 1.47
+        },
+        {
+          "wall_ns": 83697762,
+          "cpu_ns": 88079000,
+          "instructions": 764205341,
+          "rss_bytes": 4493312,
+          "cgroup_bytes": 11440128,
+          "others": 0.92
+        },
+        {
+          "wall_ns": 103920629,
+          "cpu_ns": 109905000,
+          "instructions": 764205214,
+          "rss_bytes": 4493312,
+          "cgroup_bytes": 11415552,
+          "others": 1.12
+        }
+      ],
+      "run": [
+        {
+          "wall_ns": 1424560608,
+          "cpu_ns": 1420097000,
+          "instructions": 23439122592,
+          "rss_bytes": 2834432,
+          "cgroup_bytes": null,
+          "others": 0.16
+        },
+        {
+          "wall_ns": 1391909636,
+          "cpu_ns": 1386893000,
+          "instructions": 23439122706,
+          "rss_bytes": 2834432,
+          "cgroup_bytes": null,
+          "others": 0.94
+        },
+        {
+          "wall_ns": 1413333440,
+          "cpu_ns": 1409009000,
+          "instructions": 23439122506,
+          "rss_bytes": 2834432,
+          "cgroup_bytes": null,
+          "others": 0.16
+        },
+        {
+          "wall_ns": 1403870020,
+          "cpu_ns": 1398484000,
+          "instructions": 23439122648,
+          "rss_bytes": 2834432,
+          "cgroup_bytes": null,
+          "others": 0.46
+        },
+        {
+          "wall_ns": 1384191096,
+          "cpu_ns": 1379328000,
+          "instructions": 23439122524,
+          "rss_bytes": 2834432,
+          "cgroup_bytes": null,
+          "others": 0.26
+        }
+      ]
+    },
+    {
+      "example": "interpreter",
+      "language": "rust",
+      "fingerprint": "4e19e0c75c6bd9a74de0de8119f87658c9fcc9f448b5d7d5b9e04be307e8d639",
+      "size": 4000,
+      "source_bytes": 1499,
+      "binary_bytes": 422768,
+      "compile": [
+        {
+          "wall_ns": 322184874,
+          "cpu_ns": 432847000,
+          "instructions": 2221505411,
+          "rss_bytes": 187678720,
+          "cgroup_bytes": 51949568,
+          "others": 1.05
+        },
+        {
+          "wall_ns": 318826351,
+          "cpu_ns": 429309000,
+          "instructions": 2221051124,
+          "rss_bytes": 187219968,
+          "cgroup_bytes": 53579776,
+          "others": 1.04
+        },
+        {
+          "wall_ns": 272604045,
+          "cpu_ns": 364167000,
+          "instructions": 2221443393,
+          "rss_bytes": 187817984,
+          "cgroup_bytes": 53694464,
+          "others": 1.51
+        },
+        {
+          "wall_ns": 252656780,
+          "cpu_ns": 341327000,
+          "instructions": 2221254395,
+          "rss_bytes": 187756544,
+          "cgroup_bytes": 51261440,
+          "others": 0.98
+        },
+        {
+          "wall_ns": 313123648,
+          "cpu_ns": 427194000,
+          "instructions": 2221346555,
+          "rss_bytes": 186658816,
+          "cgroup_bytes": 53342208,
+          "others": 1.51
+        }
+      ],
+      "run": [
+        {
+          "wall_ns": 1905245667,
+          "cpu_ns": 1898863000,
+          "instructions": 44128795520,
+          "rss_bytes": 3141632,
+          "cgroup_bytes": null,
+          "others": 0.25
+        },
+        {
+          "wall_ns": 1830428232,
+          "cpu_ns": 1824050000,
+          "instructions": 44128795426,
+          "rss_bytes": 3141632,
+          "cgroup_bytes": null,
+          "others": 0.54
+        },
+        {
+          "wall_ns": 1842278557,
+          "cpu_ns": 1836116000,
+          "instructions": 44128795382,
+          "rss_bytes": 3141632,
+          "cgroup_bytes": null,
+          "others": 0.16
+        },
+        {
+          "wall_ns": 1841790875,
+          "cpu_ns": 1834977000,
+          "instructions": 44128795437,
+          "rss_bytes": 3141632,
+          "cgroup_bytes": null,
+          "others": 0.31
+        },
+        {
+          "wall_ns": 1834772871,
+          "cpu_ns": 1827607000,
+          "instructions": 44128795564,
+          "rss_bytes": 3141632,
+          "cgroup_bytes": null,
+          "others": 0.32
+        }
+      ]
+    },
+    {
+      "example": "interpreter",
+      "language": "go",
+      "fingerprint": "8d8fa02534426c781f3e0d9683ac9abbda60af05a6e3fc45da14de8f4ae569c2",
+      "size": 4000,
+      "source_bytes": 1297,
+      "binary_bytes": 1724578,
+      "compile": [
+        {
+          "wall_ns": 82889391,
+          "cpu_ns": 165485000,
+          "instructions": 704137099,
+          "rss_bytes": 22212608,
+          "cgroup_bytes": 38711296,
+          "others": 1.01
+        },
+        {
+          "wall_ns": 75756396,
+          "cpu_ns": 161470000,
+          "instructions": 710861672,
+          "rss_bytes": 22278144,
+          "cgroup_bytes": 38375424,
+          "others": 1.02
+        },
+        {
+          "wall_ns": 72014797,
+          "cpu_ns": 149157000,
+          "instructions": 707685995,
+          "rss_bytes": 23052288,
+          "cgroup_bytes": 38096896,
+          "others": 1.14
+        },
+        {
+          "wall_ns": 77690781,
+          "cpu_ns": 161099000,
+          "instructions": 691376784,
+          "rss_bytes": 23150592,
+          "cgroup_bytes": 40615936,
+          "others": 1.22
+        },
+        {
+          "wall_ns": 81628892,
+          "cpu_ns": 161038000,
+          "instructions": 701888164,
+          "rss_bytes": 22966272,
+          "cgroup_bytes": 40738816,
+          "others": 1.06
+        }
+      ],
+      "run": [
+        {
+          "wall_ns": 1307871938,
+          "cpu_ns": 1302820000,
+          "instructions": 28887394259,
+          "rss_bytes": 5545984,
+          "cgroup_bytes": null,
+          "others": 0.18
+        },
+        {
+          "wall_ns": 1309206207,
+          "cpu_ns": 1304215000,
+          "instructions": 28887526680,
+          "rss_bytes": 5554176,
+          "cgroup_bytes": null,
+          "others": 0.17
+        },
+        {
+          "wall_ns": 1318112194,
+          "cpu_ns": 1312676000,
+          "instructions": 28887204514,
+          "rss_bytes": 5545984,
+          "cgroup_bytes": null,
+          "others": 0.2
+        },
+        {
+          "wall_ns": 1314621241,
+          "cpu_ns": 1309131000,
+          "instructions": 28887077713,
+          "rss_bytes": 5545984,
+          "cgroup_bytes": null,
+          "others": 0.32
+        },
+        {
+          "wall_ns": 1313103105,
+          "cpu_ns": 1307482000,
+          "instructions": 28887268929,
+          "rss_bytes": 5545984,
+          "cgroup_bytes": null,
+          "others": 0.2
+        }
+      ]
+    },
+    {
+      "example": "interpreter",
+      "language": "faun",
+      "fingerprint": "997496b181be29bc1f302b4be01a2264abd8ef7fe7c49a394d8f99faf3c2e650",
+      "size": 4000,
+      "source_bytes": 1404,
+      "binary_bytes": 35810,
+      "compile": [
+        {
+          "wall_ns": 54477979,
+          "cpu_ns": 54835000,
+          "instructions": 488791049,
+          "rss_bytes": 29908992,
+          "cgroup_bytes": 19959808,
+          "others": 1.11
+        },
+        {
+          "wall_ns": 40986537,
+          "cpu_ns": 40791000,
+          "instructions": 488791262,
+          "rss_bytes": 30175232,
+          "cgroup_bytes": 19730432,
+          "others": 1.18
+        },
+        {
+          "wall_ns": 40003415,
+          "cpu_ns": 40006000,
+          "instructions": 488791741,
+          "rss_bytes": 30175232,
+          "cgroup_bytes": 19353600,
+          "others": 0.9
+        },
+        {
+          "wall_ns": 54069536,
+          "cpu_ns": 53744000,
+          "instructions": 488792174,
+          "rss_bytes": 29417472,
+          "cgroup_bytes": 20328448,
+          "others": 1.15
+        },
+        {
+          "wall_ns": 54719448,
+          "cpu_ns": 52983000,
+          "instructions": 488791334,
+          "rss_bytes": 29650944,
+          "cgroup_bytes": 19501056,
+          "others": 1.23
+        }
+      ],
+      "run": [
+        {
+          "wall_ns": 2441291610,
+          "cpu_ns": 2431872000,
+          "instructions": 62416606310,
+          "rss_bytes": 954368,
+          "cgroup_bytes": null,
+          "others": 0.58
+        },
+        {
+          "wall_ns": 2436428098,
+          "cpu_ns": 2428117000,
+          "instructions": 62416605894,
+          "rss_bytes": 954368,
+          "cgroup_bytes": null,
+          "others": 0.55
+        },
+        {
+          "wall_ns": 2439034169,
+          "cpu_ns": 2429091000,
+          "instructions": 62416606460,
+          "rss_bytes": 954368,
+          "cgroup_bytes": null,
+          "others": 0.41
+        },
+        {
+          "wall_ns": 2445445840,
+          "cpu_ns": 2436691000,
+          "instructions": 62416606074,
+          "rss_bytes": 954368,
+          "cgroup_bytes": null,
+          "others": 0.34
+        },
+        {
+          "wall_ns": 2434246203,
+          "cpu_ns": 2425153000,
+          "instructions": 62416606168,
+          "rss_bytes": 954368,
+          "cgroup_bytes": null,
+          "others": 0.32
+        }
+      ]
+    },
+    {
+      "example": "n-body",
+      "language": "c",
+      "fingerprint": "b58ea7098d10605e8d8f530279e08e45d6d768b4a2f85d82db33cb960c56f63b",
+      "size": 50000000,
+      "source_bytes": 1166,
+      "binary_bytes": 14760,
+      "compile": [
+        {
+          "wall_ns": 91948038,
+          "cpu_ns": 96583000,
+          "instructions": 763666880,
+          "rss_bytes": 4493312,
+          "cgroup_bytes": 14327808,
+          "others": 0.41
+        },
+        {
+          "wall_ns": 92110325,
+          "cpu_ns": 97838000,
+          "instructions": 763666751,
+          "rss_bytes": 4493312,
+          "cgroup_bytes": 14434304,
+          "others": 0.72
+        },
+        {
+          "wall_ns": 93292085,
+          "cpu_ns": 98156000,
+          "instructions": 763666828,
+          "rss_bytes": 4493312,
+          "cgroup_bytes": 14467072,
+          "others": 0.52
+        },
+        {
+          "wall_ns": 92204616,
+          "cpu_ns": 97064000,
+          "instructions": 763666854,
+          "rss_bytes": 4493312,
+          "cgroup_bytes": 14397440,
+          "others": 0.51
+        },
+        {
+          "wall_ns": 93397365,
+          "cpu_ns": 98601000,
+          "instructions": 763666770,
+          "rss_bytes": 4493312,
+          "cgroup_bytes": 14385152,
+          "others": 0.48
+        }
+      ],
+      "run": [
+        {
+          "wall_ns": 1714140022,
+          "cpu_ns": 1707945000,
+          "instructions": 27500207790,
+          "rss_bytes": 2322432,
+          "cgroup_bytes": null,
+          "others": 0.39
+        },
+        {
+          "wall_ns": 1695319459,
+          "cpu_ns": 1688992000,
+          "instructions": 27500207737,
+          "rss_bytes": 2322432,
+          "cgroup_bytes": null,
+          "others": 0.81
+        },
+        {
+          "wall_ns": 1694719710,
+          "cpu_ns": 1688337000,
+          "instructions": 27500207807,
+          "rss_bytes": 2322432,
+          "cgroup_bytes": null,
+          "others": 0.73
+        },
+        {
+          "wall_ns": 1701863337,
+          "cpu_ns": 1696571000,
+          "instructions": 27500207712,
+          "rss_bytes": 2322432,
+          "cgroup_bytes": null,
+          "others": 0.19
+        },
+        {
+          "wall_ns": 1706108320,
+          "cpu_ns": 1700074000,
+          "instructions": 27500207727,
+          "rss_bytes": 2322432,
+          "cgroup_bytes": null,
+          "others": 0.24
+        }
+      ]
+    },
+    {
+      "example": "n-body",
+      "language": "rust",
+      "fingerprint": "afd90d06fd3dc51034635ca8848f2b0d0fa85271c3b7963f760eaf72e471e824",
+      "size": 50000000,
+      "source_bytes": 1493,
+      "binary_bytes": 426808,
+      "compile": [
+        {
+          "wall_ns": 175791614,
+          "cpu_ns": 178054000,
+          "instructions": 913120659,
+          "rss_bytes": 169652224,
+          "cgroup_bytes": 44724224,
+          "others": 0.44
+        },
+        {
+          "wall_ns": 167070848,
+          "cpu_ns": 169188000,
+          "instructions": 913109801,
+          "rss_bytes": 170373120,
+          "cgroup_bytes": 44802048,
+          "others": 1.24
+        },
+        {
+          "wall_ns": 176223576,
+          "cpu_ns": 178330000,
+          "instructions": 913126826,
+          "rss_bytes": 170729472,
+          "cgroup_bytes": 44204032,
+          "others": 0.46
+        },
+        {
+          "wall_ns": 176706812,
+          "cpu_ns": 179333000,
+          "instructions": 913126483,
+          "rss_bytes": 170913792,
+          "cgroup_bytes": 43765760,
+          "others": 0.48
+        },
+        {
+          "wall_ns": 176900209,
+          "cpu_ns": 178761000,
+          "instructions": 913129661,
+          "rss_bytes": 169959424,
+          "cgroup_bytes": 44847104,
+          "others": 0.5
+        }
+      ],
+      "run": [
+        {
+          "wall_ns": 1212310854,
+          "cpu_ns": 1207625000,
+          "instructions": 17250367651,
+          "rss_bytes": 2240512,
+          "cgroup_bytes": null,
+          "others": 0.3
+        },
+        {
+          "wall_ns": 1213136931,
+          "cpu_ns": 1208687000,
+          "instructions": 17250367569,
+          "rss_bytes": 2240512,
+          "cgroup_bytes": null,
+          "others": 0.31
+        },
+        {
+          "wall_ns": 1213706973,
+          "cpu_ns": 1208983000,
+          "instructions": 17250367611,
+          "rss_bytes": 2240512,
+          "cgroup_bytes": null,
+          "others": 0.84
+        },
+        {
+          "wall_ns": 1219253674,
+          "cpu_ns": 1215006000,
+          "instructions": 17250367613,
+          "rss_bytes": 2240512,
+          "cgroup_bytes": null,
+          "others": 0.44
+        },
+        {
+          "wall_ns": 1222864008,
+          "cpu_ns": 1218183000,
+          "instructions": 17250367598,
+          "rss_bytes": 2240512,
+          "cgroup_bytes": null,
+          "others": 0.98
+        }
+      ]
+    },
+    {
+      "example": "n-body",
+      "language": "go",
+      "fingerprint": "120fe5c4e081b048b664d46fd28b12ae6e09dae72bdd4db93404a08691e37978",
+      "size": 50000000,
+      "source_bytes": 1213,
+      "binary_bytes": 1679522,
+      "compile": [
+        {
+          "wall_ns": 72986062,
+          "cpu_ns": 136193000,
+          "instructions": 622742194,
+          "rss_bytes": 23048192,
+          "cgroup_bytes": 36798464,
+          "others": 0.53
+        },
+        {
+          "wall_ns": 72016186,
+          "cpu_ns": 133542000,
+          "instructions": 616166053,
+          "rss_bytes": 22867968,
+          "cgroup_bytes": 39006208,
+          "others": 0.45
+        },
+        {
+          "wall_ns": 74509228,
+          "cpu_ns": 142507000,
+          "instructions": 627440534,
+          "rss_bytes": 22839296,
+          "cgroup_bytes": 38080512,
+          "others": 0.45
+        },
+        {
+          "wall_ns": 73335836,
+          "cpu_ns": 140225000,
+          "instructions": 630171676,
+          "rss_bytes": 23113728,
+          "cgroup_bytes": 39866368,
+          "others": 0.42
+        },
+        {
+          "wall_ns": 73536316,
+          "cpu_ns": 138165000,
+          "instructions": 618585830,
+          "rss_bytes": 22687744,
+          "cgroup_bytes": 38481920,
+          "others": 0.48
+        }
+      ],
+      "run": [
+        {
+          "wall_ns": 2554867999,
+          "cpu_ns": 2544567000,
+          "instructions": 37551070891,
+          "rss_bytes": 1552384,
+          "cgroup_bytes": null,
+          "others": 0.67
+        },
+        {
+          "wall_ns": 2552978655,
+          "cpu_ns": 2542681000,
+          "instructions": 37550992429,
+          "rss_bytes": 1548288,
+          "cgroup_bytes": null,
+          "others": 0.45
+        },
+        {
+          "wall_ns": 2594951608,
+          "cpu_ns": 2586648000,
+          "instructions": 37551004557,
+          "rss_bytes": 1548288,
+          "cgroup_bytes": null,
+          "others": 0.26
+        },
+        {
+          "wall_ns": 2580491094,
+          "cpu_ns": 2570718000,
+          "instructions": 37551001680,
+          "rss_bytes": 1548288,
+          "cgroup_bytes": null,
+          "others": 1.36
+        },
+        {
+          "wall_ns": 2573284419,
+          "cpu_ns": 2563903000,
+          "instructions": 37551001669,
+          "rss_bytes": 1548288,
+          "cgroup_bytes": null,
+          "others": 1.18
+        }
+      ]
+    },
+    {
+      "example": "n-body",
+      "language": "faun",
+      "fingerprint": "c5be1c8878b252ce6feb89f5408ea172cc1368ea449be2e948ac51d68cb91404",
+      "size": 50000000,
+      "source_bytes": 1557,
+      "binary_bytes": 15817,
+      "compile": [
+        {
+          "wall_ns": 63481229,
+          "cpu_ns": 63048000,
+          "instructions": 736660544,
+          "rss_bytes": 25923584,
+          "cgroup_bytes": 15683584,
+          "others": 0.51
+        },
+        {
+          "wall_ns": 64060708,
+          "cpu_ns": 63685000,
+          "instructions": 736661188,
+          "rss_bytes": 25976832,
+          "cgroup_bytes": 15605760,
+          "others": 0.65
+        },
+        {
+          "wall_ns": 63953745,
+          "cpu_ns": 63898000,
+          "instructions": 736660674,
+          "rss_bytes": 26505216,
+          "cgroup_bytes": 15781888,
+          "others": 0.43
+        },
+        {
+          "wall_ns": 63057928,
+          "cpu_ns": 62495000,
+          "instructions": 736660613,
+          "rss_bytes": 26505216,
+          "cgroup_bytes": 15790080,
+          "others": 0.89
+        },
+        {
+          "wall_ns": 63917577,
+          "cpu_ns": 63628000,
+          "instructions": 736660838,
+          "rss_bytes": 26505216,
+          "cgroup_bytes": 15872000,
+          "others": 0.89
+        }
+      ],
+      "run": [
+        {
+          "wall_ns": 2185377402,
+          "cpu_ns": 2177110000,
+          "instructions": 53650012541,
+          "rss_bytes": 53248,
+          "cgroup_bytes": null,
+          "others": 0.44
+        },
+        {
+          "wall_ns": 2185943275,
+          "cpu_ns": 2177279000,
+          "instructions": 53650012591,
+          "rss_bytes": 53248,
+          "cgroup_bytes": null,
+          "others": 0.47
+        },
+        {
+          "wall_ns": 2214557698,
+          "cpu_ns": 2207056000,
+          "instructions": 53650012454,
+          "rss_bytes": 53248,
+          "cgroup_bytes": null,
+          "others": 0.27
+        },
+        {
+          "wall_ns": 2211826525,
+          "cpu_ns": 2204823000,
+          "instructions": 53650012324,
+          "rss_bytes": 53248,
+          "cgroup_bytes": null,
+          "others": 0.17
+        },
+        {
+          "wall_ns": 2208605717,
+          "cpu_ns": 2200208000,
+          "instructions": 53650012559,
+          "rss_bytes": 53248,
+          "cgroup_bytes": null,
+          "others": 0.53
+        }
+      ]
+    },
+    {
+      "example": "spectral-norm",
+      "language": "c",
+      "fingerprint": "85840da5a2c1e700c5cac15236035fe18aa03a791581a50993b3be9d7dbcfc66",
+      "size": 5500,
+      "source_bytes": 378,
+      "binary_bytes": 18552,
+      "compile": [
+        {
+          "wall_ns": 123407771,
+          "cpu_ns": 129384000,
+          "instructions": 1063970238,
+          "rss_bytes": 4493312,
+          "cgroup_bytes": 17051648,
+          "others": 0.14
+        },
+        {
+          "wall_ns": 118971135,
+          "cpu_ns": 124231000,
+          "instructions": 1063969987,
+          "rss_bytes": 4493312,
+          "cgroup_bytes": 16633856,
+          "others": 0.11
+        },
+        {
+          "wall_ns": 120304521,
+          "cpu_ns": 126160000,
+          "instructions": 1063969995,
+          "rss_bytes": 4493312,
+          "cgroup_bytes": 16691200,
+          "others": 0.35
+        },
+        {
+          "wall_ns": 120326272,
+          "cpu_ns": 125701000,
+          "instructions": 1063970174,
+          "rss_bytes": 4493312,
+          "cgroup_bytes": 16900096,
+          "others": 0.35
+        },
+        {
+          "wall_ns": 119248140,
+          "cpu_ns": 125213000,
+          "instructions": 1063970247,
+          "rss_bytes": 4493312,
+          "cgroup_bytes": 17096704,
+          "others": 0.17
+        }
+      ],
+      "run": [
+        {
+          "wall_ns": 645537349,
+          "cpu_ns": 643801000,
+          "instructions": 11044632166,
+          "rss_bytes": 2453504,
+          "cgroup_bytes": null,
+          "others": 0.27
+        },
+        {
+          "wall_ns": 621613022,
+          "cpu_ns": 620026000,
+          "instructions": 11044632082,
+          "rss_bytes": 2453504,
+          "cgroup_bytes": null,
+          "others": 0.16
+        },
+        {
+          "wall_ns": 621976632,
+          "cpu_ns": 620135000,
+          "instructions": 11044632111,
+          "rss_bytes": 2453504,
+          "cgroup_bytes": null,
+          "others": 0.13
+        },
+        {
+          "wall_ns": 622668837,
+          "cpu_ns": 620670000,
+          "instructions": 11044632133,
+          "rss_bytes": 2453504,
+          "cgroup_bytes": null,
+          "others": 0.59
+        },
+        {
+          "wall_ns": 622148341,
+          "cpu_ns": 620385000,
+          "instructions": 11044632097,
+          "rss_bytes": 2453504,
+          "cgroup_bytes": null,
+          "others": 0.14
+        }
+      ]
+    },
+    {
+      "example": "spectral-norm",
+      "language": "rust",
+      "fingerprint": "8ace2163fa0af89ea347bda0a3ec7273a43f363f40183b2340ccf6a08eb7149c",
+      "size": 5500,
+      "source_bytes": 417,
+      "binary_bytes": 426808,
+      "compile": [
+        {
+          "wall_ns": 219549722,
+          "cpu_ns": 222438000,
+          "instructions": 1014083688,
+          "rss_bytes": 169705472,
+          "cgroup_bytes": 44601344,
+          "others": 0.45
+        },
+        {
+          "wall_ns": 213771384,
+          "cpu_ns": 216265000,
+          "instructions": 1014079903,
+          "rss_bytes": 170946560,
+          "cgroup_bytes": 44916736,
+          "others": 0.61
+        },
+        {
+          "wall_ns": 218638637,
+          "cpu_ns": 220660000,
+          "instructions": 1014084917,
+          "rss_bytes": 171020288,
+          "cgroup_bytes": 45051904,
+          "others": 0.6
+        },
+        {
+          "wall_ns": 217570363,
+          "cpu_ns": 219714000,
+          "instructions": 1014082524,
+          "rss_bytes": 169299968,
+          "cgroup_bytes": 45219840,
+          "others": 0.28
+        },
+        {
+          "wall_ns": 215953008,
+          "cpu_ns": 218509000,
+          "instructions": 1014085048,
+          "rss_bytes": 171094016,
+          "cgroup_bytes": 45088768,
+          "others": 0.52
+        }
+      ],
+      "run": [
+        {
+          "wall_ns": 911544432,
+          "cpu_ns": 908857000,
+          "instructions": 20272331780,
+          "rss_bytes": 2359296,
+          "cgroup_bytes": null,
+          "others": 0.42
+        },
+        {
+          "wall_ns": 913273659,
+          "cpu_ns": 910550000,
+          "instructions": 20272331703,
+          "rss_bytes": 2359296,
+          "cgroup_bytes": null,
+          "others": 0.23
+        },
+        {
+          "wall_ns": 912760047,
+          "cpu_ns": 910139000,
+          "instructions": 20272331663,
+          "rss_bytes": 2359296,
+          "cgroup_bytes": null,
+          "others": 0.21
+        },
+        {
+          "wall_ns": 912736648,
+          "cpu_ns": 909980000,
+          "instructions": 20272331715,
+          "rss_bytes": 2359296,
+          "cgroup_bytes": null,
+          "others": 0.45
+        },
+        {
+          "wall_ns": 913400226,
+          "cpu_ns": 910534000,
+          "instructions": 20272331675,
+          "rss_bytes": 2359296,
+          "cgroup_bytes": null,
+          "others": 0.19
+        }
+      ]
+    },
+    {
+      "example": "spectral-norm",
+      "language": "go",
+      "fingerprint": "3a48f04b8488d99315991b42b16af6c63dfc89b2f9eccfc832b5cfc9863b1a8b",
+      "size": 5500,
+      "source_bytes": 427,
+      "binary_bytes": 1675426,
+      "compile": [
+        {
+          "wall_ns": 71917707,
+          "cpu_ns": 136997000,
+          "instructions": 626398661,
+          "rss_bytes": 23564288,
+          "cgroup_bytes": 41242624,
+          "others": 0.13
+        },
+        {
+          "wall_ns": 74064093,
+          "cpu_ns": 134859000,
+          "instructions": 626848558,
+          "rss_bytes": 21934080,
+          "cgroup_bytes": 38154240,
+          "others": 0.31
+        },
+        {
+          "wall_ns": 75343748,
+          "cpu_ns": 139300000,
+          "instructions": 630710943,
+          "rss_bytes": 21934080,
+          "cgroup_bytes": 38932480,
+          "others": 0.16
+        },
+        {
+          "wall_ns": 72089853,
+          "cpu_ns": 133392000,
+          "instructions": 629283690,
+          "rss_bytes": 22405120,
+          "cgroup_bytes": 39096320,
+          "others": 0.17
+        },
+        {
+          "wall_ns": 73182252,
+          "cpu_ns": 139337000,
+          "instructions": 632359380,
+          "rss_bytes": 22298624,
+          "cgroup_bytes": 40001536,
+          "others": 0.32
+        }
+      ],
+      "run": [
+        {
+          "wall_ns": 931539105,
+          "cpu_ns": 928759000,
+          "instructions": 23295845970,
+          "rss_bytes": 3403776,
+          "cgroup_bytes": null,
+          "others": 0.19
+        },
+        {
+          "wall_ns": 935191395,
+          "cpu_ns": 930927000,
+          "instructions": 23295781420,
+          "rss_bytes": 3399680,
+          "cgroup_bytes": null,
+          "others": 1.17
+        },
+        {
+          "wall_ns": 934175923,
+          "cpu_ns": 931279000,
+          "instructions": 23295796058,
+          "rss_bytes": 3399680,
+          "cgroup_bytes": null,
+          "others": 0.36
+        },
+        {
+          "wall_ns": 935897149,
+          "cpu_ns": 932678000,
+          "instructions": 23295787763,
+          "rss_bytes": 3399680,
+          "cgroup_bytes": null,
+          "others": 0.56
+        },
+        {
+          "wall_ns": 933368659,
+          "cpu_ns": 930381000,
+          "instructions": 23295797135,
+          "rss_bytes": 3399680,
+          "cgroup_bytes": null,
+          "others": 0.13
+        }
+      ]
+    },
+    {
+      "example": "spectral-norm",
+      "language": "faun",
+      "fingerprint": "71c5d99c32e90a444d6321e8667b672899b7b52b1a65858cb2e0464c75c87c06",
+      "size": 5500,
+      "source_bytes": 535,
+      "binary_bytes": 21433,
+      "compile": [
+        {
+          "wall_ns": 66476427,
+          "cpu_ns": 66249000,
+          "instructions": 712104862,
+          "rss_bytes": 26472448,
+          "cgroup_bytes": 17874944,
+          "others": 0.21
+        },
+        {
+          "wall_ns": 63439063,
+          "cpu_ns": 63136000,
+          "instructions": 712105483,
+          "rss_bytes": 27553792,
+          "cgroup_bytes": 17489920,
+          "others": 0.27
+        },
+        {
+          "wall_ns": 65286644,
+          "cpu_ns": 65043000,
+          "instructions": 712105016,
+          "rss_bytes": 27492352,
+          "cgroup_bytes": 17469440,
+          "others": 0.25
+        },
+        {
+          "wall_ns": 63860501,
+          "cpu_ns": 63623000,
+          "instructions": 712106066,
+          "rss_bytes": 27492352,
+          "cgroup_bytes": 17551360,
+          "others": 0.17
+        },
+        {
+          "wall_ns": 65438260,
+          "cpu_ns": 65302000,
+          "instructions": 712104911,
+          "rss_bytes": 27033600,
+          "cgroup_bytes": 17457152,
+          "others": 0.21
+        }
+      ],
+      "run": [
+        {
+          "wall_ns": 1386629940,
+          "cpu_ns": 1382983000,
+          "instructions": 49620130867,
+          "rss_bytes": 430080,
+          "cgroup_bytes": null,
+          "others": 0.2
+        },
+        {
+          "wall_ns": 1388908239,
+          "cpu_ns": 1384773000,
+          "instructions": 49620130849,
+          "rss_bytes": 430080,
+          "cgroup_bytes": null,
+          "others": 0.26
+        },
+        {
+          "wall_ns": 1395950379,
+          "cpu_ns": 1391463000,
+          "instructions": 49620131050,
+          "rss_bytes": 430080,
+          "cgroup_bytes": null,
+          "others": 0.3
+        },
+        {
+          "wall_ns": 1388976867,
+          "cpu_ns": 1384875000,
+          "instructions": 49620130859,
+          "rss_bytes": 430080,
+          "cgroup_bytes": null,
+          "others": 0.2
+        },
+        {
+          "wall_ns": 1389288950,
+          "cpu_ns": 1385186000,
+          "instructions": 49620130829,
+          "rss_bytes": 430080,
+          "cgroup_bytes": null,
+          "others": 0.25
+        }
+      ]
+    },
+    {
+      "example": "sha256",
+      "language": "c",
+      "fingerprint": "0ab95fac04a3ae4b18b7a3efda99eaaeceb5f22c305f742e64b29be6063f7d9a",
+      "size": 500000000,
+      "source_bytes": 1230,
+      "binary_bytes": 14512,
+      "compile": [
+        {
+          "wall_ns": 63054595,
+          "cpu_ns": 67924000,
+          "instructions": 622354999,
+          "rss_bytes": 4493312,
+          "cgroup_bytes": 9994240,
+          "others": 0.56
+        },
+        {
+          "wall_ns": 75833307,
+          "cpu_ns": 81486000,
+          "instructions": 622354860,
+          "rss_bytes": 4493312,
+          "cgroup_bytes": 10158080,
+          "others": 0.2
+        },
+        {
+          "wall_ns": 72771887,
+          "cpu_ns": 79099000,
+          "instructions": 622354738,
+          "rss_bytes": 4493312,
+          "cgroup_bytes": 10997760,
+          "others": 0.62
+        },
+        {
+          "wall_ns": 73034383,
+          "cpu_ns": 79119000,
+          "instructions": 622354744,
+          "rss_bytes": 4493312,
+          "cgroup_bytes": 10375168,
+          "others": 0.24
+        },
+        {
+          "wall_ns": 73708211,
+          "cpu_ns": 79157000,
+          "instructions": 622354674,
+          "rss_bytes": 4493312,
+          "cgroup_bytes": 10686464,
+          "others": 0.18
+        }
+      ],
+      "run": [
+        {
+          "wall_ns": 1205773891,
+          "cpu_ns": 1202467000,
+          "instructions": 32126952521,
+          "rss_bytes": 2355200,
+          "cgroup_bytes": null,
+          "others": 0.15
+        },
+        {
+          "wall_ns": 1198960905,
+          "cpu_ns": 1194402000,
+          "instructions": 32126952658,
+          "rss_bytes": 2355200,
+          "cgroup_bytes": null,
+          "others": 0.2
+        },
+        {
+          "wall_ns": 1199201282,
+          "cpu_ns": 1195447000,
+          "instructions": 32126952528,
+          "rss_bytes": 2355200,
+          "cgroup_bytes": null,
+          "others": 0.49
+        },
+        {
+          "wall_ns": 1199176447,
+          "cpu_ns": 1195204000,
+          "instructions": 32126952571,
+          "rss_bytes": 2355200,
+          "cgroup_bytes": null,
+          "others": 0.17
+        },
+        {
+          "wall_ns": 1201201717,
+          "cpu_ns": 1197087000,
+          "instructions": 32126952529,
+          "rss_bytes": 2355200,
+          "cgroup_bytes": null,
+          "others": 1.26
+        }
+      ]
+    },
+    {
+      "example": "sha256",
+      "language": "rust",
+      "fingerprint": "1dbe288dcb04455413cf4992b656655381f81e42119071dfb65d1be8821733cc",
+      "size": 500000000,
+      "source_bytes": 1390,
+      "binary_bytes": 406384,
+      "compile": [
+        {
+          "wall_ns": 137944334,
+          "cpu_ns": 175753000,
+          "instructions": 1004257251,
+          "rss_bytes": 180649984,
+          "cgroup_bytes": 48029696,
+          "others": 0.63
+        },
+        {
+          "wall_ns": 168691308,
+          "cpu_ns": 212986000,
+          "instructions": 1004285165,
+          "rss_bytes": 180555776,
+          "cgroup_bytes": 49246208,
+          "others": 0.17
+        },
+        {
+          "wall_ns": 166862203,
+          "cpu_ns": 211732000,
+          "instructions": 1004494604,
+          "rss_bytes": 180912128,
+          "cgroup_bytes": 48840704,
+          "others": 0.38
+        },
+        {
+          "wall_ns": 166230487,
+          "cpu_ns": 210385000,
+          "instructions": 1004315195,
+          "rss_bytes": 180109312,
+          "cgroup_bytes": 47296512,
+          "others": 0.66
+        },
+        {
+          "wall_ns": 166269852,
+          "cpu_ns": 209489000,
+          "instructions": 1004198245,
+          "rss_bytes": 180572160,
+          "cgroup_bytes": 49004544,
+          "others": 0.3
+        }
+      ],
+      "run": [
+        {
+          "wall_ns": 1201255831,
+          "cpu_ns": 1197222000,
+          "instructions": 31017434751,
+          "rss_bytes": 2289664,
+          "cgroup_bytes": null,
+          "others": 0.21
+        },
+        {
+          "wall_ns": 1204025201,
+          "cpu_ns": 1199984000,
+          "instructions": 31017434607,
+          "rss_bytes": 2289664,
+          "cgroup_bytes": null,
+          "others": 0.34
+        },
+        {
+          "wall_ns": 1202719419,
+          "cpu_ns": 1198903000,
+          "instructions": 31017434560,
+          "rss_bytes": 2289664,
+          "cgroup_bytes": null,
+          "others": 0.19
+        },
+        {
+          "wall_ns": 1204279296,
+          "cpu_ns": 1200345000,
+          "instructions": 31017434602,
+          "rss_bytes": 2289664,
+          "cgroup_bytes": null,
+          "others": 0.25
+        },
+        {
+          "wall_ns": 1207731118,
+          "cpu_ns": 1202988000,
+          "instructions": 31017434697,
+          "rss_bytes": 2289664,
+          "cgroup_bytes": null,
+          "others": 0.46
+        }
+      ]
+    },
+    {
+      "example": "sha256",
+      "language": "go",
+      "fingerprint": "eba754a33b9c2ac8904b8487f7405a839944395d20d88edf98b1caadfff482d3",
+      "size": 500000000,
+      "source_bytes": 1281,
+      "binary_bytes": 1675426,
+      "compile": [
+        {
+          "wall_ns": 66727604,
+          "cpu_ns": 126956000,
+          "instructions": 654402115,
+          "rss_bytes": 22650880,
+          "cgroup_bytes": 41615360,
+          "others": 0.51
+        },
+        {
+          "wall_ns": 77874374,
+          "cpu_ns": 150869000,
+          "instructions": 663841997,
+          "rss_bytes": 21938176,
+          "cgroup_bytes": 42876928,
+          "others": 0.18
+        },
+        {
+          "wall_ns": 75533549,
+          "cpu_ns": 144631000,
+          "instructions": 649213077,
+          "rss_bytes": 21934080,
+          "cgroup_bytes": 42012672,
+          "others": 0.33
+        },
+        {
+          "wall_ns": 76662879,
+          "cpu_ns": 143294000,
+          "instructions": 647319787,
+          "rss_bytes": 22048768,
+          "cgroup_bytes": 42213376,
+          "others": 0.17
+        },
+        {
+          "wall_ns": 74529797,
+          "cpu_ns": 140798000,
+          "instructions": 652814387,
+          "rss_bytes": 22667264,
+          "cgroup_bytes": 42840064,
+          "others": 0.16
+        }
+      ],
+      "run": [
+        {
+          "wall_ns": 1451554127,
+          "cpu_ns": 1446183000,
+          "instructions": 37497375477,
+          "rss_bytes": 1617920,
+          "cgroup_bytes": null,
+          "others": 0.53
+        },
+        {
+          "wall_ns": 1452370046,
+          "cpu_ns": 1447328000,
+          "instructions": 37497331693,
+          "rss_bytes": 1617920,
+          "cgroup_bytes": null,
+          "others": 0.35
+        },
+        {
+          "wall_ns": 1450287302,
+          "cpu_ns": 1444801000,
+          "instructions": 37497379157,
+          "rss_bytes": 1617920,
+          "cgroup_bytes": null,
+          "others": 0.19
+        },
+        {
+          "wall_ns": 1450773786,
+          "cpu_ns": 1446046000,
+          "instructions": 37497583685,
+          "rss_bytes": 1617920,
+          "cgroup_bytes": null,
+          "others": 0.19
+        },
+        {
+          "wall_ns": 1452304119,
+          "cpu_ns": 1446566000,
+          "instructions": 37497477985,
+          "rss_bytes": 1617920,
+          "cgroup_bytes": null,
+          "others": 0.5
+        }
+      ]
+    },
+    {
+      "example": "sha256",
+      "language": "faun",
+      "fingerprint": "d9bc6c0c1f490ee5f153345a0fc8f8d3b929a1cd268e2ce2759ed41bff6dfb59",
+      "size": 500000000,
+      "source_bytes": 1629,
+      "binary_bytes": 12817,
+      "compile": [
+        {
+          "wall_ns": 30689255,
+          "cpu_ns": 30693000,
+          "instructions": 262898522,
+          "rss_bytes": 23842816,
+          "cgroup_bytes": 13783040,
+          "others": 0.2
+        },
+        {
+          "wall_ns": 29452682,
+          "cpu_ns": 29470000,
+          "instructions": 262898537,
+          "rss_bytes": 24408064,
+          "cgroup_bytes": 13537280,
+          "others": 0.36
+        },
+        {
+          "wall_ns": 30134143,
+          "cpu_ns": 30068000,
+          "instructions": 262898527,
+          "rss_bytes": 24408064,
+          "cgroup_bytes": 14114816,
+          "others": 0.66
+        },
+        {
+          "wall_ns": 29115193,
+          "cpu_ns": 29135000,
+          "instructions": 262898282,
+          "rss_bytes": 24408064,
+          "cgroup_bytes": 13873152,
+          "others": 0.22
+        },
+        {
+          "wall_ns": 30369309,
+          "cpu_ns": 30468000,
+          "instructions": 262898351,
+          "rss_bytes": 23494656,
+          "cgroup_bytes": 13844480,
+          "others": 0.32
+        }
+      ],
+      "run": [
+        {
+          "wall_ns": 2061992162,
+          "cpu_ns": 2055167000,
+          "instructions": 72564055152,
+          "rss_bytes": 180224,
+          "cgroup_bytes": null,
+          "others": 0.22
+        },
+        {
+          "wall_ns": 2061432264,
+          "cpu_ns": 2055171000,
+          "instructions": 72564054997,
+          "rss_bytes": 180224,
+          "cgroup_bytes": null,
+          "others": 0.24
+        },
+        {
+          "wall_ns": 2058895241,
+          "cpu_ns": 2052583000,
+          "instructions": 72564055000,
+          "rss_bytes": 180224,
+          "cgroup_bytes": null,
+          "others": 0.26
+        },
+        {
+          "wall_ns": 2061139646,
+          "cpu_ns": 2053769000,
+          "instructions": 72564055223,
+          "rss_bytes": 180224,
+          "cgroup_bytes": null,
+          "others": 0.4
+        },
+        {
+          "wall_ns": 2062166756,
+          "cpu_ns": 2054421000,
+          "instructions": 72564055357,
+          "rss_bytes": 180224,
+          "cgroup_bytes": null,
+          "others": 0.51
+        }
+      ]
+    }
+  ]
+}
