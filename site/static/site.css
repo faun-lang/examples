@@ -27,9 +27,18 @@ body {
   margin-bottom: calc(var(--row) * 2);
 }
 .masthead a { color: inherit; font-weight: var(--weight-strong); text-decoration: none; }
-.masthead nav { display: flex; gap: 2ch; }
+.masthead nav { display: flex; flex-wrap: wrap; column-gap: 2ch; }
 .masthead nav a { color: var(--ink-muted); font-weight: var(--weight-regular); }
-.masthead nav a:hover { color: var(--ink); }
+.theme {
+  /* As wide as its longest word, so that the links beside it stay put. */
+  width: 6ch;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-muted);
+  text-align: left;
+}
+.masthead nav :is(a, .theme):hover { color: var(--ink); }
 
 main :is(p, ul, ol, dl, h1, h2, h3) { margin: 0; }
 main :is(p, ul, ol, dl) { margin-bottom: var(--row); }
@@ -172,7 +181,7 @@ body:has(#metric-instructions:checked) [data-metric="instructions"] { display: b
 :is(.costs, .times) thead th { color: var(--ink-muted); }
 :is(.costs, .times) tbody th { text-align: left; }
 .costs .faun th { color: light-dark(#1f6fbd, #6bb4ff); }
-.costs :is(th, td) + :is(th, td) { padding-left: 3ch; }
+.costs :is(th, td) + :is(th, td) { padding-left: 2ch; }
 
 /* The benchmarks: a line an example. */
 .times { width: 100%; max-width: 110ch; margin-bottom: var(--row); }

@@ -23,8 +23,15 @@ REPOSITORY = "https://github.com/faun-lang/examples"
 # The language set against each of the others.
 FEATURED = "faun"
 
-# What is set under an example's source, of METRICS.
-COSTS = {"time", "memory", "compile-time", "binary", "source"}
+# What is set under an example's source, of METRICS, by names short enough for
+# the five to fit beside each other.
+COSTS = {
+    "time": "run time",
+    "memory": "memory",
+    "compile-time": "compile time",
+    "binary": "binary",
+    "source": "gzipped source",
+}
 
 # The example that does nothing. It says nothing of how a language runs a
 # program, so the overview leaves it out.
@@ -264,7 +271,7 @@ def costs(entries, languages):
     """What each language's program takes: a row a language, the best of each
     column marked."""
     columns = []
-    for name, label, meaning, units, where in METRICS:
+    for name, _, meaning, units, where in METRICS:
         medians = {
             language: statistics.median(found)
             for language, entry in entries.items()
@@ -272,7 +279,7 @@ def costs(entries, languages):
         }
         if medians:
             column = Column(units, medians.values())
-            columns.append((column, column.headed(label.lower()), meaning, medians))
+            columns.append((column, column.headed(COSTS[name]), meaning, medians))
     if not columns:
         return None
     return {
