@@ -51,14 +51,6 @@ def access(size, output):
         output.write((line + "\n").encode())
 
 
-def noise(size, output):
-    """`size` random bytes."""
-    chance = random.Random(3)
-    while size > 0:
-        output.write(chance.randbytes(min(size, 1 << 20)))
-        size -= 1 << 20
-
-
 def numbers(size, output):
     """`size` whole numbers below a billion, a line each."""
     chance = random.Random(4)
@@ -130,7 +122,6 @@ def orders(size, output):
 GENERATORS = {
     "words": words,
     "access": access,
-    "noise": noise,
     "numbers": numbers,
     "shapes": shapes,
     "runs": runs,

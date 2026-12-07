@@ -13,7 +13,7 @@ binary-trees, n-body, k-nucleotide, fannkuch-redux and spectral-norm are from th
 - One thread. Go's garbage collector may start others, which share the one CPU.
 - No intrinsics, no `unsafe`, no hints to the compiler.
 - The standard library only, except where a language has nothing for the job. C has no hash map, so its k-nucleotide, word-frequency and access-log use klib's `khash.h`. Its k-nucleotide also brings its own cheap hash function, where Rust, Go and Faun use their default.
-- An example is something people write themselves. Where a library is what anyone would use, as for JSON, there is no example of writing it by hand. The exceptions are there to show an idea or to measure something, and their algorithm is written out even where a standard library has it: quicksort, the binary search tree and SHA-256.
+- An example is something people write themselves. Where a library is what anyone would use, as for JSON, there is no example of writing it by hand. Quicksort and the binary search tree are the exceptions. Anyone would use a library's, but they show a language well in a few lines.
 
 ## What is measured
 

@@ -161,23 +161,23 @@ quick = 500
 full = 4000
 
 [examples.n-body]
-topic = "Numbers"
+topic = "Numbers and simulation"
 tags = ["floats", "simulation", "records", "methods", "benchmarks game"]
 check = 1000
 quick = 500_000
 full = 50_000_000
 
 [examples.spectral-norm]
-topic = "Numbers"
+topic = "Numbers and simulation"
 tags = ["floats", "matrices", "lists", "higher-order functions", "benchmarks game"]
 check = 100
 quick = 1000
 full = 5500
 
-[examples.sha256]
-topic = "Numbers"
-tags = ["bits", "hashing", "cryptography", "integers"]
-input = "noise"
-check = 1000
-quick = 20_000_000
-full = 500_000_000
+[examples.game-of-life]
+topic = "Numbers and simulation"
+tags = ["conway", "grid", "lists", "cellular automaton", "simulation"]
+file = "pattern.txt"
+check = 100
+quick = 1000
+full = 20_000

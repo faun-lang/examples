@@ -267,24 +267,4 @@ Compiling:
 | Go   | 73        | 137           | 0.63             | 39.1        |
 | Faun | 65        | 65            | 0.71             | 17.5        |
 
-## sha256, 500,000,000
-
-Running:
-
-|      | Time (s) | Times | Instr. (G) | RSS (kB) | Binary (kB) | Gzip (B) |
-| ---- | -------- | ----- | ---------- | -------- | ----------- | -------- |
-| C    | 1.20     | 1.00  | 32.1       | 2,355    | 15          | 1,230    |
-| Rust | 1.20     | 1.00  | 31.0       | 2,290    | 406         | 1,390    |
-| Go   | 1.45     | 1.21  | 37.5       | 1,618    | 1,675       | 1,281    |
-| Faun | 2.06     | 1.72  | 72.6       | 180      | 13          | 1,629    |
-
-Compiling:
-
-|      | Time (ms) | CPU time (ms) | Instructions (G) | Memory (MB) |
-| ---- | --------- | ------------- | ---------------- | ----------- |
-| C    | 73        | 79            | 0.62             | 10.4        |
-| Rust | 166       | 210           | 1.00             | 48.8        |
-| Go   | 76        | 143           | 0.65             | 42.2        |
-| Faun | 30        | 30            | 0.26             | 13.8        |
-
-Geometric mean of running time as a multiple of the fastest, hello aside: C 1.18, Rust 1.20, Go 1.41, Faun 2.41. It is over 13 programs, and says less than any one of them.
+Geometric mean of running time as a multiple of the fastest, hello aside: C 1.20, Rust 1.22, Go 1.43, Faun 2.48. It is over 12 programs, and says less than any one of them.
