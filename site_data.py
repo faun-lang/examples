@@ -14,7 +14,7 @@ import statistics
 import sys
 from pathlib import Path
 
-from bench import CONFIG, EXAMPLES, LANGUAGES, ROOT, count, seconds, size
+from bench import CONFIG, COUNT, EXAMPLES, LANGUAGES, ROOT, SIZE, TIME, Column
 from highlight import highlighted
 
 SITE = ROOT / "site"
@@ -30,23 +30,23 @@ COSTS = {"time", "memory", "compile-time", "binary", "source"}
 # program, so the overview leaves it out.
 EMPTY = "hello"
 
-# What the site can show: its name, what it means, how to write a value, and
+# What the site can show: its name, what it means, the units it can be in, and
 # where an entry keeps it.
 METRICS = [
-    ("time", "Run time", "Elapsed time.", seconds, ("run", "wall_ns")),
-    ("memory", "Run memory", "Peak resident memory.", size, ("run", "rss_bytes")),
+    ("time", "Run time", "Elapsed time.", TIME, ("run", "wall_ns")),
+    ("memory", "Run memory", "Peak resident memory.", SIZE, ("run", "rss_bytes")),
     (
         "compile-time",
         "Compile time",
         "Elapsed time to build the program from source, linking included.",
-        seconds,
+        TIME,
         ("compile", "wall_ns"),
     ),
     (
         "compile-memory",
         "Compile memory",
         "Peak memory of the compiler and every process it starts.",
-        size,
+        SIZE,
         ("compile", "cgroup_bytes"),
     ),
     (
@@ -54,15 +54,15 @@ METRICS = [
         "Binary size",
         "The stripped program. C and Rust also load the system's C library, which is "
         "not counted.",
-        size,
+        SIZE,
         ("binary_bytes",),
     ),
     (
         "source",
-        "Source size",
-        "The source without comments, compressed by gzip. It stands for how long and "
-        "intricate a program is.",
-        size,
+        "Gzipped source",
+        "The source without comments, compressed by gzip, as the benchmarks game does "
+        "it. It stands for how long and intricate a program is.",
+        SIZE[:1],
         ("source_bytes",),
     ),
     (
@@ -70,7 +70,7 @@ METRICS = [
         "Instructions",
         "Instructions run. They follow one language well over time, but they are not "
         "seconds.",
-        count,
+        COUNT,
         ("run", "instructions"),
     ),
 ]
@@ -109,7 +109,7 @@ def rows(found):
 
 def chart(metric, entries):
     """One metric of one example: each language's median, and its samples."""
-    _, label, meaning, written, where = metric
+    _, label, meaning, units, where = metric
     samples = {
         language: found
         for language, entry in entries.items()
@@ -120,17 +120,23 @@ def chart(metric, entries):
     medians = {name: statistics.median(found) for name, found in samples.items()}
     # A bar ends at its median, so the highest sample sets the scale.
     most = max(max(found) for found in samples.values())
+    column = Column(units, medians.values())
     shown = rows(medians)
     for row in shown:
         found, median = sorted(samples[row["language"]]), medians[row["language"]]
         places = [round(100 * sample / most, 2) for sample in found]
-        row["value"] = written(median)
+        row["value"] = column.write(median)
         row["median"] = round(100 * median / most, 2)
         # Sizes have one value, and no spread to draw.
         row["samples"] = places if len(places) > 1 else []
         row["highest"] = places[-1]
-        row["range"] = f"{written(found[0])} to {written(found[-1])}"
-    return {"label": label, "meaning": meaning, "rows": shown, "medians": medians}
+        row["range"] = f"{column.write(found[0])} to {column.write(found[-1])}"
+    return {
+        "label": column.headed(label),
+        "meaning": meaning,
+        "rows": shown,
+        "medians": medians,
+    }
 
 
 def geometric(ratios):
@@ -258,19 +264,20 @@ def costs(entries, languages):
     """What each language's program takes: a row a language, the best of each
     column marked."""
     columns = []
-    for name, label, meaning, written, where in METRICS:
+    for name, label, meaning, units, where in METRICS:
         medians = {
             language: statistics.median(found)
             for language, entry in entries.items()
             if name in COSTS and (found := samples_of(entry, where))
         }
         if medians:
-            columns.append((label, meaning, written, medians))
+            column = Column(units, medians.values())
+            columns.append((column, column.headed(label.lower()), meaning, medians))
     if not columns:
         return None
     return {
         "columns": [
-            {"label": label, "meaning": meaning} for label, meaning, _, _ in columns
+            {"label": label, "meaning": meaning} for _, label, meaning, _ in columns
         ],
         "rows": [
             {
@@ -278,10 +285,10 @@ def costs(entries, languages):
                 "name": LANGUAGES[language]["name"],
                 "cells": [
                     {
-                        "value": written(medians.get(language)),
+                        "value": column.write(medians.get(language)),
                         "best": medians.get(language) == min(medians.values()),
                     }
-                    for _, _, written, medians in columns
+                    for column, _, _, medians in columns
                 ],
             }
             # The language the page is about comes first.

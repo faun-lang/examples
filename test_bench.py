@@ -5,7 +5,16 @@ from html import unescape
 from pathlib import Path
 
 import site_data
-from bench import LANGUAGES, EXAMPLES, Progress, fingerprint, stripped
+from bench import (
+    Column,
+    EXAMPLES,
+    LANGUAGES,
+    Progress,
+    SIZE,
+    TIME,
+    fingerprint,
+    stripped,
+)
 from highlight import highlighted
 from quiet import busy_seconds, disturbed
 
@@ -80,6 +89,25 @@ class Site(unittest.TestCase):
         }
         shown = site_data.data(results)["examples"]
         self.assertEqual(len(shown["shapes"]["sources"]), len(LANGUAGES))
+
+
+class Units(unittest.TestCase):
+    def written(self, units, values):
+        column = Column(units, values)
+        return column.unit, [column.write(value) for value in values]
+
+    def test_a_column_has_one_unit(self):
+        self.assertEqual(
+            self.written(SIZE, [24_600, 2_090_000]), ("kB", ["25", "2,090"])
+        )
+        self.assertEqual(
+            self.written(SIZE, [225, 1_600_000]), ("kB", ["0.2", "1,600.0"])
+        )
+        self.assertEqual(
+            self.written(TIME, [13.5e6, 89.5e6, None]), ("ms", ["13.5", "89.5", "-"])
+        )
+        self.assertEqual(self.written(TIME, [403e6, 904e6]), ("s", ["0.40", "0.90"]))
+        self.assertEqual(self.written(SIZE, [60, 115]), ("B", ["60", "115"]))
 
 
 if __name__ == "__main__":

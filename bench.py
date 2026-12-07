@@ -411,32 +411,49 @@ def middle(samples, metric):
     return statistics.median(values) if values else None
 
 
-def seconds(nanoseconds):
-    if nanoseconds is None:
-        return "-"
-    if nanoseconds < 1e6:
-        return f"{nanoseconds / 1e3:.3g} µs"
-    if nanoseconds < 1e9:
-        return f"{nanoseconds / 1e6:.3g} ms"
-    return f"{nanoseconds / 1e9:.2f} s"
+# What each kind of measure can be written in, smallest first.
+TIME = [("µs", 1e3), ("ms", 1e6), ("s", 1e9)]
+SIZE = [("B", 1), ("kB", 1e3), ("MB", 1e6)]
+COUNT = [("", 1), ("k", 1e3), ("M", 1e6), ("G", 1e9)]
+# A ratio is written to a hundredth whatever it is beside.
+RATIO = [("", 1.0)]
 
 
-def scaled(value, units):
-    if value is None:
-        return "-"
-    for limit, unit in units:
-        if value >= limit:
-            break
-    number = value / limit
-    return (f"{number:.0f}" if number >= 100 else f"{number:.3g}") + unit
+class Column:
+    """How to write values that will be compared: all in one unit, the largest
+    that still shows the least of them, and to as many decimals."""
+
+    def __init__(self, units, values):
+        known = [value for value in values if value is not None] or [0]
+        least, most = min(known), max(known)
+        self.unit, self.scale = units[0]
+        for unit, scale in units:
+            if least >= 0.2 * scale:
+                self.unit, self.scale = unit, scale
+        small, large = least < 10 * self.scale, most >= 100 * self.scale
+        self.decimals = 2 - large - (not small)
+        if units is RATIO:
+            self.decimals = 2
+        elif self.scale == 1:
+            self.decimals = 0
+
+    def headed(self, label):
+        return f"{label} ({self.unit})" if self.unit else label
+
+    def write(self, value):
+        return "-" if value is None else f"{value / self.scale:,.{self.decimals}f}"
 
 
-def size(value):
-    return scaled(value, [(1e6, " MB"), (1e3, " kB"), (1, " B")])
-
-
-def count(value):
-    return scaled(value, [(1e9, " G"), (1e6, " M"), (1e3, " k"), (1, "")])
+def columns(rows, kinds):
+    """A table's heading and rows, each `(label, units)` of `kinds` a column."""
+    found = [
+        Column(units, [row[i] for _, row in rows]) for i, (_, units) in enumerate(kinds)
+    ]
+    header = [column.headed(label) for column, (label, _) in zip(found, kinds)]
+    return ["", *header], [
+        [name, *(column.write(value) for column, value in zip(found, row))]
+        for name, row in rows
+    ]
 
 
 def table(header, rows):
@@ -457,8 +474,8 @@ def report(results):
         "# Results",
         f"{results['date'][:10]}, {machine['cpu']}, Linux {machine['kernel']}, "
         f"{results['sizes']} sizes. [README.md](README.md) says what is measured. "
-        "Each figure is the median of its samples, and `Times` is the time as a "
-        "multiple of the fastest.",
+        "Each figure is the median of its samples. `Times` is the time as a multiple "
+        "of the fastest, `RSS` the peak memory, and `Gzip` the source compressed.",
     ]
     if not results["guarded"]:
         others = statistics.mean(
@@ -482,36 +499,46 @@ def report(results):
             ratio = wall / fastest
             if entry["size"] is not None:
                 ratios.setdefault(name, []).append(ratio)
-            rows.append(
-                [
-                    name,
-                    seconds(wall),
-                    f"{ratio:.2f}",
-                    count(middle(ran, "instructions")),
-                    size(middle(ran, "rss_bytes")),
-                    size(entry["binary_bytes"]),
-                    f"{entry['source_bytes']} B",
-                ]
-            )
-            compiles.append(
-                [
-                    name,
-                    seconds(middle(compiled, "wall_ns")),
-                    seconds(middle(compiled, "cpu_ns")),
-                    count(middle(compiled, "instructions")),
-                    size(middle(compiled, "cgroup_bytes")),
-                ]
-            )
+            ran_in = [
+                wall,
+                ratio,
+                middle(ran, "instructions"),
+                middle(ran, "rss_bytes"),
+                entry["binary_bytes"],
+                entry["source_bytes"],
+            ]
+            rows.append((name, ran_in))
+            measures = ("wall_ns", "cpu_ns", "instructions", "cgroup_bytes")
+            compiles.append((name, [middle(compiled, measure) for measure in measures]))
         measured_at = next(iter(entries.values()))["size"]
         out += [
             f"## {example}" + (f", {measured_at:,}" if measured_at else ""),
             "Running:",
             table(
-                ["", "Time", "Times", "Instructions", "Memory", "Binary", "Source"],
-                rows,
+                *columns(
+                    rows,
+                    [
+                        ("Time", TIME),
+                        ("Times", RATIO),
+                        ("Instr.", COUNT),
+                        ("RSS", SIZE),
+                        ("Binary", SIZE),
+                        ("Gzip", SIZE[:1]),
+                    ],
+                )
             ),
             "Compiling:",
-            table(["", "Time", "CPU time", "Instructions", "Memory"], compiles),
+            table(
+                *columns(
+                    compiles,
+                    [
+                        ("Time", TIME),
+                        ("CPU time", TIME),
+                        ("Instructions", COUNT),
+                        ("Memory", SIZE),
+                    ],
+                )
+            ),
         ]
     if ratios:
         means = ", ".join(
