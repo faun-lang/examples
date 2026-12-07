@@ -7,7 +7,6 @@ from pathlib import Path
 import history_data
 import site_data
 from bench import (
-    COUNT,
     Column,
     EXAMPLES,
     LANGUAGES,
@@ -149,7 +148,9 @@ class History(unittest.TestCase):
             self.compiler(2, b=("z", 9000)),
             self.compiler(3, b=("z", 4500)),
         ]
-        found = history_data.example_line(compilers, "b", "instructions", COUNT)
+        found = history_data.example_line(
+            compilers, "b", "instructions", history_data.COUNT
+        )
         self.assertEqual(len(found["points"]), 2)
         self.assertEqual(
             (found["change"], found["since"]), ("50.0% less", "2026-01-02")

@@ -115,6 +115,13 @@ def count(example):
     }
 
 
+def reason(problem):
+    """The first thing a compiler said was wrong, or else the problem's own last
+    line. What comes before has this machine's paths in it."""
+    said = re.search(r"^error: .*", problem, re.M)
+    return said[0] if said else problem.strip().splitlines()[-1]
+
+
 def record():
     """Count every example with the Faun in this shell, and keep the counts.
     One that this Faun can't build or gets wrong is left out, with why."""
@@ -125,7 +132,7 @@ def record():
             examples[example] = count(example)
             print(f"counted {example}", file=sys.stderr, flush=True)
         except (RuntimeError, SystemExit, subprocess.TimeoutExpired) as problem:
-            failed[example] = str(problem).strip()[-300:]
+            failed[example] = reason(str(problem))
             print(f"FAILED {example}: {failed[example]}", file=sys.stderr, flush=True)
     if not examples:
         raise SystemExit("this Faun builds none of the examples")

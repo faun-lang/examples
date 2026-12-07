@@ -4,8 +4,10 @@ from datetime import datetime
 from itertools import pairwise
 from statistics import geometric_mean
 
-from bench import COUNT, SIZE, Column
+from bench import SIZE, Column
 from history import MEASURES, entries
+
+COUNT = [("", 1), ("thousand", 1e3), ("million", 1e6), ("billion", 1e9)]
 
 # Each measure's name on the page, what it is, and the units it can be in.
 NAMES = {
